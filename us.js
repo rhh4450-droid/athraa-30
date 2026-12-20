@@ -132,7 +132,11 @@
     const s = [...new Set([...seen(), ...l.map(r => r.id)])].slice(-200); if(PREVIEW) trySeen = s; else usStore.set(SEEN, s); paintEnvs(); }
 
   US.letters.forEach(L => { const b = el('button','us-env'); b.type='button'; b.style.setProperty('--c',L.c); b.innerHTML = ENV(L.c); b.appendChild(el('b','',L.t)); const n = el('i','us-new','رد جديد'); n.hidden = true; b.appendChild(n); b.onclick = () => letter(L); envs[L.key] = {b, n}; $('envs').appendChild(b); });
-  function heartReply(){ const f = fresh('heart'), s = openSheet('19/3','اشتاقيتيله'), w = el('div','us-reps'); openKey = 'heart'; w.id = 'us-reps'; s.appendChild(w); f.forEach(r => w.appendChild(repPaper(HEART, r))); sparkle(w); markSeen(f); }
+  function heartBox(){
+    const s = openSheet('19/3','اشتاقيتيله'), w = el('div','us-reps'), l = reps.filter(r => r.ref === 'heart'), a = acts.filter(e => e.kind === 'miss').sort((x,y) => Date.parse(y.at)-Date.parse(x.at))[0]; openKey = 'heart'; w.id = 'us-reps';
+    if(a) s.appendChild(el('p','hint','أحمد شافها، '+when(a.at))); s.appendChild(w); l.slice(0,10).forEach(r => w.appendChild(repPaper(HEART, r)));
+    if(!l.length) s.appendChild(el('p','hint','من تدوسين «اشتاقيتلك» ويرد أحمد، يطلع رده هنا')); if(fresh('heart').length) sparkle(w); markSeen(l);
+  }
   function paintEnvs(){ US.letters.forEach(L => { const f = fresh(L.key).length > 0; envs[L.key].n.hidden = !f; envs[L.key].b.classList.toggle('new', f); }); news(); }
 
   /* إشعاراتها: كل شي وصلها، جديد لو مقروء. الجديد يبقى جديد لحد ما تفتحه */
@@ -142,32 +146,47 @@
   const day0 = Date.parse(START+'T00:00:00Z'); if(!PREVIEW) setTimeout(() => { if(!acts.length){ acts = usStore.get('a30-acts', []); news(); } }, 0);
   let acts = []; // شنو شاف أحمد من اللي دزته
   const ACT = e => e.kind === 'miss' ? 'أحمد شاف «اشتاقيتلك»' : e.kind === 'answer' ? 'أحمد قرا جوابچ' : 'أحمد قرا تعليقچ بظرف «'+((US.letters.find(x => x.key === e.ref)||{}).t||'')+'»';
-  const actOpen = e => { nMark('s'+e.id); if(e.kind === 'note'){ const L = US.letters.find(x => x.key === e.ref); if(L) return letter(L); } if(e.kind === 'answer') return book(); toast(ACT(e)+' ❤'); news(); };
+  /* g = الخانة الثابتة، t = نص الشريط، s = السطر القصير جوّا الخانة */
   function items(){
-    const l = reps.map(r => { const L = US.letters.find(x => x.key === r.ref); return (L || r.ref === 'heart') && {id:r.id, t:L ? 'أحمد رد عليچ بظرف «'+L.t+'»' : 'أحمد رد على «اشتاقيتلك»', at:Date.parse(r.at), un:!seen().includes(r.id), rep:true,
-      open:() => L ? letter(L) : fresh('heart').length ? heartReply() : oldHeart(r)}; }).filter(Boolean);
-    acts.forEach(e => l.push({id:'s'+e.id, t:ACT(e), at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true, open:() => actOpen(e)}));
-    const q = Math.min(total, Math.max(0, askDay() - US.firstDay + 1)); if(q) l.push({id:'q'+q, t:q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد', at:day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q), open:() => { nMark('q'+q); if(ans()[q]) return askOne(q); $('ask').scrollIntoView({behavior:'smooth', block:'center'}); askI.focus({preventScroll:true}); news(); }});
-    const b = Math.min(TOTAL, dayIndex()); if(b >= 1) l.push({id:'b'+b, t:'مربع يوم '+b+' انفتح', at:day0 + (b-1)*864e5 + (OPEN_HOUR-3)*36e5, un:!window.usSeen(b), open:() => openDay(b)});
-    const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({id:w.key, t:'مفاجأة الفجر انفتحت', at:w.at, un:!window.usSeen(w.key), open:() => openDawn(w, dawnBtn)});
+    const l = reps.map(r => { const L = US.letters.find(x => x.key === r.ref); return (L || r.ref === 'heart') && {g:L ? L.key : 'heart', id:r.id, t:L ? 'أحمد رد عليچ بظرف «'+L.t+'»' : 'أحمد رد على «اشتاقيتلك»', s:'أحمد رد عليچ', at:Date.parse(r.at), un:!seen().includes(r.id), rep:true}; }).filter(Boolean);
+    acts.forEach(e => l.push({g:e.kind === 'miss' ? 'heart' : e.kind === 'answer' ? 'ask' : e.ref, id:'s'+e.id, t:ACT(e), s:e.kind === 'miss' ? 'أحمد شافها' : e.kind === 'answer' ? 'أحمد قرا جوابچ' : 'أحمد قرا تعليقچ', at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true}));
+    const q = Math.min(total, Math.max(0, askDay() - US.firstDay + 1)); if(q){ const t = q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد'; l.push({g:'ask', id:'q'+q, q, t, s:t, at:day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q)}); }
+    const b = Math.min(TOTAL, dayIndex()); if(b >= 1) l.push({g:'box', id:'b'+b, b, t:'مربع يوم '+b+' انفتح', s:'مربع يوم '+b+' انفتح', at:day0 + (b-1)*864e5 + (OPEN_HOUR-3)*36e5, un:!window.usSeen(b)});
+    const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({g:'dawn', id:w.key, w, t:'مفاجأة الفجر انفتحت', s:'انفتحت', at:w.at, un:!window.usSeen(w.key)});
     return l.sort((a,b) => b.at - a.at);
   }
-  function oldHeart(r){ const s = openSheet('رد من أحمد','اشتاقيتيله'), w = el('div','us-reps'); openKey = 'heart'; w.id = 'us-reps'; w.appendChild(repPaper(HEART, r)); s.appendChild(w); }
-  function row(x){
-    const b = el('button','nw'+(x.un ? ' new' : '')+(x.un && nCame.has(x.id) ? ' in' : '')), m = el('span'); b.type = 'button'; m.append(el('b','',x.t), el('small','',when(new Date(x.at).toISOString())+(x.un ? '، دوسي حتى تفتحيه' : ''))); b.append(m, el('span','chip '+(x.un ? 'n' : 'r'), x.un ? 'جديد' : 'مقروء ✓'));
-    b.onclick = () => { if(!x.un) return x.open(); if(b.classList.contains('go')) return; b.classList.add('go'); nCame.delete(x.id); setTimeout(() => { x.open(); news(); }, 340); }; return b;
+  /* خانات ثابتة بنفس ترتيب صفحة أحمد: ما تتكرر ولا يتغير مكانها، وكل شي يوصلها يجي على خانته */
+  const NI = {
+    heart:'<svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#fff" d="M32 47S9 33 9 17.5A12.5 12.5 0 0 1 32 11a12.500 12.500 0 0 1 23 6.500C55 33 32 47 32 47z"/></svg>',
+    ask:'<svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#fff3dc" d="M12 3h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30L18 48v-9h-6a8 8 0 0 1-8-8V11a8 8 0 0 1 8-8z"/><path d="M16 15h32M16 25h20" stroke="#8a4a00" stroke-width="4" stroke-linecap="round"/></svg>',
+    box:'<svg viewBox="0 0 64 50" aria-hidden="true"><rect x="10" y="22" width="44" height="26" rx="4" fill="#fff3dc"/><rect x="6" y="12" width="52" height="12" rx="4" fill="#fff"/><path d="M32 12v36" stroke="#d92a64" stroke-width="6"/><path d="M32 12C20 12 18 1 25 1s7 11 7 11 0-11 7-11 5 11-7 11z" fill="#d92a64"/></svg>',
+    dawn:'<svg viewBox="0 0 64 50" aria-hidden="true"><path d="M16 40a16 16 0 0 1 32 0z" fill="#ffd76a"/><path d="M32 6v10M10 16l7 7M54 16l-7 7M4 40h56" stroke="#fff3dc" stroke-width="4" stroke-linecap="round"/></svg>' };
+  const NT = { upset:['#b3263f','#6d1440'], miss:['#c2257a','#6f1466'], sleep:['#2f55b8','#272476'], tired:['#7a3bb5','#43206f'] };
+  const ROWS = [...US.letters.map(L => ({g:L.key, t:L.t, i:ENV(L.c), c:NT[L.key]||['#8c1a4e','#4a1160'], L})),
+    {g:'heart', t:'اشتاقيتلك', i:NI.heart, c:['#c81e58','#7d1250']}, {g:'ask', t:'أسئلة أحمد', i:NI.ask, c:['#9a5a06','#6b3405']}, {g:'box', t:'مربع اليوم', i:NI.box, c:['#0d7a72','#0b4658']}, {g:'dawn', t:'مفاجأة الفجر', i:NI.dawn, c:['#a8431c','#6a1d3f']}];
+  ROWS.forEach(x => { const b = x.b = el('button','nw'), m = el('span'); b.type = 'button'; b.id = 'nw-'+x.g; b.style.setProperty('--a',x.c[0]); b.style.setProperty('--b',x.c[1]); b.innerHTML = x.i; m.append(el('b','',x.t), x.s = el('small')); b.append(m, x.n = el('span','chip')); $('news-l').appendChild(b);
+    b.onclick = () => { if(!b.classList.contains('new')) return openRow(x.g); if(b.classList.contains('go')) return; b.classList.add('go'); setTimeout(() => { b.classList.remove('go'); openRow(x.g); }, 340); }; });
+  function openRow(g){
+    const l = items().filter(x => x.g === g), un = l.filter(x => x.un), top = un[0] || l[0], L = US.letters.find(x => x.key === g); l.forEach(x => nCame.delete(x.id)); nLive = null;
+    un.forEach(x => { if(x.act || x.q) nMark(x.id); });
+    if(L) letter(L); else if(g === 'heart') heartBox();
+    else if(!top) toast('بعد ما انفتح شي');
+    else if(g === 'box') openDay(top.b); else if(g === 'dawn') openDawn(top.w, dawnBtn);
+    else if(top.q && !ans()[top.q]){ $('ask').scrollIntoView({behavior:'smooth', block:'center'}); askI.focus({preventScroll:true}); } else book();
+    news();
   }
   function news(){
-    if(OWNER) return; const l = items(), un = l.filter(x => x.un), rd = l.filter(x => !x.un).slice(0, 8);
-    if(nKnown){ const add = un.filter(x => !nKnown.has(x.id)); if(add.length){ add.forEach(x => nCame.add(x.id)); nLive = add[0].id; nSig = ''; if(sheet.classList.contains('on')) toast('جديد: '+add[0].t); setTimeout(ring, 30); } }
+    if(OWNER) return; const l = items(), un = l.filter(x => x.un), came = new Set();
+    if(nKnown){ const add = un.filter(x => !nKnown.has(x.id)); if(add.length){ add.forEach(x => { nCame.add(x.id); came.add(x.g); }); nLive = add[0].id; nSig = ''; if(sheet.classList.contains('on')) toast('جديد: '+add[0].t); setTimeout(ring, 30); } }
     nKnown = new Set([...(nKnown||[]), ...l.map(x => x.id)]);
-    const top = un.find(x => x.id === nLive) || un.find(x => x.rep || x.act); $('rep').hidden = !top; if(top){ $('rep-t').textContent = top.t; $('rep').onclick = () => { nLive = null; top.open(); news(); }; }
+    const top = un.find(x => x.id === nLive) || un.find(x => x.rep || x.act); $('rep').hidden = !top; if(top){ $('rep-t').textContent = top.t; $('rep').onclick = () => openRow(top.g); }
     const sig = today()+'|'+l.map(x => x.id+(x.un ? 1 : 0)).join(); if(sig === nSig) return; nSig = sig;
-    $('news').hidden = !l.length; $('news-n').textContent = un.length ? (un.length === 1 ? 'وحدة ما مقروءة' : un.length === 2 ? 'ثنين ما مقروءة' : un.length+' ما مقروءة') : 'كلها مقروءة ✓';
-    $('news-l').replaceChildren(...un.map(row)); $('news-r').replaceChildren(...rd.map(row)); $('news-o').hidden = !rd.length; nLabel(rd.length); if(!PREVIEW) usBadge(un.length);
+    $('news').hidden = false; $('news-n').textContent = !l.length ? '' : un.length ? (un.length === 1 ? 'وحدة ما مقروءة' : un.length === 2 ? 'ثنين ما مقروءة' : un.length+' ما مقروءة') : 'كلها مقروءة ✓';
+    ROWS.forEach(x => { const m = l.filter(y => y.g === x.g), u = m.filter(y => y.un), k = u[0] || m[0];
+      x.b.classList.toggle('new', !!u.length); x.s.textContent = k ? k.s+'، '+when(new Date(k.at).toISOString()) : 'بعد ماكو شي'; x.n.hidden = !k; x.n.className = 'chip '+(u.length ? 'n' : 'r'); x.n.textContent = u.length > 1 ? u.length+' جديد' : u.length ? 'جديد' : 'مقروء ✓';
+      if(came.has(x.g)){ x.b.classList.remove('in'); void x.b.offsetWidth; x.b.classList.add('in'); } });
+    if(!PREVIEW) usBadge(un.length);
   }
-  function nLabel(n){ $('news-o').textContent = $('news-r').hidden ? 'شوفي المقروءة ('+n+')' : 'ضمّي المقروءة'; $('news-o').setAttribute('aria-expanded', String(!$('news-r').hidden)); }
-  $('news-o').onclick = () => { $('news-r').hidden = !$('news-r').hidden; nLabel($('news-r').children.length); };
 
   /* نفس اليوم تبقى نفس الرسالة حتى تكدر ترجعلها، واليوم الجديد رسالة جديدة. بالمعاينة تتبدل كل مرة */
   const tryLet = {}, tryRep = {}; // مثال الرد بالمعاينة يطلع مرة وحدة لكل ظرف
@@ -223,9 +242,9 @@
     const had = new Set(reps.map(r => r.id)), add = list.filter(r => !had.has(r.id)); reps = list; if(!PREVIEW) usStore.set('a30-rep', reps);
     const w = $('us-reps'), L = openKey === 'heart' ? HEART : US.letters.find(x => x.key === openKey);
     if(w && L && sheet.classList.contains('on')){ const now = add.filter(r => r.ref === openKey || (openKey === 'miss' && r.ref === 'heart')); now.slice().reverse().forEach(r => w.prepend(repPaper(L, r))); if(now.length){ markSeen(now); if(document.activeElement.tagName !== 'TEXTAREA') w.firstChild.scrollIntoView({behavior:'smooth', block:'nearest'}); } }
-    paintEnvs(); const w1 = wantOpen && !sheet.classList.contains('on') && items().find(x => x.rep && x.un); if(w1){ wantOpen = false; w1.open(); } else if(wantOpen && !sheet.classList.contains('on')){ wantOpen = false; $('news').scrollIntoView({block:'center'}); }
+    paintEnvs(); const w1 = wantOpen && !sheet.classList.contains('on') && items().find(x => x.rep && x.un); if(w1){ wantOpen = false; openRow(w1.g); } else if(wantOpen && !sheet.classList.contains('on')){ wantOpen = false; $('news').scrollIntoView({block:'center'}); }
   }
-  async function pull(){ if(SIM || document.hidden || !(usStore.get('a30-let', null) || usStore.get('a30-miss', 0))) return; const r = await usCall({a:'replies', device:dev}); if(r.status === 200){ acts = r.data.seen || []; usStore.set('a30-acts', acts); got(r.data.replies); } }
+  async function pull(){ if(SIM || document.hidden || !(usStore.get('a30-let', null) || usStore.get('a30-miss', 0) || usStore.get('a30-ans', null))) return; const r = await usCall({a:'replies', device:dev}); if(r.status === 200){ acts = r.data.seen || []; usStore.set('a30-acts', acts); got(r.data.replies); } }
   document.addEventListener('visibilitychange', pull); addEventListener('online', pull); let tick = 0; setInterval(() => { if(++tick % 4 === 0 || Date.now() - last < 6e5) pull(); }, 15000); // أسرع بعد ما تدوس اشتاقيتلك
   paintEnvs(); pull();
 

@@ -375,10 +375,9 @@ body.inst-on .pv{bottom:100px}
 @keyframes chP{0%{box-shadow:0 0 0 0 rgba(255,45,98,.75)}70%,100%{box-shadow:0 0 0 12px rgba(255,45,98,0)}}
 .news{width:min(640px,100%);margin:0 auto clamp(14px,3vw,20px);padding:14px;border-radius:18px;background:rgba(255,255,255,.08);border:1.5px solid rgba(243,196,96,.45);text-align:right}
 .news[hidden],.news [hidden]{display:none}.news-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 8px}.news-h h3{margin:0;font:700 19px/1.5 Tajawal,sans-serif;color:#ffe7a6}.news-h span{font:700 15px/1.5 Tajawal,sans-serif;color:#ffd9e8}
-.nw{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:#d9c6e6;text-align:right;font:400 17px/1.5 Tajawal,sans-serif;cursor:pointer}
-.nw span:first-child{flex:1;min-width:0}.nw b{display:block;font-weight:700}.nw small{display:block;font-size:14px}.nw.new{background:linear-gradient(120deg,#a5114a,#5c1670);color:#fff;box-shadow:0 0 0 1.5px #ff7fa8}
+.nw{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(120deg,var(--a),var(--b));color:#fff;text-align:right;font:400 17px/1.5 Tajawal,sans-serif;cursor:pointer}
+.nw>svg{width:44px;height:36px;flex:none}.nw>span:nth-of-type(1){flex:1;min-width:0}.nw b{display:block;font-weight:700}.nw small{display:block;font-size:14px}.nw.new{box-shadow:0 0 0 2.5px #ffe7a6,0 8px 24px rgba(255,210,63,.22)}.nw .chip[hidden]{display:none}
 .nw.in{animation:nwIn .7s cubic-bezier(.2,.9,.2,1)}@keyframes nwIn{from{opacity:0;transform:translateY(-30px) scale(.94)}}.nw.go{animation:nwGo .38s ease-in forwards}@keyframes nwGo{40%{transform:scale(1.04)}to{transform:scale(.96);opacity:.35}}
-.news-o{min-height:44px;margin-top:6px;padding:0 6px;border:0;background:none;color:#ffe7a6;font:700 16px Tajawal,sans-serif;cursor:pointer}
 .rep .chip{font-size:14px}.rep b{font:700 17px/1.5 Tajawal,sans-serif;text-align:right}
 @media (prefers-reduced-motion:reduce){.chip.n,.nw.in,.nw.go{animation:none}}
 .us-book{display:grid;gap:12px}
@@ -408,7 +407,7 @@ body.inst-on .pv{bottom:100px}
     <div class="wrap">
       <h2 id="calh">مفاجآتج</h2>
       <p class="lead">كل يوم الساعة 9 بالليل ينفتح مربع واحد، والمربعات اللي فاتت تبقى مفتوحة إلج. ومن تفتحين شي هنا يعرف أحمد</p>
-      <section class="news" id="news" aria-labelledby="news-h" hidden><div class="news-h"><h3 id="news-h">إشعاراتچ</h3><span id="news-n"></span></div><div id="news-l"></div><button type="button" class="news-o" id="news-o" hidden></button><div id="news-r" hidden></div></section>
+      <section class="news" id="news" aria-labelledby="news-h" hidden><div class="news-h"><h3 id="news-h">إشعاراتچ</h3><span id="news-n"></span></div><div id="news-l"></div></section>
       <button type="button" class="dawn locked" id="dawn"><img src="media/dawn-name-rose.jpg?v=1" alt="وردة باسم عذراء" width="120" height="144"><div><b>مفاجأة الفجر</b><span id="dawn-s"></span></div></button>
       <div class="dawn-old" id="dawn-old" hidden></div>
       <div class="nt" id="nt" hidden><p>من ينفتح سؤال أو مفاجأة، أو يرد أحمد، يوصلچ إشعار <bdi>19/3</bdi></p><button type="button" id="nt-b">شغّلي الإشعارات</button></div>
@@ -895,6 +894,6 @@ draw(); tick(); setInterval(tick,1000);
 })();
 </script>
 <script src="us-data.js?v=5"></script>
-<script src="us.js?v=9"></script>
+<script src="us.js?v=10"></script>
 </body>
 </html>
