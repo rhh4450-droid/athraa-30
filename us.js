@@ -47,11 +47,12 @@
       const dx = (Math.random()-.5)*innerWidth*.8, dy = -innerHeight*(.35+Math.random()*.45);
       s.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{opacity:1,offset:.15},{transform:'translate('+dx*.6+'px,'+dy*.6+'px) scale(1) rotate('+(Math.random()*40-20)+'deg)',opacity:1,offset:.65},{transform:'translate('+dx+'px,'+dy+'px) scale(.9)',opacity:0}], {duration:1700+Math.random()*1100, delay:i*35, easing:'cubic-bezier(.2,.7,.3,1)', fill:'both'}).onfinish = () => s.remove(); }
   }
-  if(OWNER){ missBtn.querySelector('b').textContent = 'من عذراء'; missBtn.setAttribute('aria-label','من عذراء، صفحة أحمد'); missBtn.onclick = () => location.href = 'owner.html';
+  if(OWNER){ const hb = el('div','hisbar'), ha = el('a','','ارجع لصفحتك'); ha.href = 'owner.html'; hb.append(el('span','','هذا تطبيق عذراء، للمشاهدة بس'), ha); document.body.prepend(hb);
+    missBtn.querySelector('b').textContent = 'من عذراء'; missBtn.setAttribute('aria-label','من عذراء، صفحة أحمد'); missBtn.onclick = () => location.href = 'owner.html';
     const tk = usStore.get('a30-owner', null); let was = null;
     const look = async () => { if(document.hidden) return; const r = await usCall({a:'inbox', token:tk}); if(r.status!==200) return;
       const R = usRead.ids(r.data.events), n = r.data.events.filter(e => !R.has(e.id)).length, old = missBtn.querySelector('.mdot'); if(old) old.remove(); if(n) missBtn.appendChild(el('i','mdot', n>99?'99+':String(n)));
-      $('rep').hidden = !n; $('rep-t').textContent = n===1 ? 'شي واحد من عذراء ما مقروء' : n+' من عذراء ما مقروءة'; $('rep').onclick = () => location.href = 'owner.html';
+      ha.textContent = n ? 'ارجع لصفحتك، '+n+' جديد' : 'ارجع لصفحتك';
       if(was !== null && n > was) ring(); was = n; usBadge(n); };
     look(); setInterval(look, 60000); document.addEventListener('visibilitychange', look); if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'a30-new') look(); });
   } else missBtn.onclick = async () => {

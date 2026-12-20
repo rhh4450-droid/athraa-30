@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* تلفون أحمد يفتح على صفحته. تطبيق عذراء يشوفه بس من زر «شوف تطبيقها» (?her) أو المعاينة (?ahmed) */
+try{ if(!/[?&](her|ahmed)\b/.test(location.search) && !/owner\.html$/.test(location.pathname) && ['a30-owner','a30-k'].some(function(k){ var v = localStorage.getItem(k); return v && v !== 'null' && v !== '""'; })) location.replace('owner.html'); }catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عذراء · ثلاثين يوم</title>
 <meta name="description" content="كل يوم مفاجأة صغيرة">
@@ -378,6 +380,7 @@ body.inst-on .pv{bottom:100px}
 .nw{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:8px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(120deg,var(--a),var(--b));color:#fff;text-align:right;font:400 17px/1.5 Tajawal,sans-serif;cursor:pointer}
 .nw>svg{width:44px;height:36px;flex:none}.nw>span:nth-of-type(1){flex:1;min-width:0}.nw b{display:block;font-weight:700}.nw small{display:block;font-size:14px}.nw.new{box-shadow:0 0 0 2.5px #ffe7a6,0 8px 24px rgba(255,210,63,.22)}.nw .chip[hidden]{display:none}
 .nw.in{animation:nwIn .7s cubic-bezier(.2,.9,.2,1)}@keyframes nwIn{from{opacity:0;transform:translateY(-30px) scale(.94)}}.nw.go{animation:nwGo .38s ease-in forwards}@keyframes nwGo{40%{transform:scale(1.04)}to{transform:scale(.96);opacity:.35}}
+.hisbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:#ffe7a6;color:#2a0d22;font:700 16px/1.5 Tajawal,sans-serif}.hisbar a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#a5114a;color:#fff;text-decoration:none}
 .rep .chip{font-size:14px}.rep b{font:700 17px/1.5 Tajawal,sans-serif;text-align:right}
 @media (prefers-reduced-motion:reduce){.chip.n,.nw.in,.nw.go{animation:none}}
 .us-book{display:grid;gap:12px}
@@ -894,6 +897,6 @@ draw(); tick(); setInterval(tick,1000);
 })();
 </script>
 <script src="us-data.js?v=5"></script>
-<script src="us.js?v=10"></script>
+<script src="us.js?v=11"></script>
 </body>
 </html>
