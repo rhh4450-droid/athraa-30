@@ -10,4 +10,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - run: curl -fsS -m 30 --retry 3 -X POST https://zwzazvmiktwwdakyahxc.supabase.co/functions/v1/a30 -H 'Content-Type: application/json' -d '{"a":"ping"}'
+      - run: |
+          curl -fsS -m 30 --retry 3 -X POST https://zwzazvmiktwwdakyahxc.supabase.co/functions/v1/a30 -H 'Content-Type: application/json' -d '{"a":"ping"}'
