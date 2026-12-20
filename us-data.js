@@ -71,3 +71,14 @@ async function usCall(data){
   catch(e){ return {status:0, data:{}}; } finally{ clearTimeout(t); }
 }
 const usStore = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } } };
+/* المقروء عند أحمد: رقم كل شي فتحه بإيده. أول مرة ينبني من آخر زيارة، وبتلفون جديد كل القديم مقروء */
+const usRead = {
+  ids(ev){ let l = usStore.get('a30-readids', null); if(!l){ const t = usStore.get('a30-read', 0) || Date.now() - 864e5; l = ev.filter(e => Date.parse(e.at) <= t).map(e => e.id); usStore.set('a30-readids', l); } return new Set([...l, ...ev.filter(e => e.seen_at).map(e => e.id)]); },
+  add(list){ usStore.set('a30-readids', [...new Set([...usStore.get('a30-readids', []), ...list])].slice(-1500)); }
+};
+/* رقم غير المقروء على أيقونة التطبيق، وإذا صار صفر تنشال الإشعارات القديمة */
+async function usBadge(n){
+  try{ if('caches' in window) await (await caches.open('athraa-v1')).put('unread-count', new Response(String(n))); }catch(e){}
+  try{ if(navigator.setAppBadge) await (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()); }catch(e){}
+  try{ if(!n && 'serviceWorker' in navigator){ const r = await navigator.serviceWorker.getRegistration(); if(r) (await r.getNotifications()).forEach(x => x.close()); } }catch(e){}
+}
