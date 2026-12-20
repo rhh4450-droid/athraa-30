@@ -51,17 +51,24 @@ h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
 @keyframes pul{0%{box-shadow:0 0 0 0 rgba(255,45,98,.75)}70%,100%{box-shadow:0 0 0 12px rgba(255,45,98,0)}}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .ev.new{padding:0;background:linear-gradient(120deg,#8c1a4e,#4a1160);box-shadow:0 0 0 2px #ff7fa8,0 10px 30px rgba(232,48,107,.35)}
-.seal{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:14px 16px;border:0;background:none;color:#fff;text-align:right}
-.seal>span:nth-child(2){flex:1;min-width:0}.seal small{display:block;font-size:15px;color:#ffe7a6}
-.seal svg{width:58px;height:46px;flex:none;overflow:visible}.seal .flap{transform-origin:32px 5px;transform-box:view-box;transition:transform .45s cubic-bezier(.5,0,.2,1)}.seal .let{transition:transform .5s .25s cubic-bezier(.2,.8,.2,1)}
-.ev.op .flap{transform:scaleY(-1)}.ev.op .let{transform:translateY(-16px)}
 .ev.in{animation:drop .7s cubic-bezier(.2,.9,.2,1)}@keyframes drop{from{opacity:0;transform:translateY(-34px) scale(.94)}}
 .fold{animation:fold .7s cubic-bezier(.2,.8,.2,1)}@keyframes fold{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 .st{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.09)}
 .st.has{background:#ffe7a6;color:#2a0d22}.st b{flex:1 1 auto;font-size:18px}.st button{min-height:44px;padding:0 16px;border-radius:999px;border:0;font-weight:700;font-size:16px}.st .go{background:#a5114a;color:#fff}.st .all{background:none;color:#5a1450;text-decoration:underline;text-underline-offset:4px}
 .bar{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 10px);left:50%;display:flex;align-items:center;gap:12px;width:min(520px,100% - 24px);min-height:64px;padding:10px 16px;border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#ffe7a6,#f3c460);color:#2a0d22;font-weight:700;font-size:17px;line-height:1.5;text-align:right;transform:translateX(-50%);box-shadow:0 16px 44px rgba(0,0,0,.55);animation:bar .65s cubic-bezier(.2,1.3,.3,1)}.bar:active{transform:translateX(-50%) scale(.98)}
 @keyframes bar{from{transform:translate(-50%,-130px)}}
-@media (prefers-reduced-motion:reduce){.hearts svg,.chip.n,.ev.in,.fold,.bar{animation:none}.seal *{transition:none!important}}
+#list{display:grid;gap:12px;margin-top:18px}
+.ev{margin:0;padding:0;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.08);scroll-margin-top:calc(env(safe-area-inset-top) + 90px)}
+.hd{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 16px;border:0;color:#fff;text-align:right;background:linear-gradient(120deg,var(--a),var(--b))}
+.hd:active{transform:none;filter:brightness(1.12)}.hd:focus-visible{outline-offset:-4px;border-radius:20px}
+.hd>span:nth-child(2){flex:1;min-width:0}.hd strong{font-size:18px;line-height:1.5}.hd small{display:block;font-size:15px;color:#fff;opacity:.88}
+.hd svg{width:52px;height:42px;flex:none;overflow:visible}.hd .flap{transform-origin:32px 5px;transform-box:view-box;transition:transform .45s cubic-bezier(.5,0,.2,1)}.hd .let{transition:transform .5s .2s cubic-bezier(.2,.8,.2,1)}
+.ev.op .flap{transform:scaleY(-1)}.ev.op .let{transform:translateY(-16px)}
+.ev.new{padding:0;background:rgba(255,255,255,.08);box-shadow:0 0 0 2.5px #ffe7a6,0 10px 30px rgba(255,210,63,.22)}
+.th{padding:4px 14px 16px}.th .big{margin-top:12px}
+.it{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08)}.it.f{box-shadow:0 0 0 2px #ff7fa8;background:rgba(255,45,98,.16)}.it .a{margin-top:8px}
+.it.in{animation:drop .7s cubic-bezier(.2,.9,.2,1)}.ev .it.mine{margin:12px 28px 0 0}
+@media (prefers-reduced-motion:reduce){.hearts svg,.chip.n,.ev.in,.it.in,.fold,.bar{animation:none}.hd *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -126,12 +133,12 @@ function alertNew(list){
 }
 /* عذراء يوصلها خبر من أحمد يفتح شي دزته */
 function tellSeen(ids){ const q = [...new Set([...usStore.get('a30-seenq', []), ...ids])].slice(-500); if(!q.length) return; usStore.set('a30-seenq', q); usCall({a:'seen', token, ids:q.slice(0,100)}).then(r => { if(r.status===200 || r.status===400) usStore.set('a30-seenq', usStore.get('a30-seenq', []).filter(x => !q.slice(0,100).includes(x))); }); }
-function goNew(){ $('bar').hidden = true; if(document.activeElement) document.activeElement.blur(); draw(lastData); const x = document.querySelector('.ev.new'); if(x){ x.scrollIntoView({behavior:'smooth', block:'center'}); x.querySelector('.seal').focus({preventScroll:true}); } }
+function goNew(){ $('bar').hidden = true; if(document.activeElement) document.activeElement.blur(); const R = usRead.ids(lastData.events), e = lastData.events.find(x => came.has(x.id) && !R.has(x.id)) || lastData.events.find(x => !R.has(x.id)); if(e) openIt(boxOf(e, lastData.events)); }
 $('bar').onclick = goNew;
 function status(d){
   const R = usRead.ids(d.events), n = d.events.filter(e => !R.has(e.id)).length, s = $('st'); s.hidden = !d.events.length; s.classList.toggle('has', !!n); s.textContent = '';
   const t = document.createElement('b'); t.textContent = n ? (n===1 ? 'عندك شي واحد جديد ما مقروء' : n===2 ? 'عندك شيئين جداد ما مقروءة' : 'عندك '+n+' ما مقروءة') : 'كلشي مقروء ✓'; s.appendChild(t);
-  if(n){ const g = document.createElement('button'), a = document.createElement('button'); g.type = a.type = 'button'; g.className = 'go'; g.textContent = 'شوف الجديد'; g.onclick = goNew; a.className = 'all'; a.textContent = 'خليها كلها مقروءة'; a.onclick = () => { const R = usRead.ids(lastData.events); tellSeen(lastData.events.filter(e=>!R.has(e.id)).map(e=>e.id)); usRead.add(lastData.events.map(e=>e.id)); $('bar').hidden = true; draw(lastData); }; s.append(g, a); }
+  if(n){ const g = document.createElement('button'), a = document.createElement('button'); g.type = a.type = 'button'; g.className = 'go'; g.textContent = 'شوف الجديد'; g.onclick = goNew; a.className = 'all'; a.textContent = 'خليها كلها مقروءة'; a.onclick = () => { const R = usRead.ids(lastData.events); tellSeen(lastData.events.filter(e=>!R.has(e.id)).map(e=>e.id)); usRead.add(lastData.events.map(e=>e.id)); fresh = new Set(); $('bar').hidden = true; draw(lastData); }; s.append(g, a); }
   else $('bar').hidden = true;
   document.title = (n ? '('+n+') ' : '')+'من عذراء'; usBadge(n);
 }
@@ -141,58 +148,81 @@ async function load(){
   if(r.status !== 200){ $('net').textContent = 'ما وصلت للنت. يحدّث وحده من يرجع'; return false; }
   $('net').textContent = ''; tellSeen([]); vapid = r.data.vapid; const ev = r.data.events, R = usRead.ids(ev), add = known ? ev.filter(e => !known.has(e.id) && !R.has(e.id)) : []; known = new Set(ev.map(e=>e.id)); if(add.length) alertNew(add); draw(r.data); return true;
 }
-/* ظرف فتحته: شنو قرت، وردودي، ومكان أكتب رد */
-let writing = null, lastData = null;
+/* خانات ثابتة: كل ظرف إله خانة وحدة ما تتكرر ولا يتغير مكانها، وكل شي يخصه يجي جوّاها */
+const ICON = { env:NEWENV,
+  heart:'<svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#fff" d="M32 47S9 33 9 17.5A12.5 12.5 0 0 1 32 11a12.5 12.5 0 0 1 23 6.5C55 33 32 47 32 47z"/></svg>',
+  ask:'<svg viewBox="0 0 64 50" aria-hidden="true"><path fill="#fff3dc" d="M12 3h40a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30L18 48v-9h-6a8 8 0 0 1-8-8V11a8 8 0 0 1 8-8z"/><path d="M16 15h32M16 25h20" stroke="#8a4a00" stroke-width="4" stroke-linecap="round"/></svg>',
+  gift:'<svg viewBox="0 0 64 50" aria-hidden="true"><rect x="10" y="22" width="44" height="26" rx="4" fill="#fff3dc"/><rect x="6" y="12" width="52" height="12" rx="4" fill="#fff"/><path d="M32 12v36" stroke="#d92a64" stroke-width="6"/><path d="M32 12C20 12 18 1 25 1s7 11 7 11 0-11 7-11 5 11-7 11z" fill="#d92a64"/></svg>' };
+const TINT = { upset:['#b3263f','#6d1440'], miss:['#c2257a','#6f1466'], sleep:['#2f55b8','#272476'], tired:['#7a3bb5','#43206f'] };
+const BOXES = [...US.letters.map(l => ({k:l.key, t:l.t, i:'env', c:TINT[l.key]||['#8c1a4e','#4a1160']})),
+  {k:'heart', t:'اشتاقتلك', i:'heart', c:['#c81e58','#7d1250']}, {k:'ask', t:'أجوبتها على أسئلتك', i:'ask', c:['#9a5a06','#6b3405']}, {k:'gift', t:'المربعات ومفاجآت الفجر', i:'gift', c:['#0d7a72','#0b4658']}];
+const boxOf = (e, all) => { if(e.kind==='miss') return 'heart'; if(e.kind==='answer') return 'ask';
+  if(e.kind==='open'){ const o = e.ref==='reply' && all.find(x => (x.replies||[]).some(r => r.id===e.body)); return o ? boxOf(o, all) : 'gift'; }
+  return BOXES.some(x => x.k===e.ref) ? e.ref : 'gift'; };
+let writing = null, lastData = null, opened = null, older = null, sig = '', fresh = new Set(), fold = false; // fresh: اللي انقرن بهاي الفتحة، يبقن مأشرات لحد ما تنسد الخانة
 const newId = () => crypto.randomUUID();
-function letterCard(b, e, t, mk){
-  const L = US.letters.find(x=>x.key===e.ref) || {t:'', m:[]}, read = L.m[(+e.body||0)-1];
-  b.appendChild(mk('strong','','فتحت «'+L.t+'»')); b.appendChild(mk('time','',clock(t)));
-  if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
-  replyBox(b, [e], mk);
+const mk = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; n.textContent=x; return n; };
+function readBox(k){ const R = usRead.ids(lastData.events), l = lastData.events.filter(e => boxOf(e, lastData.events)===k && !R.has(e.id)).map(e => e.id); if(!l.length) return; l.forEach(x => fresh.add(x)); usRead.add(l); tellSeen(l); }
+function openIt(k){
+  if(opened !== k){ fresh = new Set(); older = null; fold = true; } opened = k; readBox(k); draw(lastData);
+  const x = $('bx-'+k), h = x.querySelector('.hd'); h.focus({preventScroll:true}); x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'});
 }
-/* تعليق كتبته جوّا ظرف: كلامها، والرسالة اللي قرتها قبله، ومكان أرد */
-function noteCard(b, e, t, mk, all){
-  const L = US.letters.find(x=>x.key===e.ref) || {t:'', m:[]}, o = all.find(x => x.kind==='letter' && x.ref===e.ref && Date.parse(x.at) <= t), read = o && L.m[(+o.body||0)-1];
-  b.appendChild(mk('strong','','علّقت على «'+L.t+'»')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','a',e.body));
-  if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت قبلها؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
-  replyBox(b, [e], mk);
+function shut(k){ readBox(k); opened = older = writing = null; fresh = new Set(); came = new Set(); draw(lastData); $('bx-'+k).querySelector('.hd').focus({preventScroll:true}); }
+const isNew = id => fresh.has(id) || !usRead.ids(lastData.events).has(id);
+/* كل سطور الخانة، الأحدث فوق: شنو سوت، شنو كتبت، وشنو رديت */
+function lines(k, all){
+  const l = [], mine = all.filter(e => boxOf(e, all)===k);
+  mine.forEach(e => { const t = Date.parse(e.at), p = l[l.length-1];
+    if(e.kind==='miss' && p && p.ts && dayKey(p.t)===dayKey(t) && isNew(p.ids[0])===isNew(e.id) && !(all.find(x=>x.id===p.ids[p.ids.length-1]).replies||[]).length && !(e.replies||[]).length){ p.ids.push(e.id); p.ts.push(t); }
+    else l.push({t, e, ids:[e.id], ts:e.kind==='miss' ? [t] : null});
+    (e.replies||[]).forEach(r => l.push({t:Date.parse(r.created_at), r, ids:[]})); });
+  return l.sort((a,b) => b.t-a.t);
 }
-/* ردودي + مكان الكتابة: لظرف واحد، أو لمجموعة «اشتاقتلك» ورا بعض */
-function replyBox(b, G, mk){
-  const e = G.find(x => writing === x.id || usStore.get('a30-rd-'+x.id, null)) || G[0], R = G.flatMap(x => x.replies||[]);
-  R.sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at)).forEach(r => { const m = mk('div','mine',''); const c = Date.parse(r.created_at); m.appendChild(mk('small','','ردك، '+dayName(c)+' '+clock(c)+(lastData.events.some(x=>x.kind==='open' && x.body===r.id) ? ' · قرته ✓' : ''))); m.appendChild(mk('span','',r.body)); b.appendChild(m); });
-  const K = 'a30-rd-'+e.id, dr = usStore.get(K, null);
-  if(writing !== e.id && !dr){ const o = mk('button','big g', R.length ? 'اكتبلها بعد' : 'اكتبلها رد'); o.type='button'; o.onclick = () => { writing = e.id; draw(lastData); const x = document.getElementById('w-'+e.id); if(x) x.focus(); }; b.appendChild(o); return; }
-  const x = document.createElement('textarea'), s = mk('button','big','دز الرد لعذراء'), m = mk('p','msg',''); x.id = 'w-'+e.id; x.rows = 4; x.maxLength = 800; x.placeholder = 'اكتب كلامك لعذراء…'; x.setAttribute('aria-label','ردك لعذراء'); m.setAttribute('role','status'); s.type = 'button';
+function line(x, all){
+  if(x.r){ const m = mk('div','it mine',''); m.append(mk('small','','ردك، '+dayName(x.t)+' '+clock(x.t)+(all.some(e => e.kind==='open' && e.body===x.r.id) ? ' · قرته ✓' : '')), mk('span','',x.r.body)); return m; }
+  const e = x.e, d = mk('div','it'+(x.ids.some(isNew) ? ' f' : '')+(x.ids.some(i=>came.has(i)) ? ' in' : ''),''), h = mk('div','head',''), w = mk('div','','');
+  w.append(mk('strong','', e.kind==='miss' ? 'اشتاقتلك ❤'+(x.ts.length>1 ? ' '+times(x.ts.length) : '') : e.kind==='note' ? 'علّقت' : e.kind==='letter' ? 'فتحت الظرف' : e.kind==='answer' ? 'جاوبت' : openT(e)), mk('time','',dayName(x.t)+' '+(x.ts ? x.ts.slice(0,8).map(clock).join('، ')+(x.ts.length>8 ? ' وأكثر' : '') : clock(x.t))));
+  h.append(w); if(x.ids.some(isNew)) h.append(mk('span','chip n','جديد')); d.append(h);
+  if(e.kind==='answer') d.append(mk('p','q',(e.ref[0]==='d' ? (US.box[e.ref]||'جوابها بمربع يوم '+e.ref.slice(1)) : US.questions[+e.ref.slice(1)-1])||''));
+  if(e.kind==='answer' || e.kind==='note') d.append(mk('p','a',e.body));
+  const L = US.letters.find(y => y.key===e.ref), read = e.kind==='letter' && L && L.m[(+e.body||0)-1];
+  if(read){ const q = document.createElement('details'); q.append(mk('summary','','شنو قرت؟'), mk('p','a',read.join('\n'))); d.append(q); }
+  return d;
+}
+/* مكان الرد: واحد لكل خانة، ويروح على آخر شي سوته بيها */
+function replyBox(k, all){
+  const G = all.filter(e => ['miss','letter','note'].includes(e.kind) && boxOf(e, all)===k), b = document.createDocumentFragment(); if(!G.length) return b;
+  const K = 'a30-rd-'+k, was = G.find(e => usStore.get('a30-rd-'+e.id, null)); // مسودة من الترتيب القديم
+  if(was && !usStore.get(K, null)){ usStore.set(K, usStore.get('a30-rd-'+was.id, null)); localStorage.removeItem('a30-rd-'+was.id); }
+  const dr = usStore.get(K, null);
+  if(writing !== k && !dr){ const o = mk('button','big g', G.some(e => (e.replies||[]).length) ? 'اكتبلها بعد' : 'اكتبلها رد'); o.type='button'; o.onclick = () => { writing = k; draw(lastData); const x = $('w-'+k); if(x) x.focus(); }; b.append(o); return b; }
+  const x = document.createElement('textarea'), s = mk('button','big','دز الرد لعذراء'), m = mk('p','msg',''); x.id = 'w-'+k; x.rows = 4; x.maxLength = 800; x.placeholder = 'اكتب كلامك لعذراء…'; x.setAttribute('aria-label','ردك لعذراء'); m.setAttribute('role','status'); s.type = 'button';
   const cur = dr || {id:newId(), v:''}; x.value = cur.v; x.oninput = () => { cur.v = x.value; if(cur.v) usStore.set(K, cur); else localStorage.removeItem(K); };
   s.onclick = async () => { const v = x.value.trim(); if(!v){ m.textContent = 'اكتب الرد أول'; x.focus(); return; }
-    s.disabled = x.disabled = true; m.textContent = 'ديندز…'; const r = await usCall({a:'reply', token, id:cur.id, event:e.id, body:v});
+    s.disabled = x.disabled = true; m.textContent = 'ديندز…'; const r = await usCall({a:'reply', token, id:cur.id, event:G[0].id, body:v});
     if(r.status === 200){ localStorage.removeItem(K); writing = null; s.remove(); x.remove(); m.textContent = 'اندز. يطلعلها من تفتح التطبيق'; await load(); }
     else { s.disabled = x.disabled = false; m.textContent = 'ما اندز، وكلامك محفوظ. جرب مرة ثانية'; } };
-  b.append(x, s, m);
+  b.append(x, s, m); return b;
 }
 function draw(d){
   lastData = d; status(d); if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') return; // لا تمسح اللي ديكتبه
   $('n').textContent = d.misses; const td = d.events.filter(e => e.kind==='miss' && dayKey(Date.parse(e.at))===dayKey(Date.now())).length;
   $('n-s').textContent = d.misses ? 'مجموع اشتاقيتلك، واليوم: '+(td?times(td):'بعد ما داست') : 'بعد ما داست اشتاقيتلك';
-  const L = $('list'); L.textContent = ''; const mk = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; n.textContent=x; return n; };
-  if(!d.events.length){ L.appendChild(mk('p','empty','أول ما تدز عذراء شي، يطلع هنا.')); return; }
-  let day = null; const RD = usRead.ids(d.events);
-  for(let i=0;i<d.events.length;i++){ const e=d.events[i], t=Date.parse(e.at);
-    if(dayKey(t)!==day){ day=dayKey(t); L.appendChild(mk('h3','',dayName(t))); }
-    const un = !RD.has(e.id), card = mk('article','ev',''), b = mk('div','',''); let G = [e];
-    if(e.kind==='miss'){ const ts=[t]; while(i+1<d.events.length && RD.has(d.events[i+1].id) === !un && d.events[i+1].kind==='miss' && dayKey(Date.parse(d.events[i+1].at))===day){ G.push(d.events[++i]); ts.push(Date.parse(d.events[i].at)); }
-      b.appendChild(mk('strong','','اشتاقتلك ❤'+(ts.length>1?' '+times(ts.length):''))); b.appendChild(mk('time','',ts.slice(0,8).map(clock).join('، ')+(ts.length>8?' وأكثر':''))); replyBox(b, G, mk); }
-    else if(e.kind==='answer'){ b.appendChild(mk('strong','','جاوبت على سؤالك')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','q',(e.ref[0]==='d' ? (US.box[e.ref]||'جوابها بمربع يوم '+e.ref.slice(1)) : US.questions[+e.ref.slice(1)-1])||'')); b.appendChild(mk('p','a',e.body)); }
-    else if(e.kind==='open'){ b.appendChild(mk('strong','',openT(e))); b.appendChild(mk('time','',clock(t))); const p = e.ref==='reply' && d.events.flatMap(x=>x.replies||[]).find(x=>x.id===e.body); if(p) b.appendChild(mk('p','a',p.body)); }
-    else if(e.kind==='note') noteCard(b, e, t, mk, d.events);
-    else letterCard(b, e, t, mk);
-    if(!un){ const c = mk('span','chip r','مقروء ✓'), h = mk('div','head',''), l = mk('div','',''); l.append(...[...b.children].slice(0,2)); h.append(l, c); b.prepend(h); card.appendChild(b); }
-    else { card.classList.add('new'); if(G.some(x=>came.has(x.id))) card.classList.add('in');
-      const s = mk('button','seal',''), m = mk('span','',''); s.type = 'button'; s.innerHTML = NEWENV; m.append(b.firstChild.cloneNode(true), mk('time','',clock(t)), mk('small','','دوس حتى تفتحه')); s.append(m, mk('span','chip n','جديد')); card.appendChild(s);
-      s.onclick = () => { if(card.classList.contains('op')) return; card.classList.add('op'); G.forEach(x=>came.delete(x.id)); usRead.add(G.map(x=>x.id)); tellSeen(G.map(x=>x.id));
-        setTimeout(() => { status(lastData); s.remove(); card.classList.remove('new','in','op'); const h = mk('div','head',''), l = mk('div','',''); l.append(...[...b.children].slice(0,2)); h.append(l, mk('span','chip r','مقروء ✓')); b.prepend(h); b.className = 'fold'; card.appendChild(b); card.tabIndex = -1; card.focus({preventScroll:true}); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 800); }; }
-    L.appendChild(card); }
+  const R = usRead.ids(d.events), now = JSON.stringify([d.events, [...R].length, opened, older, writing, [...fresh], dayKey(Date.now())]); if(now === sig && !fold) return; sig = now; // ماكو جديد، لا تعيد الرسم
+  const L = $('list'), act = document.activeElement && document.activeElement.closest && document.activeElement.closest('.ev'); L.textContent = '';
+  BOXES.forEach(B => {
+    const all = d.events, mine = all.filter(e => boxOf(e, all)===B.k), un = mine.filter(e => !R.has(e.id)).length, on = opened===B.k, last = mine[0];
+    const c = mk('article','ev'+(un ? ' new' : '')+(on ? ' op' : ''),''), h = mk('button','hd',''), w = mk('span','',''); c.id = 'bx-'+B.k; c.style.setProperty('--a',B.c[0]); c.style.setProperty('--b',B.c[1]);
+    h.type = 'button'; h.innerHTML = ICON[B.i]; h.setAttribute('aria-expanded', String(on));
+    const did = last && (last.kind==='miss' ? 'اشتاقتلك' : last.kind==='note' ? 'علّقت' : last.kind==='letter' ? 'فتحت الظرف' : last.kind==='answer' ? 'جاوبت' : openT(last));
+    w.append(mk('strong','',B.t), mk('small','', last ? did+'، '+dayName(Date.parse(last.at))+' '+clock(Date.parse(last.at)) : 'بعد ماكو شي')); h.append(w);
+    if(un) h.append(mk('span','chip n', un>1 ? un+' جديد' : 'جديد')); else if(last) h.append(mk('span','chip r','مقروء ✓'));
+    h.onclick = () => opened===B.k ? (un ? openIt(B.k) : shut(B.k)) : openIt(B.k); c.append(h);
+    if(on){ const t = mk('div','th'+(fold ? ' fold' : ''),''), l = lines(B.k, all), n = older===B.k ? l.length : 12;
+      t.append(replyBox(B.k, all)); l.slice(0,n).forEach(x => t.append(line(x, all))); if(!l.length) t.append(mk('p','empty','أول ما تسوي عذراء شي هنا، يطلع بهاي الخانة.'));
+      if(l.length > n){ const o = mk('button','big g','شوف الأقدم ('+(l.length-n)+')'); o.type='button'; o.onclick = () => { older = B.k; draw(lastData); }; t.append(o); } c.append(t); }
+    L.append(c); });
+  fold = false; if(act && $(act.id)) $(act.id).querySelector('.hd').focus({preventScroll:true});
 }
 
 /* الإشعارات */
