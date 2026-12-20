@@ -60,6 +60,6 @@ self.addEventListener('notificationclick', e => {
   }));
   const target = new URL('owner.html', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
-    const w = l.find(x => x.url.startsWith(target)); return w ? w.focus() : self.clients.openWindow(target);
+    const w = l.find(x => x.url.startsWith(target)); if (w) { w.postMessage('a30-news'); return w.focus(); } return self.clients.openWindow(target + '#news');
   }));
 });

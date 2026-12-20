@@ -18,6 +18,12 @@
 body{margin:0;min-height:100vh;background:radial-gradient(90% 60% at 50% 0,#5a1450,#1c0a38 60%,#0c041b) fixed;color:#fff;font:400 17px/1.7 Tajawal,Tahoma,sans-serif}
 main{width:min(560px,100% - 32px);margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 0 60px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* الواجهة الرئيسية وصفحة الإشعارات */
+.ded{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;white-space:nowrap;font:700 clamp(28px,9.5vw,44px)/1.5 "Aref Ruqaa",serif;color:#ffd23f}.ded svg{width:1em;height:1em;flex:none;animation:b 1.25s ease-in-out infinite}
+.art{display:block;width:100%;height:auto;margin:8px 0 16px;border-radius:20px;box-shadow:0 0 0 1px rgba(243,196,96,.6),0 0 60px rgba(194,54,127,.4)}
+.open{display:flex;align-items:center;gap:14px;width:100%;min-height:80px;padding:12px 18px;border:0;border-radius:20px;background:linear-gradient(180deg,#ffe7a6,#f3c460 55%,#e0a63d);color:#2a0d22;text-align:right}.open svg{width:38px;height:38px;flex:none}.open>span:nth-of-type(1){flex:1;min-width:0}.open b{display:block;font-size:21px}.open small{display:block;font-size:15px;font-weight:500}
+.lk{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:#2a0c3f;box-shadow:0 8px 24px rgba(0,0,0,.35)}.nav button{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#ffe7a6;color:#2a0d22;font-weight:800;font-size:17px}.nav svg{width:24px;height:24px}.nav h1{font-size:clamp(22px,7vw,30px);outline:0}
 h1{margin:0;font:700 44px/1.5 "Aref Ruqaa",serif;color:#ffd23f}
 a.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #f3c460;color:#ffe7a6;text-decoration:none;font-weight:700}
 button{font-family:inherit;cursor:pointer}
@@ -58,7 +64,7 @@ h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
 .bar{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 10px);left:50%;display:flex;align-items:center;gap:12px;width:min(520px,100% - 24px);min-height:64px;padding:10px 16px;border:2px solid #fff;border-radius:18px;background:linear-gradient(180deg,#ffe7a6,#f3c460);color:#2a0d22;font-weight:700;font-size:17px;line-height:1.5;text-align:right;transform:translateX(-50%);box-shadow:0 16px 44px rgba(0,0,0,.55);animation:bar .65s cubic-bezier(.2,1.3,.3,1)}.bar:active{transform:translateX(-50%) scale(.98)}
 @keyframes bar{from{transform:translate(-50%,-130px)}}
 #list{display:grid;gap:12px;margin-top:18px}
-.ev{margin:0;padding:0;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.08);scroll-margin-top:calc(env(safe-area-inset-top) + 90px)}
+.ev{margin:0;padding:0;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.08);scroll-margin-top:calc(env(safe-area-inset-top) + 84px)}
 .hd{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 16px;border:0;color:#fff;text-align:right;background:linear-gradient(120deg,var(--a),var(--b))}
 .hd:active{transform:none;filter:brightness(1.12)}.hd:focus-visible{outline-offset:-4px;border-radius:20px}
 .hd>span:nth-child(2){flex:1;min-width:0}.hd strong{font-size:18px;line-height:1.5}.hd small{display:block;font-size:15px;color:#fff;opacity:.88}
@@ -68,12 +74,11 @@ h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
 .th{padding:4px 14px 16px}.th .big{margin-top:12px}
 .it{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08)}.it.f{box-shadow:0 0 0 2px #ff7fa8;background:rgba(255,45,98,.16)}.it .a{margin-top:8px}
 .it.in{animation:drop .7s cubic-bezier(.2,.9,.2,1)}.ev .it.mine{margin:12px 28px 0 0}
-@media (prefers-reduced-motion:reduce){.hearts svg,.chip.n,.ev.in,.it.in,.fold,.bar{animation:none}.hd *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.hearts svg,.ded svg,.chip.n,.ev.in,.it.in,.fold,.bar{animation:none}.hd *{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h1>من عذراء</h1><a class="back" href="./?her">شوف تطبيقها</a></div>
 
   <section class="box" id="login" hidden>
     <h2 id="lg-h"></h2><p id="lg-p"></p>
@@ -82,17 +87,27 @@ h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
   </section>
 
   <div id="home" hidden>
-    <section class="box" id="push"><h2 id="p-h">الإشعارات</h2><p id="p-p"></p><button class="big" id="p-on" type="button">شغّل الإشعارات</button><button class="big g" id="p-t" type="button" hidden>جرّب إشعار هسه</button><p class="msg" id="p-m" role="status"></p></section>
-    <div class="hearts"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21S2.5 14.8 2.5 8.4A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 9.5 2.8C21.5 14.8 12 21 12 21z"/></svg><div><b id="n">0</b><span id="n-s"></span></div></div>
-    <div class="st" id="st" role="status" hidden></div>
     <p class="msg" id="net" role="status"></p>
-    <div id="list"></div>
+    <div id="v-main">
+      <p class="ded" aria-label="من أحمد إلى عذراء"><span>من أحمد</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff1f45" d="M12 21S2.5 14.8 2.5 8.4A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 9.5 2.8C21.5 14.8 12 21 12 21z"/></svg><span>إلى عذراء</span></p>
+      <img class="art" src="media/hero.jpg" alt="الثور والحوت يرقصون وبيناتهم قلب" width="1254" height="1254">
+      <button class="open" id="to-news" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a6.500 6.500 0 0 0-6.500 6.500V13L3.500 16.500V18h17v-1.500L18.500 13V8.500A6.500 6.500 0 0 0 12 2zm-2.500 17.500a2.500 2.500 0 0 0 5 0z"/></svg><span><b>إشعارات عذراء</b><small id="tn-s"></small></span><span class="chip n" id="tn-n" hidden></span></button>
+      <div class="hearts"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21S2.5 14.8 2.5 8.4A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 9.5 2.8C21.5 14.8 12 21 12 21z"/></svg><div><b id="n">0</b><span id="n-s"></span></div></div>
+      <a class="big g lk" href="./?her">شوف تطبيقها</a>
+      <section class="box" id="push"><h2 id="p-h">الإشعارات</h2><p id="p-p"></p><button class="big" id="p-on" type="button">شغّل الإشعارات</button><button class="big g" id="p-t" type="button" hidden>جرّب إشعار هسه</button><p class="msg" id="p-m" role="status"></p></section>
+    </div>
+    <div id="v-news" hidden>
+      <div class="nav"><button type="button" id="to-main"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2.500 11.200l1.300 1.500L5 11.700V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.300l1.200 1 1.300-1.500z"/></svg>الرئيسية</button><h1 id="nw-h" tabindex="-1">إشعارات عذراء</h1></div>
+      <div class="st" id="st" role="status" hidden></div>
+      <div id="list"></div>
+    </div>
   </div>
 </main>
 <button type="button" class="bar" id="bar" hidden><span class="chip n">جديد</span><span id="bar-t"></span></button>
 <script src="us-data.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id), KEY = new URLSearchParams(location.hash.slice(1)).get('k') || usStore.get('a30-k','');
+const fromPush = location.hash === '#news'; // جاي من الإشعار
 let token = usStore.get('a30-owner', null), vapid = '', reg = null;
 if(KEY) usStore.set('a30-k', KEY);
 if(location.hash) history.replaceState(null,'',location.pathname);
@@ -133,13 +148,22 @@ function alertNew(list){
 }
 /* عذراء يوصلها خبر من أحمد يفتح شي دزته */
 function tellSeen(ids){ const q = [...new Set([...usStore.get('a30-seenq', []), ...ids])].slice(-500); if(!q.length) return; usStore.set('a30-seenq', q); usCall({a:'seen', token, ids:q.slice(0,100)}).then(r => { if(r.status===200 || r.status===400) usStore.set('a30-seenq', usStore.get('a30-seenq', []).filter(x => !q.slice(0,100).includes(x))); }); }
-function goNew(){ $('bar').hidden = true; if(document.activeElement) document.activeElement.blur(); const R = usRead.ids(lastData.events), e = lastData.events.find(x => came.has(x.id) && !R.has(x.id)) || lastData.events.find(x => !R.has(x.id)); if(e) openIt(boxOf(e, lastData.events)); }
+/* صفحتين: الواجهة الرئيسية، والإشعارات وراها. زر الرجوع مال التلفون يرجع هم */
+let view = 'main';
+function show(v){ if(view === v) return; view = v; $('v-main').hidden = v !== 'main'; $('v-news').hidden = v !== 'news'; scrollTo(0,0); (v === 'news' ? $('nw-h') : $('to-news')).focus({preventScroll:true}); }
+function goNews(){ if(view === 'news') return; history.pushState({v:'news'}, ''); show('news'); }
+function goMain(){ if(view === 'main') return; if(history.state && history.state.v === 'news') history.back(); else show('main'); }
+$('to-news').onclick = goNews; $('to-main').onclick = goMain;
+addEventListener('popstate', e => show(e.state && e.state.v === 'news' ? 'news' : 'main'));
+if(history.state && history.state.v === 'news') show('news'); else if(fromPush) goNews();
+function goNew(){ goNews(); $('bar').hidden = true; if(document.activeElement) document.activeElement.blur(); const R = usRead.ids(lastData.events), e = lastData.events.find(x => came.has(x.id) && !R.has(x.id)) || lastData.events.find(x => !R.has(x.id)); if(e) openIt(boxOf(e, lastData.events)); }
 $('bar').onclick = goNew;
 function status(d){
   const R = usRead.ids(d.events), n = d.events.filter(e => !R.has(e.id)).length, s = $('st'); s.hidden = !d.events.length; s.classList.toggle('has', !!n); s.textContent = '';
   const t = document.createElement('b'); t.textContent = n ? (n===1 ? 'عندك شي واحد جديد ما مقروء' : n===2 ? 'عندك شيئين جداد ما مقروءة' : 'عندك '+n+' ما مقروءة') : 'كلشي مقروء ✓'; s.appendChild(t);
   if(n){ const g = document.createElement('button'), a = document.createElement('button'); g.type = a.type = 'button'; g.className = 'go'; g.textContent = 'شوف الجديد'; g.onclick = goNew; a.className = 'all'; a.textContent = 'خليها كلها مقروءة'; a.onclick = () => { const R = usRead.ids(lastData.events); tellSeen(lastData.events.filter(e=>!R.has(e.id)).map(e=>e.id)); usRead.add(lastData.events.map(e=>e.id)); fresh = new Set(); $('bar').hidden = true; draw(lastData); }; s.append(g, a); }
   else $('bar').hidden = true;
+  $('tn-n').hidden = !n; $('tn-n').textContent = n+' جديد'; const l0 = d.events[0]; $('tn-s').textContent = l0 ? titleOf(l0)+'، '+dayName(Date.parse(l0.at))+' '+clock(Date.parse(l0.at)) : 'بعد ماكو شي';
   document.title = (n ? '('+n+') ' : '')+'من عذراء'; usBadge(n);
 }
 async function load(){
@@ -247,7 +271,7 @@ $('p-on').onclick = async () => { const m=$('p-m'); $('p-on').disabled = true; m
 $('p-t').onclick = async () => { const m=$('p-m'); m.textContent='ديندز…'; const r = await usCall({a:'test', token}); m.textContent = r.status===200 && r.data.sent ? 'اندز، هسه يوصلك' : 'ما اندز. سد الصفحة وافتحها وشغّل الإشعارات من جديد'; };
 
 async function start(){ $('login').hidden = true; $('home').hidden = false; await load(); if(token) pushState(); }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); navigator.serviceWorker.addEventListener('message', e => { if(e.data==='a30-new' && token) load(); }); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); navigator.serviceWorker.addEventListener('message', e => { if(e.data==='a30-news' && token) goNews(); if((e.data==='a30-new' || e.data==='a30-news') && token) load(); }); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && token) load(); });
 setInterval(() => { if(token && !document.hidden) load(); }, 60000);
 token ? start() : showLogin();

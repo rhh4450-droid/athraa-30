@@ -381,6 +381,9 @@ body.inst-on .pv{bottom:100px}
 .nw>svg{width:44px;height:36px;flex:none}.nw>span:nth-of-type(1){flex:1;min-width:0}.nw b{display:block;font-weight:700}.nw small{display:block;font-size:14px}.nw.new{box-shadow:0 0 0 2.5px #ffe7a6,0 8px 24px rgba(255,210,63,.22)}.nw .chip[hidden]{display:none}
 .nw.in{animation:nwIn .7s cubic-bezier(.2,.9,.2,1)}@keyframes nwIn{from{opacity:0;transform:translateY(-30px) scale(.94)}}.nw.go{animation:nwGo .38s ease-in forwards}@keyframes nwGo{40%{transform:scale(1.04)}to{transform:scale(.96);opacity:.35}}
 .hisbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:#ffe7a6;color:#2a0d22;font:700 16px/1.5 Tajawal,sans-serif}.hisbar a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:#a5114a;color:#fff;text-decoration:none}
+.homeb{position:fixed;z-index:44;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border:2px solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffe7a6,#f3c460 55%,#e0a63d);color:#2a0d22;font:800 17px Tajawal,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:hmb .35s cubic-bezier(.2,1.2,.3,1)}.homeb[hidden]{display:none}.homeb:active{transform:scale(.96)}.homeb svg,.sh-home svg{width:24px;height:24px;flex:none}@keyframes hmb{from{opacity:0;transform:translateY(24px)}}
+.sh-home{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:18px;border:1.5px solid rgba(243,196,96,.6);border-radius:999px;background:none;color:#ffe7a6;font:700 16px Tajawal,sans-serif;cursor:pointer}.sh-home:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.homeb{animation:none}}
 .rep .chip{font-size:14px}.rep b{font:700 17px/1.5 Tajawal,sans-serif;text-align:right}
 @media (prefers-reduced-motion:reduce){.chip.n,.nw.in,.nw.go{animation:none}}
 .us-book{display:grid;gap:12px}
@@ -428,8 +431,10 @@ body.inst-on .pv{bottom:100px}
     <div class="day" id="sh-day"></div>
     <h3 id="sh-title"></h3>
     <div id="sh-body"></div>
+    <button type="button" class="sh-home" id="sh-home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2.500 11.200l1.300 1.500L5 11.700V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.300l1.200 1 1.300-1.500z"/></svg>رجوع للواجهة الرئيسية</button>
   </div>
 </div>
+<button type="button" class="homeb" id="homeb" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2.500 11.200l1.300 1.500L5 11.700V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-8.300l1.200 1 1.300-1.500z"/></svg>الرئيسية</button>
 <button type="button" class="rep" id="rep" hidden><span class="chip n">جديد</span><b id="rep-t"></b></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -654,6 +659,14 @@ function closeSheet(){
 document.getElementById('close').onclick = closeSheet;
 sheet.addEventListener('click', e => { if(e.target===sheet) closeSheet(); });
 addEventListener('keydown', e => { if(e.key==='Escape' && sheet.classList.contains('on')) closeSheet(); });
+/* الرجوع للواجهة: زر ثابت من تنزل، وزر جوّا كل نافذة، وزر الرجوع مال التلفون يسد النافذة بدل ما يطلع من التطبيق */
+const homeB = document.getElementById('homeb');
+function goHome(){ lastFocus = null; if(sheet.classList.contains('on')) closeSheet(); if(document.activeElement) document.activeElement.blur(); scrollTo(0,0); }
+function homeShow(){ homeB.hidden = scrollY < innerHeight*.6 || sheet.classList.contains('on'); }
+homeB.onclick = document.getElementById('sh-home').onclick = goHome;
+addEventListener('scroll', homeShow, {passive:true});
+new MutationObserver(() => { homeShow(); if(sheet.classList.contains('on') && !(history.state && history.state.sh)) history.pushState({sh:1}, ''); }).observe(sheet, {attributes:true, attributeFilter:['class']});
+addEventListener('popstate', () => { if(sheet.classList.contains('on')) closeSheet(); });
 
 /* ===== أنواع المفاجآت ===== */
 const R = {
