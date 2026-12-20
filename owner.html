@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#120625">
+<title>من عذراء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(90% 60% at 50% 0,#5a1450,#1c0a38 60%,#0c041b) fixed;color:#fff;font:400 17px/1.7 Tajawal,Tahoma,sans-serif}
+main{width:min(560px,100% - 32px);margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 0 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font:700 44px/1.5 "Aref Ruqaa",serif;color:#ffd23f}
+a.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #f3c460;color:#ffe7a6;text-decoration:none;font-weight:700}
+button{font-family:inherit;cursor:pointer}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #ffe7a6;outline-offset:3px}
+.big{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;font-weight:800;font-size:17px;color:#2a0d22;background:linear-gradient(180deg,#ffe7a6,#f3c460 55%,#e0a63d)}
+.big.g{background:none;color:#ffe7a6;border:1.5px solid #f3c460}
+.big:disabled{opacity:.6}
+.box{margin-top:16px;padding:20px;border-radius:20px;background:rgba(255,255,255,.09);border:1.5px solid rgba(243,196,96,.45)}
+.box h2{margin:0 0 6px;font-size:20px;color:#ffe7a6}.box p{margin:0 0 8px}
+input{width:100%;min-height:52px;margin-top:8px;padding:0 16px;border-radius:14px;border:1.5px solid #f3c460;background:#fff6e6;color:#2a0d22;font:700 20px Tajawal,sans-serif;text-align:center}
+.hearts{display:flex;align-items:center;gap:16px;margin-top:16px;padding:18px 20px;border-radius:20px;background:linear-gradient(120deg,#d92a64,#7d1250)}
+.hearts svg{width:56px;height:56px;flex:none;animation:b 1.25s ease-in-out infinite}
+.hearts b{display:block;font-size:36px;line-height:1.1}.hearts span{font-size:16px}
+@keyframes b{0%,45%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(1.04)}}
+h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
+.ev{position:relative;margin-bottom:10px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.1)}
+.ev.new{box-shadow:0 0 0 2px #ff7fa8}
+.ev time{display:block;font-size:14px;color:#e3cdf0}
+.ev strong{display:block;font-size:17px}
+.ev .q{margin:4px 0 8px;color:#ffd9e8}
+.ev .a{margin:0;padding:14px 16px;border-radius:12px;background:#fff6e6;color:#3a1730;font:400 21px/1.8 Amiri,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{min-height:1.7em;margin:10px 0 0!important;color:#ffd9e8;font-weight:700}
+.msg:empty{display:none}
+.ev details{margin-top:8px}.ev summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#ffe7a6;font-weight:700}
+.ev .mine{margin:8px 0 0;padding:12px 16px;border-radius:12px;background:#5a1450;white-space:pre-wrap;overflow-wrap:anywhere}.ev .mine small{display:block;font-size:14px;color:#ffd9e8}
+.ev textarea{display:block;width:100%;margin-top:10px;padding:12px 14px;border-radius:12px;border:1.5px solid #f3c460;background:#fff6e6;color:#2a0d22;font:400 18px/1.7 Tajawal,sans-serif;resize:vertical}
+.ev .big{min-height:48px}
+.empty{margin-top:26px;text-align:center;color:#e3cdf0}
+@media (prefers-reduced-motion:reduce){.hearts svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>من عذراء</h1><a class="back" href="./">التطبيق</a></div>
+
+  <section class="box" id="login" hidden>
+    <h2 id="lg-h"></h2><p id="lg-p"></p>
+    <form id="lg-f"><input id="lg-c" type="password" autocomplete="off" minlength="4" maxlength="40" aria-label="الرمز السري"><input id="lg-c2" type="password" autocomplete="off" maxlength="40" placeholder="الرمز مرة ثانية" aria-label="الرمز مرة ثانية" hidden><button class="big" id="lg-b" type="submit">دخول</button></form>
+    <p class="msg" id="lg-m" role="status"></p>
+  </section>
+
+  <div id="home" hidden>
+    <section class="box" id="push"><h2 id="p-h">الإشعارات</h2><p id="p-p"></p><button class="big" id="p-on" type="button">شغّل الإشعارات</button><button class="big g" id="p-t" type="button" hidden>جرّب إشعار هسه</button><p class="msg" id="p-m" role="status"></p></section>
+    <div class="hearts"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21S2.5 14.8 2.5 8.4A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 9.5 2.8C21.5 14.8 12 21 12 21z"/></svg><div><b id="n">0</b><span id="n-s"></span></div></div>
+    <p class="msg" id="net" role="status"></p>
+    <div id="list"></div>
+  </div>
+</main>
+<script src="us-data.js?v=2"></script>
+<script>
+const $ = id => document.getElementById(id), KEY = new URLSearchParams(location.hash.slice(1)).get('k') || usStore.get('a30-k','');
+let token = usStore.get('a30-owner', null), vapid = '', reg = null;
+if(KEY) usStore.set('a30-k', KEY);
+if(location.hash) history.replaceState(null,'',location.pathname);
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const bg = t => new Date(t + 3*36e5); // بغداد
+const clock = t => { const d=bg(t), h=d.getUTCHours(); return ((h%12)||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' ص':' م'); };
+const dayKey = t => Math.floor((t + 3*36e5)/864e5);
+const dayName = t => { const k=dayKey(Date.now())-dayKey(t), d=bg(t); return (k===0?'اليوم':k===1?'البارحة':DAYS[d.getUTCDay()])+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1); };
+const times = n => n===1?'مرة وحدة':n===2?'مرتين':n>2&&n<11?n+' مرات':n+' مرة';
+
+/* الدخول: أول مرة يختار أحمد رمزه، وبعدها نفس الرمز */
+let first = false;
+async function showLogin(){
+  $('home').hidden = true; $('login').hidden = false;
+  if(!KEY){ $('lg-h').textContent='هاي الصفحة لأحمد بس'; $('lg-p').textContent='افتحها من الرابط الخاص اللي عندك.'; $('lg-f').hidden = true; return; }
+  const r = await usCall({a:'login', k:KEY});
+  if(r.status !== 200){ $('lg-h').textContent = r.status===401 ? 'الرابط مو صحيح' : r.status===429 ? 'محاولات هواية' : 'ما وصلت للنت'; $('lg-p').textContent = r.status===401 ? 'افتح الرابط الخاص كامل مثل ما وصلك.' : r.status===429 ? 'انتظر ربع ساعة وجرب مرة ثانية.' : 'شوف النت وافتح الصفحة مرة ثانية.'; $('lg-f').hidden = true; return; }
+  first = r.data.first; $('lg-f').hidden = false; $('lg-c2').hidden = !first;
+  $('lg-h').textContent = first ? 'اختار رمزك السري' : 'اكتب رمزك السري';
+  $('lg-p').textContent = first ? '4 أرقام أو حروف أو أكثر، وما تستعمله بمكان ثاني. بيه بس تنقرا أجوبة عذراء.' : 'الرمز اللي اخترته أول مرة.';
+  $('lg-b').textContent = first ? 'احفظ الرمز وادخل' : 'دخول';
+}
+$('lg-f').onsubmit = async e => { e.preventDefault(); const c = $('lg-c').value.trim(), m = $('lg-m');
+  if([...c].length < 4){ m.textContent = 'الرمز لازم 4 أو أكثر'; return; }
+  if(first && c !== $('lg-c2').value.trim()){ m.textContent = 'الرمزين مو مثل بعض'; return; }
+  $('lg-b').disabled = true; m.textContent = 'لحظة…'; const r = await usCall({a:'login', k:KEY, code:c}); $('lg-b').disabled = false;
+  if(r.status === 200 && r.data.token){ token = r.data.token; usStore.set('a30-owner', token); $('lg-c').value = $('lg-c2').value = ''; m.textContent=''; start(); }
+  else m.textContent = r.status===401 ? 'الرمز مو صحيح' : r.status===429 ? 'محاولات هواية، انتظر ربع ساعة' : 'ما وصلت للنت، جرب مرة ثانية'; };
+
+/* الأجوبة */
+let prevRead = usStore.get('a30-read', 0);
+async function load(){
+  const r = await usCall({a:'inbox', token});
+  if(r.status === 401){ token = null; try{ localStorage.removeItem('a30-owner'); }catch(e){} showLogin(); return false; }
+  if(r.status !== 200){ $('net').textContent = 'ما وصلت للنت. يحدّث وحده من يرجع'; return false; }
+  $('net').textContent = ''; vapid = r.data.vapid; draw(r.data); return true;
+}
+/* ظرف فتحته: شنو قرت، وردودي، ومكان أكتب رد */
+let writing = null, lastData = null;
+const newId = () => crypto.randomUUID();
+function letterCard(b, e, t, mk){
+  const L = US.letters.find(x=>x.key===e.ref) || {t:'', m:[]}, read = L.m[(+e.body||0)-1];
+  b.appendChild(mk('strong','','فتحت «'+L.t+'»')); b.appendChild(mk('time','',clock(t)));
+  if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
+  (e.replies||[]).slice().sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at)).forEach(r => { const m = mk('div','mine',''); const c = Date.parse(r.created_at); m.appendChild(mk('small','','ردك، '+dayName(c)+' '+clock(c))); m.appendChild(mk('span','',r.body)); b.appendChild(m); });
+  const K = 'a30-rd-'+e.id, dr = usStore.get(K, null);
+  if(writing !== e.id && !dr){ const o = mk('button','big g', (e.replies||[]).length ? 'اكتبلها بعد' : 'اكتبلها رد'); o.type='button'; o.onclick = () => { writing = e.id; draw(lastData); const x = document.getElementById('w-'+e.id); if(x) x.focus(); }; b.appendChild(o); return; }
+  const x = document.createElement('textarea'), s = mk('button','big','دز الرد لعذراء'), m = mk('p','msg',''); x.id = 'w-'+e.id; x.rows = 4; x.maxLength = 800; x.placeholder = 'اكتب كلامك لعذراء…'; x.setAttribute('aria-label','ردك لعذراء'); m.setAttribute('role','status'); s.type = 'button';
+  const cur = dr || {id:newId(), v:''}; x.value = cur.v; x.oninput = () => { cur.v = x.value; if(cur.v) usStore.set(K, cur); else localStorage.removeItem(K); };
+  s.onclick = async () => { const v = x.value.trim(); if(!v){ m.textContent = 'اكتب الرد أول'; x.focus(); return; }
+    s.disabled = x.disabled = true; m.textContent = 'ديندز…'; const r = await usCall({a:'reply', token, id:cur.id, event:e.id, body:v});
+    if(r.status === 200){ localStorage.removeItem(K); writing = null; s.remove(); x.remove(); m.textContent = 'اندز. يطلعلها من تفتح التطبيق'; await load(); }
+    else { s.disabled = x.disabled = false; m.textContent = 'ما اندز، وكلامك محفوظ. جرب مرة ثانية'; } };
+  b.append(x, s, m);
+}
+function draw(d){
+  lastData = d; if(document.activeElement && document.activeElement.tagName === 'TEXTAREA') return; // لا تمسح اللي ديكتبه
+  $('n').textContent = d.misses; const td = d.events.filter(e => e.kind==='miss' && dayKey(Date.parse(e.at))===dayKey(Date.now())).length;
+  $('n-s').textContent = d.misses ? 'مجموع اشتاقيتلك، واليوم: '+(td?times(td):'بعد ما داست') : 'بعد ما داست اشتاقيتلك';
+  const L = $('list'); L.textContent = ''; const mk = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; n.textContent=x; return n; };
+  if(!d.events.length){ L.appendChild(mk('p','empty','أول ما تدز عذراء شي، يطلع هنا.')); return; }
+  let day = null;
+  for(let i=0;i<d.events.length;i++){ const e=d.events[i], t=Date.parse(e.at);
+    if(dayKey(t)!==day){ day=dayKey(t); L.appendChild(mk('h3','',dayName(t))); }
+    const b = mk('article','ev'+(t>prevRead?' new':''),'');
+    if(e.kind==='miss'){ const ts=[t]; while(i+1<d.events.length && d.events[i+1].kind==='miss' && dayKey(Date.parse(d.events[i+1].at))===day) ts.push(Date.parse(d.events[++i].at));
+      b.appendChild(mk('strong','','اشتاقتلك ❤'+(ts.length>1?' '+times(ts.length):''))); b.appendChild(mk('time','',ts.slice(0,8).map(clock).join('، ')+(ts.length>8?' وأكثر':''))); }
+    else if(e.kind==='answer'){ b.appendChild(mk('strong','','جاوبت على سؤالك')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','q',US.questions[+e.ref.slice(1)-1]||'')); b.appendChild(mk('p','a',e.body)); }
+    else letterCard(b, e, t, mk);
+    L.appendChild(b); }
+  usStore.set('a30-read', Math.max(prevRead, ...d.events.map(e=>Date.parse(e.at))));
+}
+
+/* الإشعارات */
+const bytes = s => Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
+async function pushState(){
+  const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if(!ok){ $('p-p').textContent='هذا المتصفح ما يدعم الإشعارات. افتح الصفحة بكروم.'; $('p-on').hidden = true; return; }
+  if(Notification.permission === 'denied'){ $('p-p').textContent='الإشعارات ممنوعة لهذا التطبيق. من إعدادات التلفون: التطبيقات، عذراء، الإشعارات، واسمح بيها.'; $('p-on').hidden = true; return; }
+  try{ reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_,n)=>setTimeout(n,8000))]); }catch(e){ $('p-p').textContent='ما كدرت أجهّز الإشعارات. افتح الصفحة مرة ثانية.'; $('p-on').hidden = true; return; }
+  const sub = await reg.pushManager.getSubscription();
+  if(sub && Notification.permission==='granted'){ usCall({a:'subscribe', token, sub:sub.toJSON()}); }
+  const on = !!sub && Notification.permission==='granted'; $('p-on').hidden = on; $('p-t').hidden = !on;
+  $('p-h').textContent = on ? 'الإشعارات شغّالة على هذا التلفون' : 'الإشعارات مطفية';
+  $('p-p').textContent = on ? 'يوصلك إشعار حتى لو التطبيق مسدود.' : 'شغّلها حتى يوصلك إشعار أول ما تدز عذراء شي.';
+}
+$('p-on').onclick = async () => { const m=$('p-m'); $('p-on').disabled = true; m.textContent='لحظة…';
+  try{ if(await Notification.requestPermission() !== 'granted'){ m.textContent=''; return pushState(); }
+    if(!vapid && !await load()) throw 0;
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:bytes(vapid)});
+    const r = await usCall({a:'subscribe', token, sub:sub.toJSON()}); if(r.status!==200) throw 0; m.textContent='تمام، اشتغلت'; }
+  catch(e){ m.textContent='ما اشتغلت، جرب مرة ثانية'; } finally{ $('p-on').disabled = false; } pushState(); };
+$('p-t').onclick = async () => { const m=$('p-m'); m.textContent='ديندز…'; const r = await usCall({a:'test', token}); m.textContent = r.status===200 && r.data.sent ? 'اندز، هسه يوصلك' : 'ما اندز. سد الصفحة وافتحها وشغّل الإشعارات من جديد'; };
+
+async function start(){ $('login').hidden = true; $('home').hidden = false; await load(); if(token) pushState(); }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); navigator.serviceWorker.addEventListener('message', e => { if(e.data==='a30-new' && token) load(); }); }
+document.addEventListener('visibilitychange', () => { if(document.hidden) prevRead = usStore.get('a30-read',0); else if(token) load(); });
+setInterval(() => { if(token && !document.hidden) load(); }, 60000);
+token ? start() : showLogin();
+</script>
+</body>
+</html>

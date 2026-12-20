@@ -32,3 +32,22 @@ self.addEventListener('fetch', e => {
     return res;
   })));
 });
+
+// إشعارات أحمد: توصل لتلفونه بس (ما يشترك بيها إلا من صفحة owner.html)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { /* بدون بيانات */ }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'شي جديد من عذراء', {
+      body: typeof d.body === 'string' ? d.body : '', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
+      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120]
+    }),
+    self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => l.forEach(w => w.postMessage('a30-new')))
+  ]));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = new URL('owner.html', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
+    const w = l.find(x => x.url.startsWith(target)); return w ? w.focus() : self.clients.openWindow(target);
+  }));
+});
