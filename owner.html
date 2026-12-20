@@ -114,9 +114,14 @@ function letterCard(b, e, t, mk){
   const L = US.letters.find(x=>x.key===e.ref) || {t:'', m:[]}, read = L.m[(+e.body||0)-1];
   b.appendChild(mk('strong','','فتحت «'+L.t+'»')); b.appendChild(mk('time','',clock(t)));
   if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
-  (e.replies||[]).slice().sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at)).forEach(r => { const m = mk('div','mine',''); const c = Date.parse(r.created_at); m.appendChild(mk('small','','ردك، '+dayName(c)+' '+clock(c))); m.appendChild(mk('span','',r.body)); b.appendChild(m); });
+  replyBox(b, [e], mk);
+}
+/* ردودي + مكان الكتابة: لظرف واحد، أو لمجموعة «اشتاقتلك» ورا بعض */
+function replyBox(b, G, mk){
+  const e = G.find(x => writing === x.id || usStore.get('a30-rd-'+x.id, null)) || G[0], R = G.flatMap(x => x.replies||[]);
+  R.sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at)).forEach(r => { const m = mk('div','mine',''); const c = Date.parse(r.created_at); m.appendChild(mk('small','','ردك، '+dayName(c)+' '+clock(c))); m.appendChild(mk('span','',r.body)); b.appendChild(m); });
   const K = 'a30-rd-'+e.id, dr = usStore.get(K, null);
-  if(writing !== e.id && !dr){ const o = mk('button','big g', (e.replies||[]).length ? 'اكتبلها بعد' : 'اكتبلها رد'); o.type='button'; o.onclick = () => { writing = e.id; draw(lastData); const x = document.getElementById('w-'+e.id); if(x) x.focus(); }; b.appendChild(o); return; }
+  if(writing !== e.id && !dr){ const o = mk('button','big g', R.length ? 'اكتبلها بعد' : 'اكتبلها رد'); o.type='button'; o.onclick = () => { writing = e.id; draw(lastData); const x = document.getElementById('w-'+e.id); if(x) x.focus(); }; b.appendChild(o); return; }
   const x = document.createElement('textarea'), s = mk('button','big','دز الرد لعذراء'), m = mk('p','msg',''); x.id = 'w-'+e.id; x.rows = 4; x.maxLength = 800; x.placeholder = 'اكتب كلامك لعذراء…'; x.setAttribute('aria-label','ردك لعذراء'); m.setAttribute('role','status'); s.type = 'button';
   const cur = dr || {id:newId(), v:''}; x.value = cur.v; x.oninput = () => { cur.v = x.value; if(cur.v) usStore.set(K, cur); else localStorage.removeItem(K); };
   s.onclick = async () => { const v = x.value.trim(); if(!v){ m.textContent = 'اكتب الرد أول'; x.focus(); return; }
@@ -135,8 +140,8 @@ function draw(d){
   for(let i=0;i<d.events.length;i++){ const e=d.events[i], t=Date.parse(e.at);
     if(dayKey(t)!==day){ day=dayKey(t); L.appendChild(mk('h3','',dayName(t))); }
     const b = mk('article','ev'+(t>prevRead?' new':''),'');
-    if(e.kind==='miss'){ const ts=[t]; while(i+1<d.events.length && d.events[i+1].kind==='miss' && dayKey(Date.parse(d.events[i+1].at))===day) ts.push(Date.parse(d.events[++i].at));
-      b.appendChild(mk('strong','','اشتاقتلك ❤'+(ts.length>1?' '+times(ts.length):''))); b.appendChild(mk('time','',ts.slice(0,8).map(clock).join('، ')+(ts.length>8?' وأكثر':''))); }
+    if(e.kind==='miss'){ const ts=[t], G=[e]; while(i+1<d.events.length && d.events[i+1].kind==='miss' && dayKey(Date.parse(d.events[i+1].at))===day){ G.push(d.events[++i]); ts.push(Date.parse(d.events[i].at)); }
+      b.appendChild(mk('strong','','اشتاقتلك ❤'+(ts.length>1?' '+times(ts.length):''))); b.appendChild(mk('time','',ts.slice(0,8).map(clock).join('، ')+(ts.length>8?' وأكثر':''))); replyBox(b, G, mk); }
     else if(e.kind==='answer'){ b.appendChild(mk('strong','','جاوبت على سؤالك')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','q',US.questions[+e.ref.slice(1)-1]||'')); b.appendChild(mk('p','a',e.body)); }
     else letterCard(b, e, t, mk);
     L.appendChild(b); }
