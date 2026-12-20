@@ -67,7 +67,7 @@ h3{margin:26px 0 8px;font-size:17px;color:#ffe7a6}
     <div id="list"></div>
   </div>
 </main>
-<script src="us-data.js?v=3"></script>
+<script src="us-data.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), KEY = new URLSearchParams(location.hash.slice(1)).get('k') || usStore.get('a30-k','');
 let token = usStore.get('a30-owner', null), vapid = '', reg = null;
@@ -116,6 +116,13 @@ function letterCard(b, e, t, mk){
   if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
   replyBox(b, [e], mk);
 }
+/* تعليق كتبته جوّا ظرف: كلامها، والرسالة اللي قرتها قبله، ومكان أرد */
+function noteCard(b, e, t, mk, all){
+  const L = US.letters.find(x=>x.key===e.ref) || {t:'', m:[]}, o = all.find(x => x.kind==='letter' && x.ref===e.ref && Date.parse(x.at) <= t), read = o && L.m[(+o.body||0)-1];
+  b.appendChild(mk('strong','','علّقت على «'+L.t+'»')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','a',e.body));
+  if(read){ const d = document.createElement('details'); d.appendChild(mk('summary','','شنو قرت قبلها؟')); d.appendChild(mk('p','a',read.join('\n'))); b.appendChild(d); }
+  replyBox(b, [e], mk);
+}
 /* ردودي + مكان الكتابة: لظرف واحد، أو لمجموعة «اشتاقتلك» ورا بعض */
 function replyBox(b, G, mk){
   const e = G.find(x => writing === x.id || usStore.get('a30-rd-'+x.id, null)) || G[0], R = G.flatMap(x => x.replies||[]);
@@ -142,7 +149,8 @@ function draw(d){
     const b = mk('article','ev'+(t>prevRead?' new':''),'');
     if(e.kind==='miss'){ const ts=[t], G=[e]; while(i+1<d.events.length && d.events[i+1].kind==='miss' && dayKey(Date.parse(d.events[i+1].at))===day){ G.push(d.events[++i]); ts.push(Date.parse(d.events[i].at)); }
       b.appendChild(mk('strong','','اشتاقتلك ❤'+(ts.length>1?' '+times(ts.length):''))); b.appendChild(mk('time','',ts.slice(0,8).map(clock).join('، ')+(ts.length>8?' وأكثر':''))); replyBox(b, G, mk); }
-    else if(e.kind==='answer'){ b.appendChild(mk('strong','','جاوبت على سؤالك')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','q',US.questions[+e.ref.slice(1)-1]||'')); b.appendChild(mk('p','a',e.body)); }
+    else if(e.kind==='answer'){ b.appendChild(mk('strong','','جاوبت على سؤالك')); b.appendChild(mk('time','',clock(t))); b.appendChild(mk('p','q',(e.ref[0]==='d' ? US.box[e.ref] : US.questions[+e.ref.slice(1)-1])||'')); b.appendChild(mk('p','a',e.body)); }
+    else if(e.kind==='note') noteCard(b, e, t, mk, d.events);
     else letterCard(b, e, t, mk);
     L.appendChild(b); }
   usStore.set('a30-read', Math.max(prevRead, ...d.events.map(e=>Date.parse(e.at))));

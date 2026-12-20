@@ -68,17 +68,36 @@
     showing = un.length ? un[un.length-1] : 0;
     $('ask-t').textContent = !un.length ? 'أجوبتچ لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
     $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترچ';
-    q.classList.toggle('new', !!un.length);
+    q.classList.toggle('new', !!un.length); inline();
   }
+  /* مكان الجواب مفتوح جوّا السؤال بالصفحة الأولى */
+  const askW = $('ask-w'), askI = $('ask-i'), askB = $('ask-b'); let inQ = 0, busy = false;
+  function inline(){
+    if(busy) return; askW.hidden = !showing; $('ask').classList.toggle('open', !!showing);
+    if(showing && showing !== inQ && (!inQ || document.activeElement !== askI)){ inQ = showing; askI.value = usStore.get('a30-draft-'+inQ, ''); }
+    if(showing) $('ask-s').textContent = US.questions[inQ-1];
+  }
+  askI.oninput = () => usStore.set('a30-draft-'+inQ, askI.value);
+  askI.onblur = () => setTimeout(inline, 300);
+  askB.onclick = async () => { const v = askI.value.trim(), i = inQ; if(!v){ toast('اكتبي الجواب أول'); askI.focus(); return; }
+    busy = true; askB.disabled = askI.disabled = true; askB.textContent = 'ديوصل…'; const r = await saveAns(i, v);
+    busy = false; askB.disabled = askI.disabled = false; askB.textContent = 'دزيه لأحمد'; inQ = 0; askI.value = ''; paint();
+    toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+  async function saveAns(i, v){ const r = await send('answer','q'+i,v), B = ans(); B[i] = {v, id:r.id}; usStore.set(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', B); try{ localStorage.removeItem('a30-draft-'+i); }catch(e){} return r; }
+
+  /* جواب مربع «سؤال» باليوم 5 */
+  window.usBox = async (day, v, b) => { b.disabled = true; const r = await send('answer', 'd'+day, v); b.disabled = false;
+    if(!SIM) usStore.set('a30-box', {...usStore.get('a30-box', {}), [day]:v}); toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+
   function askOne(i){
     const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألچ');
     s.appendChild(el('p','line',US.questions[i-1]));
     if(A[i]) return done(s, i);
-    const t = el('textarea','inp'); t.rows = 4; t.maxLength = 800; t.placeholder = 'اكتبي جوابچ هنا…'; t.setAttribute('aria-label','جوابچ'); t.value = usStore.get('a30-draft-'+i,''); t.oninput = () => usStore.set('a30-draft-'+i, t.value);
+    const t = el('textarea','inp'); t.rows = 4; t.maxLength = 800; t.placeholder = 'اكتبي جوابچ هنا…'; t.setAttribute('aria-label','جوابچ'); t.value = usStore.get('a30-draft-'+i,''); t.oninput = () => { usStore.set('a30-draft-'+i, t.value); if(inQ === i) askI.value = t.value; };
     const b = el('button','gbtn','دزيه لأحمد'); b.type='button'; s.append(t, b, el('p','hint us-note','جوابچ يوصل لأحمد بس، ومحد غيره يقراه'));
     b.onclick = async () => { const v = t.value.trim(); if(!v){ toast('اكتبي الجواب أول'); t.focus(); return; }
       const g = s.dataset.gen; b.disabled = true; b.textContent = 'ديوصل…';
-      const r = await send('answer','q'+i,v), B = ans(); B[i] = {v, id:r.id}; usStore.set(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', B); try{ localStorage.removeItem('a30-draft-'+i); }catch(e){}
+      await saveAns(i, v); if(inQ === i){ inQ = 0; askI.value = ''; }
       paint(); if(!alive(s,g)) return; s.innerHTML=''; s.appendChild(el('p','line',US.questions[i-1])); done(s,i); sparkle(s); };
   }
   function done(s, i){
@@ -122,18 +141,34 @@
   const when = t => { const d = new Date(Date.parse(t) + 3*36e5), k = today() - Math.floor(d/864e5), h = d.getUTCHours(); return (k===0 ? 'اليوم' : k===1 ? 'البارحة' : d.getUTCDate()+'/'+(d.getUTCMonth()+1))+' '+((h%12)||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' ص':' م'); };
   const repPaper = (L, r) => paper(L, r.body.split('\n').filter(x => x.trim()), 'رد أحمد، '+when(r.at));
 
+  /* تعليق عذراء على الظرف: ينحفظ عدها، ويوصل لأحمد، ورده يطلع بنفس الظرف */
+  const tryNotes = {}, NOTES = 'a30-notes';
+  const notesOf = k => (PREVIEW||OWNER ? tryNotes : usStore.get(NOTES, {}))[k] || [];
+  function keepNote(k, x){ const all = PREVIEW||OWNER ? tryNotes : usStore.get(NOTES, {}); all[k] = [x, ...(all[k]||[])].slice(0, 20); if(!(PREVIEW||OWNER)) usStore.set(NOTES, all); }
+  function noteBox(L, s){
+    const w = el('section','us-note-box'), D = 'a30-nd-'+L.key, id = 'nt-'+L.key; w.style.setProperty('--c', L.c);
+    const h = el('label','us-nh','تعليقچ لأحمد'), t = el('textarea','inp'), b = el('button','gbtn','دزي التعليق'), list = el('div','us-notes');
+    h.htmlFor = t.id = id; t.rows = 3; t.maxLength = 800; t.placeholder = 'اكتبي اللي بخاطرچ…'; t.value = usStore.get(D, ''); t.oninput = () => usStore.set(D, t.value); b.type = 'button'; list.setAttribute('aria-live','polite');
+    const draw = () => { list.textContent = ''; notesOf(L.key).slice(0,5).forEach(x => { const c = el('div','us-mine'); c.appendChild(el('small','', 'تعليقچ، '+when(new Date(x.at).toISOString()))); c.appendChild(el('p','',x.v)); c.appendChild(el('small','', SIM ? 'معاينة: ما اندز شي' : pending(x.id) ? 'محفوظ، ويوصل لأحمد أول ما يرجع النت' : 'وصل لأحمد')); list.appendChild(c); }); };
+    b.onclick = async () => { const v = t.value.trim(); if(!v){ toast('اكتبي التعليق أول'); t.focus(); return; }
+      b.disabled = t.disabled = true; b.textContent = 'ديوصل…';
+      const at = Date.now(), r = await send('note', L.key, v); keepNote(L.key, {id:r.id, v, at});
+      try{ localStorage.removeItem(D); }catch(e){} t.value = ''; b.disabled = t.disabled = false; b.textContent = 'دزي التعليق'; draw(); toast(SIM ? 'معاينة: هنا يوصلك تعليقها' : r.ok ? 'وصل تعليقچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+    w.append(h, t, b, list); draw(); s.appendChild(w); return w;
+  }
+
   function letter(L){
     const f = fresh(L.key), s = openSheet(f.length ? '19/3' : 'رسالة من أحمد', L.t), o = el('button','us-seal'); openKey = L.key;
     o.type='button'; o.style.setProperty('--c',L.c); o.innerHTML = ENV(L.c); o.appendChild(el('span','hint', f.length ? 'دوسي على الظرف حتى تقرين رده' : 'دوسي على الظرف حتى ينفتح')); s.appendChild(o);
     o.onclick = () => {
       if(!f.length){ o.remove(); return ready(L, s); }
       const w = el('div','us-reps'); f.forEach(r => w.appendChild(repPaper(L, r))); o.replaceWith(w); sparkle(w); markSeen(f);
-      const b = el('button','gbtn ghost','رسالة الظرف'); b.type='button'; b.onclick = () => { b.remove(); w.remove(); ready(L, s); }; s.appendChild(b);
+      const b = el('button','gbtn ghost','رسالة الظرف'); b.type='button'; const c = noteBox(L, s); b.onclick = () => { b.remove(); w.remove(); c.remove(); ready(L, s); }; s.appendChild(b);
     };
   }
   function ready(L, s){
     const n = pick(L), p = paper(L, L.m[n]); s.appendChild(p); sparkle(p);
-    const w = el('div','us-reps'); w.id = 'us-reps'; of(L.key).slice(0,5).forEach(r => w.appendChild(repPaper(L, r))); s.appendChild(w); markSeen(of(L.key));
+    const w = el('div','us-reps'); w.id = 'us-reps'; of(L.key).slice(0,5).forEach(r => w.appendChild(repPaper(L, r))); s.appendChild(w); noteBox(L, s); markSeen(of(L.key));
     if(Date.now() - (sentAt[L.key]||0) > 6e5){ sentAt[L.key] = Date.now(); send('letter', L.key, String(n+1)); }
     if(PREVIEW && !tryRep[L.key]) tryRep[L.key] = setTimeout(() => got([{id:uuid(), ref:L.key, at:new Date().toISOString(), body:'معاينة: هنا يطلع الكلام اللي تكتبه إنت من صفحتك.'}, ...reps]), 6000);
   }
@@ -144,7 +179,7 @@
   function got(list){
     const had = new Set(reps.map(r => r.id)), add = list.filter(r => !had.has(r.id)); reps = list; if(!PREVIEW) usStore.set('a30-rep', reps);
     const w = $('us-reps'), L = openKey === 'heart' ? HEART : US.letters.find(x => x.key === openKey);
-    if(w && L && sheet.classList.contains('on')){ const now = add.filter(r => r.ref === openKey || (openKey === 'miss' && r.ref === 'heart')); now.slice().reverse().forEach(r => w.prepend(repPaper(L, r))); if(now.length){ markSeen(now); w.firstChild.scrollIntoView({behavior:'smooth', block:'nearest'}); } }
+    if(w && L && sheet.classList.contains('on')){ const now = add.filter(r => r.ref === openKey || (openKey === 'miss' && r.ref === 'heart')); now.slice().reverse().forEach(r => w.prepend(repPaper(L, r))); if(now.length){ markSeen(now); if(document.activeElement.tagName !== 'TEXTAREA') w.firstChild.scrollIntoView({behavior:'smooth', block:'nearest'}); } }
     paintEnvs(); if(wantOpen && !$('rep').hidden && !sheet.classList.contains('on')){ wantOpen = false; $('rep').click(); }
   }
   async function pull(){ if(SIM || document.hidden || !(usStore.get('a30-let', null) || usStore.get('a30-miss', 0))) return; const r = await usCall({a:'replies', device:dev}); if(r.status === 200) got(r.data.replies); }
