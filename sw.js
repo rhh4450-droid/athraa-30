@@ -33,13 +33,13 @@ self.addEventListener('fetch', e => {
   })));
 });
 
-// الإشعار رقم وحده: 5/5 لأحمد (يفتح صفحته)، و19/3 لعذراء (يفتح رد أحمد)
+// الإشعار رقم وحده: 5/5 لأحمد (يفتح صفحته)، و19/3 لعذراء (يفتح رد أحمد، أو صندوق اليوم، أو مفاجأة الفجر)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { /* بدون بيانات */ }
   e.waitUntil(Promise.all([
     self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
       body: typeof d.body === 'string' ? d.body : '', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true}
+      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: ['box', 'dawn'].includes(d.open) ? d.open : 'rep'}
     }),
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => l.forEach(w => w.postMessage('a30-new')))
   ]));
@@ -47,9 +47,10 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const her = !!(e.notification.data && e.notification.data.her);
+  const open = (e.notification.data && e.notification.data.open) || 'rep';
   if (her) return e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
     const w = l.find(x => x.url.startsWith(self.registration.scope) && !x.url.includes('owner.html'));
-    if (w) { w.postMessage('a30-open'); return w.focus(); } return self.clients.openWindow(new URL('./#rep', self.registration.scope).href);
+    if (w) { w.postMessage('a30-open:' + open); return w.focus(); } return self.clients.openWindow(new URL('./#' + open, self.registration.scope).href);
   }));
   const target = new URL('owner.html', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {

@@ -137,7 +137,7 @@
     if(PREVIEW && !tryRep[L.key]) tryRep[L.key] = setTimeout(() => got([{id:uuid(), ref:L.key, at:new Date().toISOString(), body:'معاينة: هنا يطلع الكلام اللي تكتبه إنت من صفحتك.'}, ...reps]), 6000);
   }
 
-  let wantOpen = location.hash === '#rep'; if(wantOpen) history.replaceState(null,'',location.pathname+location.search); // جاية من الإشعار
+  let wantOpen = location.hash === '#rep'; const hashOpen = /^#(box|dawn)$/.test(location.hash) ? location.hash.slice(1) : ''; if(wantOpen || hashOpen) history.replaceState(null,'',location.pathname+location.search); // جاية من الإشعار
 
   /* ردود أحمد: تنجلب من تفتح التطبيق وكل دقيقة وهو مفتوح */
   function got(list){
@@ -150,6 +150,11 @@
   document.addEventListener('visibilitychange', pull); addEventListener('online', pull); let tick = 0; setInterval(() => { if(++tick % 4 === 0 || Date.now() - last < 6e5) pull(); }, 15000); // أسرع بعد ما تدوس اشتاقيتلك
   paintEnvs(); pull();
 
+  /* من إشعار الساعة 9 ينفتح صندوق اليوم، ومن إشعار الفجر مفاجأة الفجر */
+  function openNow(what){ if(document.querySelector('.dw')) return; if(sheet.classList.contains('on')) $('close').click();
+    setTimeout(() => { if(what === 'dawn'){ const x = dawnNow(); if(x) openDawn(x, dawnBtn); } else { const n = Math.min(TOTAL, dayIndex()); if(n >= 1) openDay(n); } }, 350); }
+  if(hashOpen) document.readyState === 'complete' ? openNow(hashOpen) : addEventListener('load', () => openNow(hashOpen));
+
   /* إشعار 19/3 على تلفون عذراء */
   const nt = $('nt'), canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const key = s => Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
@@ -157,7 +162,7 @@
   async function herOn(reg, sub){ return (await usCall({a:'her_on', device:dev, sub:sub.toJSON()})).status === 200; }
   if(PREVIEW) nt.hidden = false;
   else if(!SIM && canPush){
-    navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'a30-open') wantOpen = true; if(e.data === 'a30-open' || e.data === 'a30-new') pull(); });
+    navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'a30-open:box' || e.data === 'a30-open:dawn') return openNow(e.data.slice(9)); if(e.data === 'a30-open:rep') wantOpen = true; if(e.data === 'a30-open:rep' || e.data === 'a30-new') pull(); });
     if(Notification.permission === 'default') nt.hidden = false;
     else if(Notification.permission === 'granted') ready1().then(async r => { const s = await r.pushManager.getSubscription(); nt.hidden = !!s && await herOn(r, s); }).catch(() => {});
   }
