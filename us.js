@@ -58,16 +58,17 @@
 
   /* 2) سؤال الليلة */
   const total = US.questions.length, ans = () => usStore.get(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', {});
-  const opened = () => PREVIEW ? total : Math.max(0, Math.min(total, dayIndex() - US.firstDay + 1));
+  // السؤال الجديد ينفتح الساعة 8 بالليل، قبل المربع بساعة
+  const askDay = () => Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1;
+  const opened = () => PREVIEW ? total : Math.max(0, Math.min(total, askDay() - US.firstDay + 1));
   let showing = 0;
   function paint(){
     const n = opened(), A = ans(), q = $('ask'); q.hidden = !n; if(!n) return;
     const un = []; for(let i=1;i<=n;i++) if(!A[i]) un.push(i);
     showing = un.length ? un[un.length-1] : 0;
     $('ask-t').textContent = !un.length ? 'أجوبتچ لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
-    $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي باچر الساعة 9' : 'كملتي كل الأسئلة، وهذا دفترچ';
+    $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترچ';
     q.classList.toggle('new', !!un.length);
-    if(dayIndex() < 1 && !PREVIEW) q.hidden = true;
   }
   function askOne(i){
     const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألچ');
@@ -137,7 +138,7 @@
     if(PREVIEW && !tryRep[L.key]) tryRep[L.key] = setTimeout(() => got([{id:uuid(), ref:L.key, at:new Date().toISOString(), body:'معاينة: هنا يطلع الكلام اللي تكتبه إنت من صفحتك.'}, ...reps]), 6000);
   }
 
-  let wantOpen = location.hash === '#rep'; const hashOpen = /^#(box|dawn)$/.test(location.hash) ? location.hash.slice(1) : ''; if(wantOpen || hashOpen) history.replaceState(null,'',location.pathname+location.search); // جاية من الإشعار
+  let wantOpen = location.hash === '#rep'; const hashOpen = /^#(box|dawn|ask)$/.test(location.hash) ? location.hash.slice(1) : ''; if(wantOpen || hashOpen) history.replaceState(null,'',location.pathname+location.search); // جاية من الإشعار
 
   /* ردود أحمد: تنجلب من تفتح التطبيق وكل دقيقة وهو مفتوح */
   function got(list){
@@ -150,9 +151,9 @@
   document.addEventListener('visibilitychange', pull); addEventListener('online', pull); let tick = 0; setInterval(() => { if(++tick % 4 === 0 || Date.now() - last < 6e5) pull(); }, 15000); // أسرع بعد ما تدوس اشتاقيتلك
   paintEnvs(); pull();
 
-  /* من إشعار الساعة 9 ينفتح صندوق اليوم، ومن إشعار الفجر مفاجأة الفجر */
+  /* من إشعار الساعة 8 ينفتح السؤال، ومن إشعار الساعة 9 صندوق اليوم، ومن إشعار الفجر مفاجأة الفجر */
   function openNow(what){ if(document.querySelector('.dw')) return; if(sheet.classList.contains('on')) $('close').click();
-    setTimeout(() => { if(what === 'dawn'){ const x = dawnNow(); if(x) openDawn(x, dawnBtn); } else { const n = Math.min(TOTAL, dayIndex()); if(n >= 1) openDay(n); } }, 350); }
+    setTimeout(() => { if(what === 'dawn'){ const x = dawnNow(); if(x) openDawn(x, dawnBtn); } else if(what === 'ask'){ paint(); $('ask').scrollIntoView({block:'center'}); $('ask').click(); } else { const n = Math.min(TOTAL, dayIndex()); if(n >= 1) openDay(n); } }, 350); }
   if(hashOpen) document.readyState === 'complete' ? openNow(hashOpen) : addEventListener('load', () => openNow(hashOpen));
 
   /* إشعار 19/3 على تلفون عذراء */
@@ -162,7 +163,7 @@
   async function herOn(reg, sub){ return (await usCall({a:'her_on', device:dev, sub:sub.toJSON()})).status === 200; }
   if(PREVIEW) nt.hidden = false;
   else if(!SIM && canPush){
-    navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'a30-open:box' || e.data === 'a30-open:dawn') return openNow(e.data.slice(9)); if(e.data === 'a30-open:rep') wantOpen = true; if(e.data === 'a30-open:rep' || e.data === 'a30-new') pull(); });
+    navigator.serviceWorker.addEventListener('message', e => { if(/^a30-open:(box|dawn|ask)$/.test(e.data)) return openNow(e.data.slice(9)); if(e.data === 'a30-open:rep') wantOpen = true; if(e.data === 'a30-open:rep' || e.data === 'a30-new') pull(); });
     if(Notification.permission === 'default') nt.hidden = false;
     else if(Notification.permission === 'granted') ready1().then(async r => { const s = await r.pushManager.getSubscription(); nt.hidden = !!s && await herOn(r, s); }).catch(() => {});
   }

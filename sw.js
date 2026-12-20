@@ -33,13 +33,13 @@ self.addEventListener('fetch', e => {
   })));
 });
 
-// الإشعار رقم وحده: 5/5 لأحمد (يفتح صفحته)، و19/3 لعذراء (يفتح رد أحمد، أو صندوق اليوم، أو مفاجأة الفجر)
+// الإشعار رقم وحده: 5/5 لأحمد (يفتح صفحته)، و19/3 لعذراء (يفتح رد أحمد، أو سؤال الليلة، أو صندوق اليوم، أو مفاجأة الفجر)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { /* بدون بيانات */ }
   e.waitUntil(Promise.all([
     self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
       body: typeof d.body === 'string' ? d.body : '', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: ['box', 'dawn'].includes(d.open) ? d.open : 'rep'}
+      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: ['box', 'dawn', 'ask'].includes(d.open) ? d.open : 'rep'}
     }),
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => l.forEach(w => w.postMessage('a30-new')))
   ]));
