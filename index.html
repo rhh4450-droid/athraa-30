@@ -353,11 +353,13 @@ body.inst-on .pv{bottom:100px}
 @keyframes usI{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .us-ans{margin:14px 0;padding:16px 18px;border-radius:14px;background:#fff6e6;color:#3a1730;font:400 20px/1.8 Amiri,serif;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere}
 .us-note{margin:10px 0}
+.nt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;width:min(640px,100%);margin:0 auto clamp(14px,3vw,20px);padding:14px 18px;border-radius:18px;border:1.5px dashed #f3c460;background:rgba(243,196,96,.1)}.nt[hidden]{display:none}.nt p{margin:0;font-size:17px;color:#fff}.nt bdi{color:#ffe7a6;font-weight:800}
+.nt button{min-height:46px;padding:8px 22px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe7a6,#f3c460 55%,#e0a63d);color:#2a0d22;font:800 17px Tajawal,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s}.nt button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(243,196,96,.4)}.nt button:disabled{opacity:.6}
 .us-env{position:relative;align-content:start}.us-env.new{box-shadow:0 0 0 2px var(--c),0 0 26px color-mix(in srgb,var(--c) 55%,transparent)}
 .us-new{padding:4px 12px;border-radius:999px;background:#fff6e6;color:#a5114a;font:700 14px/1.5 Tajawal,sans-serif}
 .us-reps{display:grid;gap:14px;margin-top:14px}.us-reps:empty{display:none}
 .us-paper p.us-top{margin:0 0 6px;font:700 15px/1.6 Tajawal,sans-serif;color:#a5114a}
-.rep[hidden]{display:none}.rep:not([hidden]){display:flex}@keyframes repIn{from{transform:translate(-50%,-90px)}}.rep{position:fixed;z-index:45;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);max-width:min(440px,calc(100% - 28px));animation:repIn .5s cubic-bezier(.2,.8,.2,1);align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:16px;background:#fff6e6;color:#a5114a;font:800 18px/1.4 Tajawal,sans-serif;cursor:pointer;box-shadow:0 0 28px rgba(255,107,143,.45)}
+.rep[hidden]{display:none}.rep:not([hidden]){display:flex}@keyframes repIn{from{transform:translate(-50%,-90px)}}.rep{position:fixed;z-index:45;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);max-width:min(440px,calc(100% - 28px));animation:repIn .5s cubic-bezier(.2,.8,.2,1);align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:16px;background:#fff6e6;color:#a5114a;font:800 26px/1.3 Tajawal,sans-serif;cursor:pointer;box-shadow:0 0 28px rgba(255,107,143,.45)}
 .us-book{display:grid;gap:12px}
 .us-pg{padding:16px 18px;border-radius:14px;background:#fff6e6;text-align:right}
 .us-pg p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.us-pg .q{font:700 16px/1.6 Tajawal,sans-serif;color:#a5114a}.us-pg .a{margin-top:6px;font:400 20px/1.8 Amiri,serif;color:#3a1730}
@@ -387,6 +389,7 @@ body.inst-on .pv{bottom:100px}
       <p class="lead">كل يوم الساعة 9 بالليل ينفتح مربع واحد، والمربعات اللي فاتت تبقى مفتوحة إلج</p>
       <button type="button" class="dawn locked" id="dawn"><img src="media/dawn-name-rose.jpg?v=1" alt="وردة باسم عذراء" width="120" height="144"><div><b>مفاجأة الفجر</b><span id="dawn-s"></span></div></button>
       <div class="dawn-old" id="dawn-old" hidden></div>
+      <div class="nt" id="nt" hidden><p>من يرد أحمد عليچ، يوصلچ إشعار <bdi>19/3</bdi></p><button type="button" id="nt-b">شغّلي الإشعارات</button></div>
       <button type="button" class="ask" id="ask" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h32a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H22l-10 8v-8H8a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z" fill="#ffd9e8"/><path d="M24 29s-8-4.800-8-9.900a4.200 4.200 0 0 1 8-2 4.200 4.200 0 0 1 8 2c0 5.100-8 9.900-8 9.900z" fill="#e0266a"/></svg><span><b id="ask-t">سؤال الليلة</b><i id="ask-s"></i></span></button>
       <div class="grid" id="grid"></div>
       <section class="us" aria-labelledby="us-h"><h2 id="us-h">افتحيه إذا…</h2><p class="lead">بكل ظرف رسالة جديدة كل يوم. من تفتحين واحد يوصل لأحمد إشعار، ويكدر يردلچ هنا</p><div class="envs" id="envs"></div></section>
@@ -403,7 +406,7 @@ body.inst-on .pv{bottom:100px}
     <div id="sh-body"></div>
   </div>
 </div>
-<button type="button" class="rep" id="rep" hidden>أحمد ردّ عليچ، دوسي حتى تقرين</button>
+<button type="button" class="rep" id="rep" hidden aria-label="19/3، رد جديد من أحمد"><bdi>19/3</bdi></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="inst" id="inst" role="region" aria-label="تثبيت التطبيق">
@@ -867,6 +870,6 @@ draw(); tick(); setInterval(tick,1000);
 })();
 </script>
 <script src="us-data.js?v=2"></script>
-<script src="us.js?v=4"></script>
+<script src="us.js?v=5"></script>
 </body>
 </html>

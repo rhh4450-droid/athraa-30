@@ -101,8 +101,8 @@
   const of = k => reps.filter(r => r.ref === k || (k === 'miss' && r.ref === 'heart')), fresh = k => of(k).filter(r => !seen().includes(r.id));
   function markSeen(l){ const s = [...new Set([...seen(), ...l.map(r => r.id)])].slice(-200); if(PREVIEW) trySeen = s; else usStore.set(SEEN, s); paintEnvs(); }
 
-  US.letters.forEach(L => { const b = el('button','us-env'); b.type='button'; b.style.setProperty('--c',L.c); b.innerHTML = ENV(L.c); b.appendChild(el('b','',L.t)); const n = el('i','us-new','رد جديد من أحمد'); n.hidden = true; b.appendChild(n); b.onclick = () => letter(L); envs[L.key] = {b, n}; $('envs').appendChild(b); });
-  function heartReply(){ const f = fresh('heart'), s = openSheet('أحمد ردّ عليچ','اشتاقيتيله'), w = el('div','us-reps'); openKey = 'heart'; w.id = 'us-reps'; s.appendChild(w); f.forEach(r => w.appendChild(repPaper(HEART, r))); sparkle(w); markSeen(f); }
+  US.letters.forEach(L => { const b = el('button','us-env'); b.type='button'; b.style.setProperty('--c',L.c); b.innerHTML = ENV(L.c); b.appendChild(el('b','',L.t)); const n = el('i','us-new','19/3'); n.hidden = true; b.appendChild(n); b.onclick = () => letter(L); envs[L.key] = {b, n}; $('envs').appendChild(b); });
+  function heartReply(){ const f = fresh('heart'), s = openSheet('19/3','اشتاقيتيله'), w = el('div','us-reps'); openKey = 'heart'; w.id = 'us-reps'; s.appendChild(w); f.forEach(r => w.appendChild(repPaper(HEART, r))); sparkle(w); markSeen(f); }
   $('rep').onclick = () => { if(fresh('heart').length) return heartReply(); const r = reps.find(x => !seen().includes(x.id)), L = r && US.letters.find(x => x.key === r.ref); if(L) letter(L); };
   function paintEnvs(){ let any = false; US.letters.forEach(L => { const f = fresh(L.key).length > 0; any = any || f; envs[L.key].n.hidden = !f; envs[L.key].b.classList.toggle('new', f); }); $('rep').hidden = !any; }
 
@@ -122,7 +122,7 @@
   const repPaper = (L, r) => paper(L, r.body.split('\n').filter(x => x.trim()), 'رد أحمد، '+when(r.at));
 
   function letter(L){
-    const f = fresh(L.key), s = openSheet(f.length ? 'أحمد ردّ عليچ' : 'رسالة من أحمد', L.t), o = el('button','us-seal'); openKey = L.key;
+    const f = fresh(L.key), s = openSheet(f.length ? '19/3' : 'رسالة من أحمد', L.t), o = el('button','us-seal'); openKey = L.key;
     o.type='button'; o.style.setProperty('--c',L.c); o.innerHTML = ENV(L.c); o.appendChild(el('span','hint', f.length ? 'دوسي على الظرف حتى تقرين رده' : 'دوسي على الظرف حتى ينفتح')); s.appendChild(o);
     o.onclick = () => {
       if(!f.length){ o.remove(); return ready(L, s); }
@@ -137,16 +137,37 @@
     if(PREVIEW && !tryRep[L.key]) tryRep[L.key] = setTimeout(() => got([{id:uuid(), ref:L.key, at:new Date().toISOString(), body:'معاينة: هنا يطلع الكلام اللي تكتبه إنت من صفحتك.'}, ...reps]), 6000);
   }
 
+  let wantOpen = location.hash === '#rep'; if(wantOpen) history.replaceState(null,'',location.pathname+location.search); // جاية من الإشعار
+
   /* ردود أحمد: تنجلب من تفتح التطبيق وكل دقيقة وهو مفتوح */
   function got(list){
     const had = new Set(reps.map(r => r.id)), add = list.filter(r => !had.has(r.id)); reps = list; if(!PREVIEW) usStore.set('a30-rep', reps);
     const w = $('us-reps'), L = openKey === 'heart' ? HEART : US.letters.find(x => x.key === openKey);
     if(w && L && sheet.classList.contains('on')){ const now = add.filter(r => r.ref === openKey || (openKey === 'miss' && r.ref === 'heart')); now.slice().reverse().forEach(r => w.prepend(repPaper(L, r))); if(now.length){ markSeen(now); w.firstChild.scrollIntoView({behavior:'smooth', block:'nearest'}); } }
-    paintEnvs();
+    paintEnvs(); if(wantOpen && !$('rep').hidden && !sheet.classList.contains('on')){ wantOpen = false; $('rep').click(); }
   }
   async function pull(){ if(SIM || document.hidden || !(usStore.get('a30-let', null) || usStore.get('a30-miss', 0))) return; const r = await usCall({a:'replies', device:dev}); if(r.status === 200) got(r.data.replies); }
   document.addEventListener('visibilitychange', pull); addEventListener('online', pull); let tick = 0; setInterval(() => { if(++tick % 4 === 0 || Date.now() - last < 6e5) pull(); }, 15000); // أسرع بعد ما تدوس اشتاقيتلك
   paintEnvs(); pull();
+
+  /* إشعار 19/3 على تلفون عذراء */
+  const nt = $('nt'), canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const key = s => Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+  const ready1 = () => Promise.race([navigator.serviceWorker.ready, new Promise((_,n) => setTimeout(() => n(new Error('sw')), 10000))]);
+  async function herOn(reg, sub){ return (await usCall({a:'her_on', device:dev, sub:sub.toJSON()})).status === 200; }
+  if(PREVIEW) nt.hidden = false;
+  else if(!SIM && canPush){
+    navigator.serviceWorker.addEventListener('message', e => { if(e.data === 'a30-open') wantOpen = true; if(e.data === 'a30-open' || e.data === 'a30-new') pull(); });
+    if(Notification.permission === 'default') nt.hidden = false;
+    else if(Notification.permission === 'granted') ready1().then(async r => { const s = await r.pushManager.getSubscription(); nt.hidden = !!s && await herOn(r, s); }).catch(() => {});
+  }
+  $('nt-b').onclick = async () => { if(PREVIEW) return toast('معاينة: هنا يسألها التلفون، وتدوس سماح');
+    const b = $('nt-b'); b.disabled = true; b.textContent = 'لحظة…';
+    try{ const p = await Notification.requestPermission(); if(p !== 'granted'){ if(p === 'denied'){ nt.hidden = true; toast('الإشعارات مطفية. تكدرين تشغليها من إعدادات التلفون'); } return; }
+      const r = await ready1(), v = await usCall({a:'vapid'}); if(v.status !== 200) throw 0;
+      const s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key(v.data.vapid)});
+      if(!await herOn(r, s)) throw 0; nt.hidden = true; toast('اشتغلت ❤ هسه يوصلچ 19/3 تجربة'); }
+    catch(e){ toast('ما اشتغلت، جربي مرة ثانية'); } finally{ b.disabled = false; b.textContent = 'شغّلي الإشعارات'; } };
 
   /* الختام: كم مرة اشتاقت + الدفتر */
   const fin = R.finale; R.finale = (d, s, i) => { fin(d, s, i); const n = usStore.get('a30-miss',0), nx = s.querySelector('#nx');

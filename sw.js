@@ -33,19 +33,24 @@ self.addEventListener('fetch', e => {
   })));
 });
 
-// إشعارات أحمد: توصل لتلفونه بس (ما يشترك بيها إلا من صفحة owner.html)
+// الإشعار رقم وحده: 5/5 لأحمد (يفتح صفحته)، و19/3 لعذراء (يفتح رد أحمد)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { /* بدون بيانات */ }
   e.waitUntil(Promise.all([
-    self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'شي جديد من عذراء', {
+    self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
       body: typeof d.body === 'string' ? d.body : '', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120]
+      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true}
     }),
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => l.forEach(w => w.postMessage('a30-new')))
   ]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const her = !!(e.notification.data && e.notification.data.her);
+  if (her) return e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
+    const w = l.find(x => x.url.startsWith(self.registration.scope) && !x.url.includes('owner.html'));
+    if (w) { w.postMessage('a30-open'); return w.focus(); } return self.clients.openWindow(new URL('./#rep', self.registration.scope).href);
+  }));
   const target = new URL('owner.html', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => {
     const w = l.find(x => x.url.startsWith(target)); return w ? w.focus() : self.clients.openWindow(target);
