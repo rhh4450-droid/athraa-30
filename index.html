@@ -559,8 +559,8 @@ let tt; function toast(m){ const t=document.getElementById('toast'); t.textConte
 /* ===== مفاجآت الفجر: وحدة كل يوم الساعة 5. المربع الذهبي يعرض الأخيرة، والقديمة أزرار صغيرة جوّاه ===== */
 // حتى تنضاف مفاجأة: سطر جديد هنا + دالتها بـ dawn.js + رفع رقم ?v=
 const DAWNS = [
-  {day:20, key:'dawn', fn:'rosePhoto', name:'الوردة', sub:'افتحيها، أكو وردة تنتظر لمستچ', img:['d02b-rose-1','d02b-rose-2','d02b-rose-3','d02b-rose-4']},
-  {day:21, key:'dawn21', fn:'sunPhoto', name:'شروق الشمس', sub:'افتحيها، الشمس تنتظر إصبعچ', img:['d03a-sun-1','d03a-sun-2','d03a-sun-3']}
+  {day:20, key:'dawn', fn:'rosePhoto', name:'الوردة', img:['d02b-rose-1','d02b-rose-2','d02b-rose-3','d02b-rose-4']},
+  {day:21, key:'dawn21', fn:'sunPhoto', name:'شروق الشمس', img:['d03a-sun-1','d03a-sun-2','d03a-sun-3']}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
@@ -571,7 +571,7 @@ let dawnDrawn = -1;
 function drawDawn(){
   const o = dawnOpened(); if(o.length === dawnDrawn) return; dawnDrawn = o.length;
   dawnBtn.classList.toggle('locked',!o.length); dawnBtn.classList.toggle('ready',!!o.length);
-  document.getElementById('dawn-s').textContent = o.length ? o[o.length-1].sub : 'تنفتح الساعة 5 الفجر';
+  document.getElementById('dawn-s').textContent = o.length ? 'افتحيها' : 'تنفتح الساعة 5 الفجر';
   dawnOld.innerHTML = ''; dawnOld.hidden = o.length < 2;
   o.slice(0,-1).reverse().forEach(x => { const b=document.createElement('button'); b.type='button'; b.textContent='فجر '+x.day+': '+x.name; b.onclick=()=>openDawn(x,b); dawnOld.appendChild(b); });
 }
