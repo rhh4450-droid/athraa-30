@@ -13,6 +13,11 @@ const DAWN = (() => {
 .dw-top p{margin:0}
 .dw-hi{font:700 clamp(32px,9.4vw,46px)/1.5 "Aref Ruqaa",serif;color:#fff6df;text-shadow:0 2px 16px rgba(60,12,70,.75)}
 .dw-nm{font:700 clamp(58px,18vw,92px)/1.35 "Aref Ruqaa",serif;background:linear-gradient(180deg,#fffbe9,#ffe08a 55%,#ffc24d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(70,12,70,.65))}
+.dw-top .dw-both{display:flex;align-items:center;justify-content:center;gap:.16em;font:700 clamp(44px,calc(var(--w)*.162),84px)/1.45 "Aref Ruqaa",serif}
+.dw-both span{padding:0 .05em;background:linear-gradient(180deg,#fffbe9,#ffe08a 55%,#ffc24d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(70,12,70,.65))}
+.dw-both svg{width:.62em;height:.58em;flex:none;fill:#ff3f86;filter:drop-shadow(0 0 9px rgba(255,70,140,.9)) drop-shadow(0 2px 3px rgba(60,0,40,.7))}
+.dw.done .dw-both svg{animation:dwBeat 1.5s ease-in-out infinite}
+@keyframes dwBeat{0%,40%,100%{transform:scale(1)}14%{transform:scale(1.22)}26%{transform:scale(.97)}}
 .dw-end{position:absolute;z-index:3;left:20px;right:20px;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));text-align:center;opacity:0;pointer-events:none;transition:opacity 1.2s 1.8s}
 .dw-end p{margin:0 0 14px;font:400 23px/1.75 Amiri,serif;color:#fff;text-shadow:0 1px 4px rgba(16,3,36,.95),0 0 18px rgba(16,3,36,.9)}
 .dw-end button{min-height:48px;padding:12px 26px;margin:0 5px;border-radius:999px;border:0;font:800 16px Tajawal,sans-serif;color:#2a0d22;background:linear-gradient(180deg,#ffe7a6,#f3c460 55%,#e0a63d);cursor:pointer}
@@ -41,7 +46,7 @@ const DAWN = (() => {
 .dw-sun .dw-end{padding:26px 0 6px}
 .dw-omri{display:block;width:max-content;max-width:100%;margin:2px auto 0;padding:0 .25em .12em;font:700 46px/1.45 "Aref Ruqaa",Amiri,serif;text-shadow:none;color:transparent;background:linear-gradient(105deg,#ff5fa2 0 38%,#ffe3f0 50%,#ff5fa2 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 2px rgba(40,0,30,.9)) drop-shadow(0 0 12px rgba(255,60,140,.75));animation:dwOmri 3.4s linear infinite}
 @keyframes dwOmri{from{background-position:130% 0}to{background-position:-30% 0}}
-@media (prefers-reduced-motion:reduce){.dw-omri{animation:none;background-position:130% 0}}
+@media (prefers-reduced-motion:reduce){.dw.done .dw-both svg{animation:none}.dw-omri{animation:none;background-position:130% 0}}
 .dw-sun .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(22,6,34,0),rgba(22,6,34,.55) 40%,rgba(22,6,34,.78))}`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
@@ -166,6 +171,8 @@ const DAWN = (() => {
     const loop=ts=>{ if(!live) return; const t=ts/1000, dt=Math.min(.05,last?t-last:.016); last=t; fn(t,dt); raf=requestAnimationFrame(loop); };
     return {el,cv:el.querySelector('canvas'),ch,close,run(f,r){ fn=f; rs=r; raf=requestAnimationFrame(loop); }};
   }
+  // ختام كل مفاجأة فجر: الاسمين وبيناتهن قلب
+  const BOTH = '<p class="dw-both" role="img" aria-label="أحمد وعذراء"><span>أحمد</span><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15.6 1 12 1 7.2 1 3.8 3.6 1.4 6.7 1.4c2.100 0 4.100 1.100 5.300 3 1.200-1.900 3.200-3 5.300-3C20.400 1.400 23 3.800 23 7.200 23 12 19 15.600 12 21z"/></svg><span>عذراء</span></p>';
   const END = line => '<div class="dw-end"><p>'+line+'</p><div class="dw-btns"><button type="button" class="dw-again">مرة ثانية</button><button type="button" class="g dw-close">سدّي</button></div></div>';
 
   /* ========== 1: السما تنرسم بإصبعها ========== */
@@ -259,7 +266,7 @@ void main(){ vec2 q=gl_FragCoord.xy; q.y=uR.y-q.y; float k=max(uR.x/S.x,uR.y/S.y
   float ref=exp(-x*x*.9)*(.10+.95*gl)*up*(1.-smoothstep(300.,500.,d)*.8); float dk=smoothstep(.10,.36,dot(texture2D(B,v).rgb,vec3(.6,.4,0.))); col=mix(col,max(col,mix(vec3(1.,.66,.26),vec3(1.,.93,.66),hi)),clamp(ref*dk,0.,1.)); }
  float top=smoothstep(620.,60.,p.y)*e2; col=mix(col,col*vec3(.66,.56,.80),top*.75); gl_FragColor=vec4(col,1.); }`;
   function sunPhoto(o={}){
-    const S=shell('طلّعي الشمس بإصبعچ','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-hint" style="top:74%">لحظة، الشمس جاية</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p><p class="dw-nm">عذراء</p></div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيچ<b class="dw-omri">يا عمري انتي</b>'),o.onClose);
+    const S=shell('طلّعي الشمس بإصبعچ','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-hint" style="top:74%">لحظة، الشمس جاية</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p>'+BOTH+'</div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيچ<b class="dw-omri">يا عمري انتي</b>'),o.onClose);
     S.el.classList.add('dw-photo','dw-sun');
     const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), hint=S.el.querySelector('.dw-hint'), fire=Fire();
     if(!gl) S.el.style.background='#1a0833 url('+SRC('d03a-sun-3.jpg')+') center/cover';
