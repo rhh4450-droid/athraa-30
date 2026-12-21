@@ -38,16 +38,22 @@ self.addEventListener('fetch', e => {
 // يزيد رقم غير المقروء على الأيقونة (آيفون)، والصفحة تصححه من تنفتح
 async function bump(){
   try{ const c = await caches.open(CACHE), r = await c.match('unread-count'), n = (r ? +(await r.text()) || 0 : 0) + 1;
-    await c.put('unread-count', new Response(String(n))); if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (x) { /* ماكو دعم */ }
+    await c.put('unread-count', new Response(String(n))); if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); return n; } catch (x) { return 1; }
 }
+let line = Promise.resolve(); // إشعارين بنفس اللحظة ينعدون واحد ورا الثاني
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { /* بدون بيانات */ }
+  // إشعار واحد بس: الجديد ياخذ مكان القديم ويكتب العدد. أكثر من شي واحد يفتح قائمة الإشعارات
+  const one = line = line.then(async () => {
+    const n = await bump(), open = ['box', 'dawn', 'ask'].includes(d.open) ? d.open : 'rep';
+    try { (await self.registration.getNotifications()).forEach(x => x.close()); } catch (x) { /* ماكو قديم */ }
+    await self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
+      body: n > 1 ? n + ' جديد' : (typeof d.body === 'string' && d.body) || 'شي واحد جديد', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
+      tag: 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: n > 1 ? 'news' : open}
+    });
+  }).catch(() => {});
   e.waitUntil(Promise.all([
-    bump(),
-    self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
-      body: typeof d.body === 'string' ? d.body : '', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-      tag: typeof d.tag === 'string' ? d.tag : 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: ['box', 'dawn', 'ask'].includes(d.open) ? d.open : 'rep'}
-    }),
+    one,
     self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => l.forEach(w => w.postMessage('a30-new')))
   ]));
 });
