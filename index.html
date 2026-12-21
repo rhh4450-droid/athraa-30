@@ -219,6 +219,69 @@ footer{text-align:center;color:rgba(203,182,223,.6);font-size:14px;padding:0 16p
 .opt.ok{background:linear-gradient(180deg,#5fbf7f,#2f8a52);border-color:#9ee3b4}
 .opt.no{background:linear-gradient(180deg,#c2367f,#8a1f5c);border-color:#f08cbc}
 .score{text-align:center;font:700 64px/1.2 "Aref Ruqaa",serif;color:var(--gold2);margin-top:8px}
+.cdl{position:relative;width:100%;aspect-ratio:9/16;max-height:62svh;margin:0 auto;border-radius:18px;overflow:hidden;background:#0a0306;box-shadow:0 0 0 1px rgba(243,196,96,.3);cursor:pointer}
+.cdl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cdl .cl-lit{-webkit-mask:radial-gradient(ellipse 5% 8% at 50% 39.5%,transparent 55%,#000 100%);mask:radial-gradient(ellipse 5% 8% at 50% 39.5%,transparent 55%,#000 100%);animation:clfl 2.6s infinite;transition:opacity 1.4s}
+.cdl .cl-fl{clip-path:ellipse(6.5% 8.5% at 50% 39.5%);transform-origin:50% 45.5%;animation:cldn 1.7s ease-in-out infinite;transition:opacity .35s,transform .35s}
+.cdl .cl-gl{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,190,90,.32),transparent 42%);mix-blend-mode:screen;animation:clfl 2.1s infinite;transition:opacity 1s;pointer-events:none}
+.cdl.out .cl-lit,.cdl.out .cl-gl{opacity:0}
+.cdl.out .cl-fl{opacity:0;transform:scale(.3,0)}
+.cdl .cl-nm{position:absolute;left:0;right:0;top:9%;text-align:center;color:#fff;font:700 clamp(34px,9vw,52px)/1.3 "Aref Ruqaa",serif;opacity:0;filter:blur(14px);letter-spacing:.3em;text-shadow:0 0 18px rgba(255,255,255,.7),0 0 40px rgba(255,220,200,.4);transition:opacity 2.2s,filter 2.4s,letter-spacing 2.4s;pointer-events:none}
+.cdl .cl-nm i{font-style:normal;color:#ff9db8}
+.cdl.names .cl-nm{opacity:1;filter:blur(0);letter-spacing:0;animation:clsm 6s ease-in-out 2.4s infinite}
+@keyframes clfl{0%,100%{filter:brightness(1)}20%{filter:brightness(.94)}35%{filter:brightness(1.05)}60%{filter:brightness(.97)}80%{filter:brightness(1.03)}}
+@keyframes cldn{0%,100%{transform:skewX(0) scaleY(1)}25%{transform:skewX(-3deg) scaleY(1.04)}50%{transform:skewX(2deg) scaleY(.97)}75%{transform:skewX(-1deg) scaleY(1.02)}}
+@keyframes clsm{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.cdl .cl-lit,.cdl .cl-fl,.cdl .cl-gl,.cdl.names .cl-nm{animation:none}}
+.ink{position:relative;width:min(100%,calc(62svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:none}
+.ink img,.ink canvas{position:absolute;inset:0;width:100%;height:100%}
+.ink canvas{mix-blend-mode:multiply}
+.ink .heat{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,60,.45),transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .3s;pointer-events:none}
+.ink.rub .heat{opacity:1}
+.safe{position:relative;width:min(100%,calc(40svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3)}
+.safe img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.4s,transform 2.2s cubic-bezier(.2,.7,.2,1)}
+.safe .sf-op{opacity:0;transform:scale(1.02)}
+.safe .sf-kb{position:absolute;border-radius:50%;background-size:cover;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.safe.open .sf-cl,.safe.open .sf-kb{opacity:0;transition:opacity 1.4s}
+.safe.open .sf-op{opacity:1;transform:scale(1.12)}
+.sf-pad{width:min(100%,300px);margin:12px auto 0;padding:12px;border-radius:18px;background:linear-gradient(160deg,#3b1020,#1a0610);box-shadow:inset 0 0 0 1px rgba(243,196,96,.45),0 10px 30px rgba(0,0,0,.35)}
+.sf-sc{display:flex;justify-content:center;gap:10px;direction:ltr;margin-bottom:10px}
+.sf-sc span{width:40px;height:48px;border-radius:10px;background:#0c0306;box-shadow:inset 0 0 0 1px rgba(243,196,96,.35);display:grid;place-items:center;color:var(--gold2);font:700 26px Tajawal,sans-serif;text-shadow:0 0 10px rgba(243,196,96,.7)}
+.sf-pad.bad .sf-sc span{color:#ff6b8a;box-shadow:inset 0 0 0 1px #ff6b8a}
+.sf-pad.bad{animation:sfsh .45s}
+.sf-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr}
+.sf-keys button{height:42px;border:0;border-radius:12px;font:700 20px Tajawal,sans-serif;color:#3a2410;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#c9913a);box-shadow:0 3px 0 #8a5f20,inset 0 1px 0 #fff8;cursor:pointer}
+.sf-keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5f20}
+.sf-keys .sf-x{background:linear-gradient(180deg,#5a2236,#3a1022);color:var(--gold2);box-shadow:0 3px 0 #1a0610}
+.sf-let{margin:14px auto 0;max-width:340px;padding:18px 16px;border-radius:14px;background:linear-gradient(180deg,#fff9ea,#f3e2bd);color:#4a2410;text-align:center;font:700 clamp(19px,5vw,22px)/1.8 "Aref Ruqaa",serif;box-shadow:inset 0 0 0 2px #c9a35a}
+.sf-let b{display:block;margin-top:6px;color:#8a1f3c}
+@keyframes sfsh{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.jar{position:relative;width:min(100%,calc(56svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:none;user-select:none;-webkit-user-select:none}
+.jar img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+.jar .jr-full{opacity:0}
+.jar.full .jr-full{opacity:1}
+.jar .ht{position:absolute;left:0;top:0;font-size:26px;line-height:1;will-change:transform;filter:drop-shadow(0 3px 4px rgba(120,0,30,.35));pointer-events:none}
+.jar .jr-lv{position:absolute;overflow:hidden;pointer-events:none;transition:opacity 1s}
+.jar.full .jr-lv{opacity:0}
+.jar .jr-lv span{position:absolute;font-size:16px;line-height:1}
+.jar .jr-n{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:99px;background:rgba(40,5,20,.55);color:#fff;font:700 16px Tajawal,sans-serif;backdrop-filter:blur(4px)}
+.jar .jr-msg{position:absolute;inset:auto 6% 52% 6%;text-align:center;color:#5a0f2a;font:700 clamp(20px,5.4vw,25px)/1.7 "Aref Ruqaa",serif;text-shadow:0 0 12px #fff,0 0 22px #fff;opacity:0;transform:translateY(12px);transition:opacity 1.2s .6s,transform 1.2s .6s}
+.jar .jr-msg b{display:block;color:#b0123f;margin-top:4px}
+.jar.full .jr-msg{opacity:1;transform:none}
+.sky{position:relative;width:min(100%,calc(60svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:none}
+.sky img,.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky .sk-nm{position:absolute;left:0;right:0;top:27%;text-align:center;color:#fff;font:700 clamp(26px,7vw,36px)/1.3 "Aref Ruqaa",serif;text-shadow:0 0 14px #ffd6e6,0 0 30px #ff7fae;opacity:0;transform:scale(.8);transition:opacity 1.6s,transform 1.6s}
+.sky .sk-nm i{font-style:normal;color:#ff9db8}
+.sky.done .sk-nm{opacity:1;transform:none}
+.sky .sk-sh{position:absolute;top:6%;right:-20%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;opacity:0;transform:rotate(-25deg)}
+.sky.done .sk-sh{animation:skshoot 1.4s 1.4s ease-in}
+@keyframes skshoot{0%{opacity:0;transform:translate(0,0) rotate(-25deg)}15%{opacity:1}100%{opacity:0;transform:translate(-420px,190px) rotate(-25deg)}}
+.rec{position:relative;width:min(100%,calc(58svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:none;user-select:none;-webkit-user-select:none}
+.rec>img{position:absolute;inset:0;width:100%;height:100%}
+.rec .rc-d{position:absolute;border-radius:50%;background-size:cover;will-change:transform;cursor:grab}
+.rec .rc-ln{position:absolute;left:6%;right:6%;bottom:8%;text-align:center;color:#fff;font:700 clamp(20px,5.6vw,26px)/1.6 "Aref Ruqaa",serif;text-shadow:0 2px 12px #000,0 0 22px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;pointer-events:none}
+.rec .rc-ln.on{opacity:1;transform:none}
+.rec .rc-ln.nm{color:#ffd6e6}
 .flip{display:block;width:100%;aspect-ratio:16/11;perspective:1000px;margin-top:8px;position:relative}
 .flip .fc{position:absolute;inset:0;display:grid;place-items:center;padding:20px;border-radius:18px;backface-visibility:hidden;transition:transform .8s cubic-bezier(.3,1.2,.4,1);
   font:700 clamp(22px,5.4vw,28px)/1.7 Amiri,serif;text-align:center}
@@ -489,11 +552,11 @@ const DAYS = {
    <p><b>الأدلة:</b></p>
    <ol><li>يسهر لحد الفجر يفكّر بيها.</li><li>يبوس صورتها قبل ما ينام.</li><li>يشتاق لحضنها كل ليلة.</li></ol>
    <p class="verdict"><b>القرار:</b> تبقى المتهمة موقوفة بحضن المشتكي مدى الحياة، ولا تُقبل بيها كفالة.</p>`},
- 5:{t:'بطاقة مخبّاية', type:'flip', front:'دوسي على البطاقة…<br>وشوفي شنو مخبّي أحمد إلج', back:'بوسة على خدج،<br>ووحدة على جبينج،<br>والثالثة… من نلتقي.', hint:'اضغطي على البطاقة'},
+ 5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
  6:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
- 7:{t:'وردة وميزان', type:'image', src:'media/d07-rose.jpg', alt:'وردة حمرة وميزان العدالة الذهبي واسم عذراء', line:'كل وردة تذبل… إلا اللي زرعتيها بقلبي'},
+ 7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','أحبج…','وهاي ما گلتها لأحد.','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
  8:{t:'ركّبي الصورة', type:'puzzle'},
- 9:{t:'عنوان روحي', type:'video', src:'media/d09-song.mp4', poster:'media/d09-poster.jpg', line:'هاي الأغنية إلج… كل كلمة بيها أگولها وأني أفكر بيج'},
+ 9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
    <p><b>الطرف الأول (المؤجّر):</b> أحمد، المولود <bdi>19/3</bdi>.</p>
    <p><b>الطرف الثاني (المستأجرة):</b> عذراء، المولودة <bdi>5/5</bdi>.</p>
@@ -512,7 +575,7 @@ const DAYS = {
    {q:'منو أكثر وحدة يحبها أحمد؟', a:['شغله','إنتِ','الأكل'], ok:1},
    {q:'شنو يصير بأحمد من تضحكين؟', a:['يذوب','ينسى كلشي','الاثنين سوا'], ok:2},
    {q:'شگد يريد أحمد يحضنج؟', a:['دقيقة','ساعة','كل العمر'], ok:2}]},
- 15:{t:'نص الطريق', type:'video', src:'media/d15-dance.mp4', poster:'media/d15-poster.jpg', line:'نص الطريق خلص… وأني كل يوم أحبج أكثر من اليوم اللي گبله'},
+ 15:{t:'أسطوانتنا', type:'record', src:'media/d15-record.jpg', audio:'media/d15-song.mp3', disc:[45.7,38.5,34.8], lines:['هاي الأغنية إلج…','كل ما أسمعها، أشوفج گدامي','وكل كلمة بيها… أريد أگولها إلج أني','أحمد ♥ عذراء']},
  16:{t:'براءة ذمة', type:'legal', no:'شهادة براءة ذمة رقم 16', html:`
    <p>تشهد محكمة الخواطر بأن السيدة <b>عذراء</b>، المولودة <bdi>5/5</bdi>، بريئة الذمة من كل الديون والالتزامات.</p>
    <p><b>باستثناء دين واحد:</b> قلب أحمد، وبوسة يومية بذمتها من أول يوم.</p>
@@ -525,20 +588,14 @@ const DAYS = {
  21:{t:'ريشة ذهبية', type:'quill', text:'أحبج وما أگدر بدونج'},
  22:{t:'إنتِ اختاري', type:'pick', ask:'هالمرة إنتِ تختارين شنو تاخذين مني:', opts:['بوسة على خدج','حضن طويل بدون كلام','يوم كامل وإيدي بإيدج'], foot:'صالحة لمرة وحدة، وما إلها تاريخ انتهاء'},
  23:{t:'لعبة الذاكرة', type:'memory', end:'كل شي بيناتنا يلگى نصّه الثاني… مثل قلبي من لگاج'},
- 24:{t:'طلب استئناف', type:'legal', no:'طلب استئناف رقم 24', html:`
-   <p><b>المستأنِف:</b> أحمد.</p>
-   <p><b>المستأنَف ضدّه:</b> الوقت.</p>
-   <p><b>موضوع الاستئناف:</b> الطعن بقرار الوقت، لأنه يمشي بسرعة غير طبيعية كل ما نكون سوا، ويبطّأ كل ما نفترق.</p>
-   <p><b>الطلبات:</b></p>
-   <ol><li>كل حضن يطول دقيقة زيادة.</li><li>ليالي الشوق تنقص للنص.</li><li>الوقت يوگف عند كل بوسة.</li></ol>
-   <p class="verdict"><b>القرار:</b> قُبل الاستئناف شكلاً وموضوعاً، وأُلزم الوقت بالطلبات كافّة.</p>`},
+ 24:{t:'جرة القلوب', type:'jar', empty:'media/d24-jar-empty.jpg', full:'media/d24-jar-full.jpg', mouth:[35,65,56.5], body:[31,68,67,90], goal:12, msg:'كل قلب لزمتيه…<br>هو يوم فكرت بيج بيه.<br>والجرة بعدها ما تكفي.'},
  25:{t:'مطر نجوم', type:'image', src:'media/d25-stars.jpg', alt:'الثور والحوت الذهبيين تحت مطر نجوم وبيناتهم قلب', line:'السما تمطر نجوم، وكل نجمة أتمنى بيها نفس الأمنية: إنتِ بحضني'},
  26:{t:'اختاري', type:'choose', qs:[
    {q:'تمشين وإيدج بإيدي، لو راسج على جتفي؟', a:['إيدي بإيدك','راسي على جتفك']},
    {q:'غزل بالجلام لو بالعيون؟', a:['بالجلام','بالعيون']},
    {q:'رسالة حب الصبح لو قبل النوم؟', a:['الصبح','قبل النوم']}], reply:['حفظتها، وراح أسويها إلج','حلو… وأني أحبها وياج','عرفت شلون أدلعج أكثر']},
  27:{t:'صوتي', plan:'رسالة صوتية يسجلها أحمد (يسجلها بعدين)'},
- 28:{t:'سمانا', type:'image', src:'media/d28-skies.jpg', alt:'كوكبة الثور باسم عذراء وكوكبة الحوت باسم أحمد يلتقون بقلب', line:'سماي وسماج صارت وحدة… وبيها نجمة وحدة اسمها إحنا'},
+ 28:{t:'نجومنا', type:'stars', src:'media/d28-sky.jpg', line:'من بين كل نجوم السما…<br>اخترتج إنتِ'},
  29:{t:'الحكم النهائي', type:'legal', no:'الحكم النهائي بالقضية رقم 30', html:`
    <p>بعد ثلاثين يوم من الجلسات، ومراجعة الأدلة كلها: الضحكات، والرسائل، وليالي السهر،</p>
    <p>ثبت للمحكمة بالدليل القاطع أن المتهم <b>أحمد</b> مذنب بحب <b>عذراء</b>، وأن التهمة تتكرر كل يوم بدون ندم.</p>
@@ -808,6 +865,191 @@ const R = {
      au.play().catch(()=>{ T.textContent='اضغطي حتى تسمعين'; ov.onclick = () => { au.play(); ov.onclick=null; }; });
      ov.querySelector('#cl-end').onclick = () => { au.pause(); done(); };
    };
+ },
+ candle(d, el){
+   el.innerHTML = '<div class="cdl" id="cdl" role="button" tabindex="0" aria-label="الشمعة"><img class="cl-out" src="'+d.out+'" alt=""><img class="cl-lit" src="'+d.lit+'" alt="شمعة مشتعلة"><img class="cl-fl" src="'+d.lit+'" alt=""><div class="cl-gl"></div><div class="cl-nm">أحمد <i>♥</i> عذراء</div></div>'
+     +'<p class="hint" id="ch" style="margin-top:12px">اتمنّي أمنية… وبعدين انفخي على الشمعة</p><button class="gbtn" type="button" id="cb">اضغطي وانفخي على التلفون</button>'
+     +'<div class="reveal" id="rv"><p class="line">'+d.line+'</p><p class="sign">أحمد</p></div>';
+   const C = el.querySelector('#cdl'), fl = el.querySelector('.cl-fl'), hint = el.querySelector('#ch'), btn = el.querySelector('#cb'), g = el.dataset.gen;
+   let stream = null, ac = null, done = false;
+   const stop = () => { if(stream){ stream.getTracks().forEach(t=>t.stop()); stream = null; } if(ac){ ac.close().catch(()=>{}); ac = null; } };
+   const blow = () => {
+     if(done) return; done = true; stop(); fl.style.transform = '';
+     C.classList.add('out'); btn.remove(); hint.textContent = '';
+     setTimeout(()=>{ if(!alive(el,g)) return; C.classList.add('names'); }, 1300);
+     setTimeout(()=>{ if(!alive(el,g)) return; el.querySelector('#rv').classList.add('on'); }, 3200);
+   };
+   const tapHint = () => { hint.textContent = 'دوسي على النار حتى تنطفي'; };
+   C.onclick = () => { if(stream || btn.dataset.tried) blow(); else btn.click(); };
+   C.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); blow(); } };
+   btn.onclick = async () => {
+     if(done || stream) return; btn.dataset.tried = 1;
+     try{
+       stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+       ac = new (window.AudioContext||window.webkitAudioContext)(); await ac.resume();
+       const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+       const buf = new Float32Array(an.fftSize); let hot = 0;
+       btn.textContent = 'انفخي هسه… 🌬️'; btn.disabled = true; hint.textContent = 'قرّبي التلفون من حلگج وانفخي';
+       const loop = () => {
+         if(done) return; if(!alive(el,g) || !sheet.classList.contains('on')){ stop(); return; }
+         an.getFloatTimeDomainData(buf); let r = 0; for(let k=0;k<buf.length;k++) r += buf[k]*buf[k]; r = Math.sqrt(r/buf.length);
+         const lean = Math.min(1, r*6); fl.style.transform = 'skewX('+(-lean*18)+'deg) scale('+(1-lean*.25)+','+(1-lean*.35)+')';
+         hot = r > .09 ? hot+1 : Math.max(0, hot-1);
+         if(hot > 9) blow(); else requestAnimationFrame(loop);
+       };
+       loop();
+     }catch(e){ stop(); btn.remove(); tapHint(); }
+   };
+ },
+ ink(d, el){
+   el.innerHTML = '<div class="ink" id="ink"><img src="'+d.src+'" alt="ورقة رسالة فاضية"><canvas aria-label="ورقة بيها كتابة مخفية"></canvas><div class="heat"></div></div>'
+     +'<p class="hint" id="ih" style="margin-top:12px">الورقة فاضية؟ امسحي عليها بإصبعج… مثل الحرارة</p><div class="reveal" id="rv"><p class="line">'+d.line+'</p></div>';
+   const W = el.querySelector('#ink'), cv = W.querySelector('canvas'), heat = W.querySelector('.heat'), g = el.dataset.gen;
+   const mk = () => document.createElement('canvas');
+   const T = mk(), M = mk(), X = mk(); let k = 1, w = 0, h = 0, done = false, tA = null, moves = 0;
+   const [pl, pr, pt, pb] = d.paper;
+   const setup = () => {
+     const r = W.getBoundingClientRect(); k = Math.min(2, devicePixelRatio||1); w = Math.round(r.width*k); h = Math.round(r.height*k);
+     [cv,T,M,X].forEach(c => { c.width = w; c.height = h; });
+     const t = T.getContext('2d'), cx = (pl+pr)/200*w, fs = Math.round((pr-pl)/100*w*.098), lh = fs*1.6;
+     t.direction = 'rtl'; t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = 'rgba(78,36,12,.92)';
+     const y0 = (pt+pb)/200*h - lh*(d.text.length-1)/2;
+     d.text.forEach((s,i) => { const last = i===d.text.length-1; t.font = '700 '+Math.round(fs*(last?1.15:1))+'px "Aref Ruqaa", serif'; t.fillStyle = last?'rgba(140,20,50,.9)':'rgba(78,36,12,.92)'; t.fillText(s, cx, y0 + i*lh + (last?lh*.3:0)); });
+     const sm = mk(); sm.width = 60; sm.height = Math.round(60*h/w); const c2 = sm.getContext('2d'); c2.drawImage(T,0,0,sm.width,sm.height);
+     const px = c2.getImageData(0,0,sm.width,sm.height).data; tA = []; for(let i=3;i<px.length;i+=4) tA.push(px[i]>40);
+   };
+   const paint = () => {
+     const x = X.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0,0,w,h); x.drawImage(T,0,0); x.globalCompositeOperation = 'destination-in'; x.drawImage(M,0,0);
+     const v = cv.getContext('2d'); v.clearRect(0,0,w,h); v.globalAlpha = .22; v.drawImage(M,0,0); v.globalAlpha = 1; v.drawImage(X,0,0);
+   };
+   const cover = () => {
+     const sm = mk(); sm.width = 60; sm.height = Math.round(60*h/w); const c2 = sm.getContext('2d'); c2.drawImage(M,0,0,sm.width,sm.height);
+     const px = c2.getImageData(0,0,sm.width,sm.height).data; let a = 0, b = 0; for(let i=0;i<tA.length;i++) if(tA[i]){ a++; if(px[i*4+3]>110) b++; } return a ? b/a : 0;
+   };
+   let last = null;
+   const dab = (x,y) => { const m = M.getContext('2d'), R = 30*k, gr = m.createRadialGradient(x,y,0,x,y,R); gr.addColorStop(0,'rgba(150,80,25,.55)'); gr.addColorStop(1,'rgba(150,80,25,0)'); m.fillStyle = gr; m.beginPath(); m.arc(x,y,R,0,7); m.fill(); };
+   const finish = () => {
+     if(done) return; done = true; W.classList.remove('rub'); el.querySelector('#ih').textContent = '';
+     let a = 0; const m = M.getContext('2d');
+     const step = () => { if(!alive(el,g)) return; a += .06; m.fillStyle = 'rgba(150,80,25,'+Math.min(.5,a*.5)+')'; m.fillRect(0,0,w,h); paint(); if(a < 1) requestAnimationFrame(step); else { el.querySelector('#rv').classList.add('on'); sparkle(W); } };
+     step();
+   };
+   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*k, (e.clientY-r.top)*k, e.clientX-r.left, e.clientY-r.top]; };
+   cv.onpointerdown = e => { if(done || !w) return; cv.setPointerCapture(e.pointerId); W.classList.add('rub'); last = null; cv.onpointermove(e); };
+   cv.onpointermove = e => {
+     if(done || !W.classList.contains('rub')) return; const [x,y,cx,cy] = at(e); heat.style.left = cx+'px'; heat.style.top = cy+'px';
+     if(last){ const dx = x-last[0], dy = y-last[1], n = Math.max(1, Math.hypot(dx,dy)/(8*k)); for(let i=1;i<=n;i++) dab(last[0]+dx*i/n, last[1]+dy*i/n); } else dab(x,y);
+     last = [x,y]; paint(); if(++moves % 15 === 0 && cover() > .6) finish();
+   };
+   cv.onpointerup = cv.onpointercancel = () => { W.classList.remove('rub'); last = null; if(!done && cover() > .6) finish(); };
+   const img = W.querySelector('img'); const ready = () => document.fonts.load('700 30px "Aref Ruqaa"').catch(()=>{}).then(()=>{ if(alive(el,g)){ setup(); paint(); } });
+   img.complete ? ready() : img.onload = ready;
+ },
+ safe(d, el){
+   const [kx,ky,kr] = d.knob;
+   el.innerHTML = '<div class="safe" id="sf"><img class="sf-op" src="'+d.open+'" alt="الخزنة مفتوحة"><img class="sf-cl" src="'+d.closed+'" alt="خزنة مقفولة"><div class="sf-kb"></div></div>'
+     +'<div class="sf-pad" id="pad"><div class="sf-sc"><span></span><span></span><span></span><span></span></div><div class="sf-keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>'<button type="button"'+(typeof k==='string'?' class="sf-x"':'')+' data-k="'+k+'">'+k+'</button>').join('')+'</div></div>'
+     +'<p class="hint" id="sh" style="margin-top:10px">'+d.hint+'</p><div class="reveal" id="rv"><div class="sf-let">'+d.letter+'<b>أحمد ♥ عذراء</b></div><p class="line" style="margin-top:12px">'+d.line+'</p></div>';
+   const S = el.querySelector('#sf'), kb = S.querySelector('.sf-kb'), pad = el.querySelector('#pad'), sc = pad.querySelectorAll('.sf-sc span'), g = el.dataset.gen;
+   const place = () => { const r = S.getBoundingClientRect(), R = kr/100*r.width; Object.assign(kb.style, {width:2*R+'px', height:2*R+'px', left:(kx/100*r.width-R)+'px', top:(ky/100*r.height-R)+'px', backgroundImage:'url('+d.closed+')', backgroundSize:r.width+'px '+r.height+'px', backgroundPosition:(-(kx/100*r.width-R))+'px '+(-(ky/100*r.height-R))+'px'}); };
+   const img = S.querySelector('.sf-cl'); img.complete ? place() : img.onload = place;
+   let v = '', rot = 0, bad = 0, done = false, ac = null;
+   const tick = f => { try{ ac = ac || new (window.AudioContext||window.webkitAudioContext)(); const o = ac.createOscillator(), gn = ac.createGain(); o.type = 'square'; o.frequency.value = f; gn.gain.setValueAtTime(.06, ac.currentTime); gn.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+.06); o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime+.07); }catch(e){} };
+   const show = () => sc.forEach((s,i) => s.textContent = v[i] || '');
+   pad.querySelectorAll('button').forEach(b => b.onclick = () => {
+     if(done) return; const k = b.dataset.k; pad.classList.remove('bad');
+     if(k === '⌫'){ v = v.slice(0,-1); show(); tick(500); return; }
+     if(k === '✓'){
+       if(v === d.code){
+         done = true; tick(880); setTimeout(()=>tick(1320),120); rot += 720; kb.style.transition = 'transform 1.2s cubic-bezier(.4,0,.2,1)'; kb.style.transform = 'rotate('+rot+'deg)';
+         el.querySelector('#sh').textContent = 'انفتحت… 💛';
+         setTimeout(()=>{ if(!alive(el,g)) return; S.classList.add('open'); pad.style.display = 'none'; }, 1300);
+         setTimeout(()=>{ if(!alive(el,g)) return; el.querySelector('#rv').classList.add('on'); sparkle(S); }, 3000);
+       } else {
+         bad++; tick(160); void pad.offsetWidth; pad.classList.add('bad'); rot -= 40; kb.style.transform = 'rotate('+rot+'deg)';
+         el.querySelector('#sh').textContent = bad < 2 ? 'غلط… فكري بيه شوية 😉' : 'مساعدة: اليوم 19 والشهر 3';
+         setTimeout(()=>{ v = ''; show(); }, 600);
+       }
+       return;
+     }
+     if(v.length < 4){ v += k; show(); rot += 36; kb.style.transform = 'rotate('+rot+'deg)'; tick(700 + v.length*60); }
+   });
+ },
+ jar(d, el){
+   el.innerHTML = '<div class="jar" id="jr"><img class="jr-empty" src="'+d.empty+'" alt="جرة زجاج فاضية"><img class="jr-full" src="'+d.full+'" alt="جرة مليانة قلوب"><div class="jr-lv"></div><div class="jr-n" hidden>0 من '+d.goal+'</div><div class="jr-msg">'+d.msg+'<b>أحمد ♥ عذراء</b></div></div>'
+     +'<p class="hint" id="jh" style="margin-top:12px">ميّلي التلفون يمين ويسار… ولمّي القلوب بالجرة</p><button class="gbtn" type="button" id="jb">ابدي</button>';
+   const J = el.querySelector('#jr'), lv = J.querySelector('.jr-lv'), cnt = J.querySelector('.jr-n'), btn = el.querySelector('#jb'), hint = el.querySelector('#jh'), g = el.dataset.gen;
+   const [mx1, mx2, my] = d.mouth, [bl, br, bt, bb] = d.body;
+   Object.assign(lv.style, {left:bl+'%', width:(br-bl)+'%', top:bt+'%', height:(bb-bt)+'%'});
+   let tilt = 0, drag = null, got = 0, run = false, done = false, hs = [], last = 0, spawnT = 0;
+   const onTilt = e => { if(e.gamma != null) tilt = Math.max(-1, Math.min(1, e.gamma/30)); };
+   J.onpointerdown = e => { drag = e.clientX; J.setPointerCapture(e.pointerId); };
+   J.onpointermove = e => { if(drag == null) return; const r = J.getBoundingClientRect(); tilt = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width/2)) / (r.width/2.5))); };
+   J.onpointerup = J.onpointercancel = () => { drag = null; tilt = 0; };
+   const addLevel = () => { const sp = document.createElement('span'); sp.textContent = ['❤️','💗','💖'][got%3]; const row = Math.floor((got-1)/4); sp.style.left = (8 + ((got-1)%4)*22 + (row%2)*10)+'%'; sp.style.bottom = (row*12 + 2)+'%'; lv.appendChild(sp); };
+   const spawn = W => { const h = document.createElement('div'); h.className = 'ht'; h.textContent = Math.random() < .5 ? '❤️' : '💗'; J.appendChild(h); hs.push({el:h, x: W*(.15 + Math.random()*.7), y: -30, vy: 70 + Math.random()*40, vx: 0, s: .8 + Math.random()*.5}); };
+   const finish = () => { done = true; run = false; removeEventListener('deviceorientation', onTilt); hs.forEach(h=>h.el.remove()); hs = []; cnt.hidden = true; hint.textContent = ''; J.classList.add('full'); setTimeout(()=>{ if(alive(el,g)) sparkle(J); }, 900); };
+   const loop = t => {
+     if(!run) return; if(!alive(el,g) || !sheet.classList.contains('on')){ run = false; removeEventListener('deviceorientation', onTilt); return; }
+     const dt = Math.min(.05, (t - (last||t))/1000); last = t; const r = J.getBoundingClientRect(), W = r.width, H = r.height;
+     spawnT -= dt; if(spawnT <= 0){ spawn(W); spawnT = .75 + Math.random()*.5; }
+     hs = hs.filter(h => {
+       h.vx += (tilt*260 - h.vx) * Math.min(1, dt*3); h.x = Math.max(10, Math.min(W-30, h.x + h.vx*dt)); const py = h.y; h.y += h.vy*dt;
+       const cx = h.x + 13;
+       if(py < my/100*H && h.y >= my/100*H && cx > mx1/100*W && cx < mx2/100*W){ h.el.remove(); got++; cnt.textContent = got+' من '+d.goal; addLevel(); if(got >= d.goal) finish(); return false; }
+       if(h.y > H){ h.el.remove(); return false; }
+       h.el.style.transform = 'translate('+h.x+'px,'+h.y+'px) scale('+h.s+') rotate('+(h.vx/20)+'deg)'; return true;
+     });
+     if(run) requestAnimationFrame(loop);
+   };
+   btn.onclick = async () => {
+     btn.remove(); cnt.hidden = false;
+     try{ if(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission){ const p = await DeviceOrientationEvent.requestPermission(); if(p !== 'granted') hint.textContent = 'حركي إصبعج يمين ويسار على الصورة'; } }catch(e){ hint.textContent = 'حركي إصبعج يمين ويسار على الصورة'; }
+     addEventListener('deviceorientation', onTilt); run = true; last = 0; requestAnimationFrame(loop);
+   };
+ },
+ stars(d, el){
+   el.innerHTML = '<div class="sky" id="sk"><img src="'+d.src+'" alt="سما ليل مليانة نجوم"><canvas aria-label="نجوم توصليها"></canvas><div class="sk-nm">أحمد <i>♥</i> عذراء</div><div class="sk-sh"></div></div>'
+     +'<p class="hint" id="kh" style="margin-top:12px">وصّلي النجوم بإصبعج… من النجمة اللي تلمع للي بعدها</p><div class="reveal" id="rv"><p class="line">'+d.line+'</p><p class="sign">أحمد</p></div>';
+   const K = el.querySelector('#sk'), cv = K.querySelector('canvas'), g = el.dataset.gen;
+   const N = 14, P = []; for(let i=0;i<N;i++){ const t = Math.PI*2*i/N + Math.PI; const x = 16*Math.pow(Math.sin(t),3), y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t); P.push([.5 + x/40, .33 - y/44]); }
+   let k = 1, w = 0, h = 0, at = 0, done = false, cur = null, t0 = performance.now();
+   const size = () => { const r = K.getBoundingClientRect(); k = Math.min(2, devicePixelRatio||1); w = cv.width = Math.round(r.width*k); h = cv.height = Math.round(r.height*k); };
+   const xy = i => [P[i%N][0]*w, P[i%N][1]*h];
+   const draw = t => {
+     if(!alive(el,g) || !sheet.classList.contains('on')) return;
+     const x = cv.getContext('2d'); x.clearRect(0,0,w,h);
+     x.lineCap = 'round'; x.strokeStyle = 'rgba(255,214,230,.9)'; x.lineWidth = 2.2*k; x.shadowColor = '#ff9dc0'; x.shadowBlur = 10*k;
+     x.beginPath(); for(let i=0;i<=at;i++){ const [a,b] = xy(i); i ? x.lineTo(a,b) : x.moveTo(a,b); } if(cur && !done){ x.lineTo(cur[0],cur[1]); } x.stroke();
+     if(done){ x.fillStyle = 'rgba(255,120,170,'+Math.min(.22,(t-t0)/4000)+')'; x.beginPath(); P.forEach((p,i)=>{ i ? x.lineTo(p[0]*w,p[1]*h) : x.moveTo(p[0]*w,p[1]*h); }); x.closePath(); x.fill(); }
+     P.forEach((p,i) => { const nx = i === (at+1)%N && !done, pulse = nx ? 1 + .5*Math.sin(t/180) : 1, R = (i<=at||done ? 3.2 : 2.4)*k*pulse;
+       x.shadowBlur = (nx?18:10)*k; x.shadowColor = nx ? '#fff' : '#ffd6e6'; x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0]*w, p[1]*h, R, 0, 7); x.fill(); });
+     requestAnimationFrame(draw);
+   };
+   const hit = (px,py) => { const n = (at+1)%N, [a,b] = xy(n); if(Math.hypot(px-a, py-b) < 26*k){ at++; if(at >= N){ at = N; done = true; t0 = performance.now(); el.querySelector('#kh').textContent = ''; K.classList.add('done'); setTimeout(()=>{ if(alive(el,g)) el.querySelector('#rv').classList.add('on'); }, 2200); } } };
+   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*k, (e.clientY-r.top)*k]; };
+   cv.onpointerdown = e => { if(done) return; cv.setPointerCapture(e.pointerId); cur = pos(e); hit(...cur); };
+   cv.onpointermove = e => { if(done || !cur) return; cur = pos(e); hit(...cur); };
+   cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+   const img = K.querySelector('img'); const go = () => { size(); requestAnimationFrame(draw); }; img.complete ? go() : img.onload = go;
+ },
+ record(d, el){
+   const [dx,dy,dr] = d.disc;
+   el.innerHTML = '<div class="rec" id="rc"><img src="'+d.src+'" alt="جهاز أسطوانات قديم"><div class="rc-d" role="button" aria-label="دوري الأسطوانة"></div><div class="rc-ln"></div></div>'
+     +'<audio preload="none" src="'+d.audio+'"></audio><p class="hint" id="rh" style="margin-top:12px">دوّري الأسطوانة بإصبعج… وشوفي شنو تشغّل</p>';
+   const C = el.querySelector('#rc'), D = C.querySelector('.rc-d'), ln = C.querySelector('.rc-ln'), au = el.querySelector('audio'), hint = el.querySelector('#rh'), g = el.dataset.gen;
+   const place = () => { const r = C.getBoundingClientRect(), R = dr/100*r.width, x = dx/100*r.width - R, y = dy/100*r.height - R;
+     Object.assign(D.style, {width:2*R+'px', height:2*R+'px', left:x+'px', top:y+'px', backgroundImage:'url('+d.src+')', backgroundSize:r.width+'px '+r.height+'px', backgroundPosition:(-x)+'px '+(-y)+'px'}); };
+   const img = C.querySelector('img'); img.complete ? place() : img.onload = place;
+   let rot = 0, total = 0, prev = null, playing = false, last = 0;
+   const ang = e => { const r = D.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)); };
+   const showLines = () => { let i = 0; const next = () => { if(!alive(el,g) || i >= d.lines.length) return; ln.classList.remove('on'); setTimeout(()=>{ if(!alive(el,g)) return; ln.textContent = d.lines[i]; ln.classList.toggle('nm', i === d.lines.length-1); ln.classList.add('on'); i++; if(i < d.lines.length) setTimeout(next, 3800); else sparkle(C); }, 500); }; next(); };
+   const spin = t => { if(!alive(el,g) || !sheet.classList.contains('on')) return; const dt = Math.min(.05, (t-(last||t))/1000); last = t; rot += dt*200; D.style.transform = 'rotate('+rot+'deg)'; requestAnimationFrame(spin); };
+   const start = () => { if(playing) return; playing = true; hint.textContent = '🎶'; au.play().catch(()=>{ hint.textContent = 'شغّلي الصوت حتى تسمعين 🎶'; }); requestAnimationFrame(spin); showLines(); };
+   D.onpointerdown = e => { D.setPointerCapture(e.pointerId); prev = ang(e); if(!playing) au.load(); };
+   D.onpointermove = e => { if(prev == null || playing) return; const a = ang(e); let da = a - prev; if(da > Math.PI) da -= 2*Math.PI; if(da < -Math.PI) da += 2*Math.PI; prev = a; rot += da*180/Math.PI; total += Math.abs(da); D.style.transform = 'rotate('+rot+'deg)'; if(total > Math.PI*2.2) start(); };
+   D.onpointerup = D.onpointercancel = () => { prev = null; };
+   D.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); start(); } }; D.tabIndex = 0;
  },
  flip(d, el){
    el.innerHTML = '<button type="button" class="flip" id="fl" aria-label="اقلبي البطاقة"><span class="fc ff"><span>'+d.front+'</span></span><span class="fc fb"><span>'+d.back+'</span></span></button><p class="hint" style="margin-top:12px">'+d.hint+'</p>';
