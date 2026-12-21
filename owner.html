@@ -93,7 +93,7 @@ main:has(#v-chat:not([hidden]))~.bar{top:calc(env(safe-area-inset-top) + 82px)}
   </div>
 </main>
 <button type="button" class="bar" id="bar" hidden><span class="chip n">جديد</span><span id="bar-t"></span></button>
-<script src="us-data.js?v=8"></script>
+<script src="us-data.js?v=9"></script>
 <script>
 const $ = id => document.getElementById(id), KEY = new URLSearchParams(location.hash.slice(1)).get('k') || usStore.get('a30-k','');
 const fromPush = location.hash === '#news'; // جاي من الإشعار
@@ -172,7 +172,7 @@ const BOXES = [...US.letters.map(l => ({k:l.key, t:l.t, i:'env', c:TINT[l.key]||
 const boxOf = (e, all) => { if(e.kind==='miss') return 'heart'; if(e.kind==='answer') return 'ask';
   if(e.kind==='open'){ const o = e.ref==='reply' && all.find(x => (x.replies||[]).some(r => r.id===e.body)); return o ? boxOf(o, all) : 'gift'; }
   return BOXES.some(x => x.k===e.ref) ? e.ref : 'gift'; };
-let lastData = null, sig = '', csig = '', fresh = new Set(), older = false; // fresh: اللي چان جديد من انفتحت المحادثة
+let lastData = null, sig = '', csig = '', fresh = new Set(), older = false; // fresh: اللي جان جديد من انفتحت المحادثة
 const newId = () => crypto.randomUUID();
 const mk = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; n.textContent=x; return n; };
 function readBox(k){ const l = unread(lastData.events, k).map(e => e.id); if(!l.length) return; l.forEach(x => fresh.add(x)); usRead.add(l); tellSeen(l); }

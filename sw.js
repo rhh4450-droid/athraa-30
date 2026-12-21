@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   if (/\.(mp4|m4a)$/.test(url.pathname)) return;            // الفيديو من النت مباشرة
 
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    // no-cache: يسأل الموقع كل مرة، لأن خزن المتصفح (10 دقايق) چان يرجّع نسخة قديمة بعد التحديث
+    // no-cache: يسأل الموقع كل مرة، لأن خزن المتصفح (10 دقايق) جان يرجّع نسخة قديمة بعد التحديث
     e.respondWith(fetch(req.mode === 'navigate' ? req.url : req, {cache: 'no-cache', credentials: 'same-origin'}).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;
     }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));

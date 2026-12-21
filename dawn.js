@@ -184,7 +184,7 @@ const DAWN = (() => {
     const M=720, all=[], len=[0]; for(let i=0;i<=M;i++){ all.push(f(i/M*Math.PI*2)); if(i) len.push(len[i-1]+Math.hypot(all[i][0]-all[i-1][0],all[i][1]-all[i-1][1])); }
     const pts=[]; let j=0; for(let k=0;k<N;k++){ const L=len[M]*k/N; while(len[j]<L) j++; pts.push(all[j]); } return {pts,all}; }
   function sky(o={}){
-    const S=shell('ارسمي السما بإصبعچ','<p class="dw-hint" style="top:62%">اضغطي النجمة اللي تضوي،<br>واسحبي إصبعچ على النجوم</p><div class="dw-names"><span>عذراء</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 14.6 3 8.6C3 5.5 5.4 3.4 8 3.4c1.7 0 3.1.9 4 2.3.9-1.4 2.3-2.3 4-2.3 2.6 0 5 2.1 5 5.2C21 14.6 12 21 12 21z"/></svg><span>أحمد</span></div>'+END('حتى السما من تنطبق نجومها،<br>ترسم اسمچ يم اسمي.'),o.onClose);
+    const S=shell('ارسمي السما بإصبعج','<p class="dw-hint" style="top:62%">اضغطي النجمة اللي تضوي،<br>واسحبي إصبعج على النجوم</p><div class="dw-names"><span>عذراء</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 14.6 3 8.6C3 5.5 5.4 3.4 8 3.4c1.7 0 3.1.9 4 2.3.9-1.4 2.3-2.3 4-2.3 2.6 0 5 2.1 5 5.2C21 14.6 12 21 12 21z"/></svg><span>أحمد</span></div>'+END('حتى السما من تنطبق نجومها،<br>ترسم اسمج يم اسمي.'),o.onClose);
     S.el.classList.add('dw-sky');
     const sc=Scene(S.cv,{horizon:.86}), fire=Fire(), names=S.el.querySelector('.dw-names'), hint=S.el.querySelector('.dw-hint');
     let H, n=0, lit=[], fin=null, finger=null, p=.1, down=false, shots=0;
@@ -198,7 +198,7 @@ const DAWN = (() => {
     S.cv.onpointerup=S.cv.onpointercancel=()=>{ down=false; finger=null; };
     S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el&&n<N){ e.preventDefault(); S.ch.wake(); take(); } });
     S.el.querySelector('.dw-close').onclick=S.close;
-    S.el.querySelector('.dw-again').onclick=()=>{ n=0; lit=[]; fin=null; shots=0; S.el.classList.remove('done'); hint.innerHTML='اضغطي النجمة اللي تضوي،<br>واسحبي إصبعچ على النجوم'; hint.classList.remove('off'); };
+    S.el.querySelector('.dw-again').onclick=()=>{ n=0; lit=[]; fin=null; shots=0; S.el.classList.remove('done'); hint.innerHTML='اضغطي النجمة اللي تضوي،<br>واسحبي إصبعج على النجوم'; hint.classList.remove('off'); };
     const star=(x,a,b,r,al)=>{ const g=x.createRadialGradient(a,b,0,a,b,r*5); g.addColorStop(0,'rgba(255,244,205,'+al+')'); g.addColorStop(.18,'rgba(255,222,140,'+al*.6+')'); g.addColorStop(1,'rgba(243,196,96,0)'); x.fillStyle=g; x.beginPath(); x.arc(a,b,r*5,0,7); x.fill(); x.fillStyle='rgba(255,252,238,'+al+')'; x.beginPath(); for(let i=0;i<8;i++){ const q=i*Math.PI/4, R=i%2?r*.42:r*2.1; x.lineTo(a+Math.cos(q)*R,b+Math.sin(q)*R); } x.fill(); };
     S.run((t,dt)=>{
       p+=((fin!==null?.46:.1+.12*n/N)-p)*Math.min(1,dt*.7);
@@ -220,7 +220,7 @@ const DAWN = (() => {
 
   /* ========== 2: شروق الشمس بإصبعها ========== */
   function sunrise(o={}){
-    const S=shell('طلّعي الشمس بإصبعچ','<p class="dw-hint" style="top:40%">حطي إصبعچ على الضوه،<br>وارفعي الشمس لفوق</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p><p class="dw-nm">عذراء</p></div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيچ.'),o.onClose);
+    const S=shell('طلّعي الشمس بإصبعج','<p class="dw-hint" style="top:40%">حطي إصبعج على الضوه،<br>وارفعي الشمس لفوق</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p><p class="dw-nm">عذراء</p></div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيج.'),o.onClose);
     const sc=Scene(S.cv,{horizon:.70,palms:true}), fire=Fire(), hint=S.el.querySelector('.dw-hint');
     let goal=0, p=0, down=false, ly=0, fin=null, step=0, birds=[];
     const span=()=>sc.H*.36, rad=()=>clamp(sc.W*.125,38,74);
@@ -269,7 +269,7 @@ void main(){ vec2 q=gl_FragCoord.xy; q.y=uR.y-q.y; float k=max(uR.x/S.x,uR.y/S.y
   float ref=exp(-x*x*.9)*(.10+.95*gl)*up*(1.-smoothstep(300.,500.,d)*.8); float dk=smoothstep(.10,.36,dot(texture2D(B,v).rgb,vec3(.6,.4,0.))); col=mix(col,max(col,mix(vec3(1.,.66,.26),vec3(1.,.93,.66),hi)),clamp(ref*dk,0.,1.)); }
  float top=smoothstep(620.,60.,p.y)*e2; col=mix(col,col*vec3(.66,.56,.80),top*.75); gl_FragColor=vec4(col,1.); }`;
   function sunPhoto(o={}){
-    const S=shell('طلّعي الشمس بإصبعچ','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-hint" style="top:74%">لحظة، الشمس جاية</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p>'+BOTH+'</div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيچ<b class="dw-omri">يا عمري انتي</b>'),o.onClose);
+    const S=shell('طلّعي الشمس بإصبعج','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-hint" style="top:74%">لحظة، الشمس جاية</p><div class="dw-top"><p class="dw-hi">صباح الخير يا شمسي</p>'+BOTH+'</div>'+END('الشمس تطلع كل يوم،<br>بس يومي ما يبدي إلا بيج<b class="dw-omri">يا عمري انتي</b>'),o.onClose);
     S.el.classList.add('dw-photo','dw-sun');
     const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), hint=S.el.querySelector('.dw-hint'), fire=Fire();
     if(!gl) S.el.style.background='#1a0833 url('+SRC('d03a-sun-3.jpg')+') center/cover';
@@ -279,7 +279,7 @@ void main(){ vec2 q=gl_FragCoord.xy; q.y=uR.y-q.y; float k=max(uR.x/S.x,uR.y/S.y
     const setup=()=>{ if(!gl) return; const g=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,SP_FS]]){ const q=gl.createShader(t); gl.shaderSource(q,c); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(g,q); } gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const a=gl.getAttribLocation(g,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); U={}; for(const n of ['A','B','C','uR','uT','uP','uH']) U[n]=gl.getUniformLocation(g,n); };
     const addTex=i=>{ if(gl){ const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); tex.push(t); } got++; };
     const cap=()=>got<2?0:got<3?.44:1;   // الشمس ما تصعد لصورة بعدها ما واصلة
-    const tell=()=>{ if(fin!==null) return; const wait=cap()<1&&goal>=cap()-.005; hint.innerHTML=wait?'لحظة، الشمس جاية':goal<.05?'حطي إصبعچ على الضوه،<br>وارفعي الشمس لفوق':'ارفعيها بعد'; hint.classList.remove('off'); };
+    const tell=()=>{ if(fin!==null) return; const wait=cap()<1&&goal>=cap()-.005; hint.innerHTML=wait?'لحظة، الشمس جاية':goal<.05?'حطي إصبعج على الضوه،<br>وارفعي الشمس لفوق':'ارفعيها بعد'; hint.classList.remove('off'); };
     (async()=>{ for(let i=1;i<4;i++){ const im=await load('d03a-sun-'+i+'.jpg'); if(!S.el.isConnected) return; if(i===1){ setup(); } addTex(im); if(i===1) S.el.classList.add('ok'); if(!down) tell(); } })();
     const finish=()=>{ if(fin!==null) return; fin=performance.now()/1000; goal=1; down=false; hint.classList.add('off'); S.ch.chord(); S.el.classList.add('done'); fire.burst(W/2,H*.40,60,1.2); };
     const move=d=>{ if(fin!==null||!got) return; goal=clamp(goal+d,0,cap()); if(cap()<1&&goal>=cap()-.005){ tell(); return; } if(goal>.05) hint.classList.add('off'); const s=Math.floor(goal*9); if(s>step){ step=s; S.ch.note(SCALE[s],0,.1,2.2); } if(goal>=.97) finish(); };
@@ -358,9 +358,9 @@ void main(){ vec3 N=normalize(vN+1e-6),V=normalize(vec3(0.,0.,6.)-vP); if(dot(N,
       draw(x,dt,H){ for(let i=P.length;i--;){ const q=P[i], k=Math.pow(.38,dt); q.vx*=k; q.vy=q.vy*k+62*dt; q.p+=dt*1.6; q.x+=(q.vx+Math.sin(q.p)*26)*dt; q.y+=q.vy*dt; q.a+=q.va*dt; q.f+=q.vf*dt; if(q.y>H+30){ P.splice(i,1); continue; }
         x.save(); x.translate(q.x,q.y); x.rotate(q.a); const fl=Math.cos(q.f); x.scale(Math.abs(fl)*.85+.15,1); const s=q.s, g=x.createLinearGradient(0,-s,0,s); g.addColorStop(0,fl>0?q.c[0]:q.c[1]); g.addColorStop(1,q.c[1]); x.fillStyle=g; x.beginPath(); x.moveTo(0,s); x.bezierCurveTo(-s*1.15,s*.25,-s*.95,-s*1.05,-s*.12,-s*.82); x.quadraticCurveTo(0,-s*.66,s*.12,-s*.82); x.bezierCurveTo(s*.95,-s*1.05,s*1.15,s*.25,0,s); x.fill(); x.restore(); } } }; }
 
-  const WORDS=['ضحكتچ','عيونچ','صوتچ','حنيتچ','روحچ','اشتاقيتلچ'];
+  const WORDS=['ضحكتج','عيونج','صوتج','حنيتج','روحج','اشتاقيتلج'];
   function rose(o={}){
-    const S=shell('وردة تفتّح بلمستچ','<canvas class="dw-gl" aria-hidden="true"></canvas><canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-word" aria-live="polite"></p><p class="dw-hint" style="bottom:max(4%,34px)">المسي الوردة حتى تفتّح</p><div class="dw-top"><p class="dw-hi">صباح الورد يا وردتي</p><p class="dw-nm">عذراء</p></div>'+END('الورد يفتّح من تطلع الشمس،<br>وقلبي يفتّح من أشوفچ.'),o.onClose);
+    const S=shell('وردة تفتّح بلمستج','<canvas class="dw-gl" aria-hidden="true"></canvas><canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-word" aria-live="polite"></p><p class="dw-hint" style="bottom:max(4%,34px)">المسي الوردة حتى تفتّح</p><div class="dw-top"><p class="dw-hi">صباح الورد يا وردتي</p><p class="dw-nm">عذراء</p></div>'+END('الورد يفتّح من تطلع الشمس،<br>وقلبي يفتّح من أشوفج.'),o.onClose);
     S.el.classList.add('dw-rose');
     const sc=Scene(S.cv,{horizon:.86}), gcv=S.el.querySelector('.dw-gl'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), R=RoseGL(gcv), fire=Fire(), pet=Petals(), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint');
     let K, k=0, open=0, p=.12, fin=null, kick=0, lastP=0; const CY=.45;
@@ -394,7 +394,7 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
  float up=smoothstep(0.,-160.,p.y); c*=1.-.45*up; vec3 n=c*vec3(.50,.44,.74)*.72; float l=dot(c,vec3(.3,.6,.1)); n=mix(n,vec3(l)*vec3(.42,.36,.80),.35); c=mix(n,c,uDay); gl_FragColor=vec4(c,1.); }`;
   const BOX=[[185,345,52,73],[188.5,333.5,71.5,86.5],[190,321.5,117,100.5],[197,319,164,129]];
   function rosePhoto(o={}){
-    const S=shell('وردة تفتّح بلمستچ','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-word" aria-live="polite"></p><p class="dw-hint" style="bottom:max(6%,40px)">لحظة، الوردة جاية</p><div class="dw-top"><p class="dw-hi">صباح الورد يا وردتي</p><p class="dw-nm">عذراء</p></div>'+END('الورد يفتّح من تطلع الشمس،<br>وقلبي يفتّح من أشوفچ.'),o.onClose);
+    const S=shell('وردة تفتّح بلمستج','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-word" aria-live="polite"></p><p class="dw-hint" style="bottom:max(6%,40px)">لحظة، الوردة جاية</p><div class="dw-top"><p class="dw-hi">صباح الورد يا وردتي</p><p class="dw-nm">عذراء</p></div>'+END('الورد يفتّح من تطلع الشمس،<br>وقلبي يفتّح من أشوفج.'),o.onClose);
     S.el.classList.add('dw-rose','dw-photo');
     const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), fire=Fire();
     if(!gl){ S.el.style.background='#1a0833 url('+SRC('d02b-rose-4.jpg')+') center bottom/cover'; }
@@ -453,7 +453,7 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
       K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)/2; for(const c of [cv,dc,fog]){ c.width=W*K; c.height=H*K; }
       if(old){ dx.setTransform(1,0,0,1,0,0); dx.drawImage(old,0,0,dc.width,dc.height); dx.setTransform(K,0,0,K,0,0); mist(); } }; size(); reset();
     const load=loader(S,()=>{ if(!clear) hint.textContent='النت ضعيف، الشباك بالطريق'; });
-    const tell=()=>{ if(fin!==null) return; hint.innerHTML=!clear?'لحظة، الشباك جاي':cells.size<4?'الشباك عليه ندى،<br>امسحيه بإصبعچ':'امسحي بعد'; hint.classList.remove('off'); };
+    const tell=()=>{ if(fin!==null) return; hint.innerHTML=!clear?'لحظة، الشباك جاي':cells.size<4?'الشباك عليه ندى،<br>امسحيه بإصبعج':'امسحي بعد'; hint.classList.remove('off'); };
     (async()=>{ dew=await load('d04-win-1.jpg'); if(!S.el.isConnected) return; reset(); mist(); clear=await load('d04-win-2.jpg'); if(!S.el.isConnected) return; S.el.classList.add('ok'); tell(); names=await load('d04-names.webp'); })();
     // حدود الجام بالصورة، والمسح ينحسب بس على اللي مبين منه بالشاشة
     const x0=()=>Math.max(0,ox+IW*k*.055), x1=()=>Math.min(W,ox+IW*k*.945), y0=()=>Math.max(0,oy+IH*k*.03), y1=()=>oy+IH*k*.68;

@@ -59,7 +59,7 @@
     hearts(); missBtn.animate && missBtn.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:520});
     const now = Date.now(); if(now - last < 4000) return; last = now;
     if(!PREVIEW) usStore.set('a30-miss', usStore.get('a30-miss', 0) + 1);
-    const r = await send('miss'), T = $('toast'); T.classList.add('up'); setTimeout(()=>T.classList.remove('up'),2600); toast(PREVIEW ? 'معاينة: هنا يوصلك إشعار' : r.ok ? 'وصل لأحمد إنچ مشتاقة ❤' : 'انحفظت، وتوصل لأحمد أول ما يرجع النت ❤');
+    const r = await send('miss'), T = $('toast'); T.classList.add('up'); setTimeout(()=>T.classList.remove('up'),2600); toast(PREVIEW ? 'معاينة: هنا يوصلك إشعار' : r.ok ? 'وصل لأحمد إنج مشتاقة ❤' : 'انحفظت، وتوصل لأحمد أول ما يرجع النت ❤');
     if(PREVIEW && !tryRep.heart) tryRep.heart = setTimeout(() => got([{id:uuid(), ref:'heart', at:new Date().toISOString(), body:'معاينة: هنا يطلع ردك على اشتاقيتلك.'}, ...reps]), 5000);
   };
 
@@ -73,8 +73,8 @@
     const n = opened(), A = ans(), q = $('ask'); q.hidden = !n; if(!n) return;
     const un = []; for(let i=1;i<=n;i++) if(!A[i]) un.push(i);
     showing = un.length ? un[un.length-1] : 0;
-    $('ask-t').textContent = !un.length ? 'أجوبتچ لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
-    $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترچ';
+    $('ask-t').textContent = !un.length ? 'أجوبتج لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
+    $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترج';
     q.classList.toggle('new', !!un.length); inline();
   }
   /* مكان الجواب مفتوح جوّا السؤال بالصفحة الأولى */
@@ -89,7 +89,7 @@
   askB.onclick = async () => { const v = askI.value.trim(), i = inQ; if(!v){ toast('اكتبي الجواب أول'); askI.focus(); return; }
     busy = true; askB.disabled = askI.disabled = true; askB.textContent = 'ديوصل…'; const r = await saveAns(i, v);
     busy = false; askB.disabled = askI.disabled = false; askB.textContent = 'دزيه لأحمد'; inQ = 0; askI.value = ''; paint();
-    toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+    toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابج لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
   async function saveAns(i, v){ const r = await send('answer','q'+i,v), B = ans(); B[i] = {v, id:r.id}; usStore.set(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', B); try{ localStorage.removeItem('a30-draft-'+i); }catch(e){} return r; }
 
   /* جواب مربع «سؤال» باليوم 5 */
@@ -97,14 +97,14 @@
   const openAt = {};
   window.usOpen = ref => { if(Date.now() - (openAt[ref]||0) < 6e5) return; openAt[ref] = Date.now(); send('open', ref); };
   window.usBox = async (day, v, b) => { b.disabled = true; const r = await send('answer', 'd'+day, v); b.disabled = false;
-    if(!SIM) usStore.set('a30-box', {...usStore.get('a30-box', {}), [day]:v}); toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+    if(!SIM) usStore.set('a30-box', {...usStore.get('a30-box', {}), [day]:v}); toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابج لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
 
   function askOne(i){
-    const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألچ');
+    const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألج');
     s.appendChild(el('p','line',US.questions[i-1]));
     if(A[i]) return done(s, i);
-    const t = el('textarea','inp'); t.rows = 4; t.maxLength = 800; t.placeholder = 'اكتبي جوابچ هنا…'; t.setAttribute('aria-label','جوابچ'); t.value = usStore.get('a30-draft-'+i,''); t.oninput = () => { usStore.set('a30-draft-'+i, t.value); if(inQ === i) askI.value = t.value; };
-    const b = el('button','gbtn','دزيه لأحمد'); b.type='button'; s.append(t, b, el('p','hint us-note','جوابچ يوصل لأحمد بس، ومحد غيره يقراه'));
+    const t = el('textarea','inp'); t.rows = 4; t.maxLength = 800; t.placeholder = 'اكتبي جوابج هنا…'; t.setAttribute('aria-label','جوابج'); t.value = usStore.get('a30-draft-'+i,''); t.oninput = () => { usStore.set('a30-draft-'+i, t.value); if(inQ === i) askI.value = t.value; };
+    const b = el('button','gbtn','دزيه لأحمد'); b.type='button'; s.append(t, b, el('p','hint us-note','جوابج يوصل لأحمد بس، ومحد غيره يقراه'));
     b.onclick = async () => { const v = t.value.trim(); if(!v){ toast('اكتبي الجواب أول'); t.focus(); return; }
       const g = s.dataset.gen; b.disabled = true; b.textContent = 'ديوصل…';
       await saveAns(i, v); if(inQ === i){ inQ = 0; askI.value = ''; }
@@ -113,10 +113,10 @@
   function done(s, i){
     const a = ans()[i]; s.appendChild(el('div','us-ans',a.v));
     s.appendChild(el('p','hint us-note', SIM ? 'معاينة: ما اندز شي' : pending(a.id) ? 'محفوظ، ويوصل لأحمد أول ما يرجع النت' : 'وصل لأحمد ❤'));
-    const b = el('button','gbtn ghost','دفتر أجوبتچ'); b.type='button'; b.onclick = book; s.appendChild(b);
+    const b = el('button','gbtn ghost','دفتر أجوبتج'); b.type='button'; b.onclick = book; s.appendChild(b);
   }
   function book(){
-    const A = ans(), n = opened(), s = openSheet('من عذراء إلى أحمد','دفتر أجوبتچ'), w = el('div','us-book');
+    const A = ans(), n = opened(), s = openSheet('من عذراء إلى أحمد','دفتر أجوبتج'), w = el('div','us-book');
     for(let i=1;i<=n;i++){ const c = el('div','us-pg'); c.appendChild(el('p','q',US.questions[i-1])); if(A[i]) c.appendChild(el('p','a',A[i].v)); else { const b = el('button','gbtn ghost','جاوبي عليه'); b.type='button'; b.onclick = () => askOne(i); c.appendChild(b); } w.appendChild(c); }
     s.appendChild(w);
   }
@@ -145,11 +145,11 @@
   function nMark(id){ if(nRead().includes(id)) return; if(nOpen) nOpen.push(id); else usStore.set('a30-nread', [...nRead(), id].slice(-300)); }
   const day0 = Date.parse(START+'T00:00:00Z'); if(!PREVIEW) setTimeout(() => { if(!acts.length){ acts = usStore.get('a30-acts', []); news(); } }, 0);
   let acts = []; // شنو شاف أحمد من اللي دزته
-  const ACT = e => e.kind === 'miss' ? 'أحمد شاف «اشتاقيتلك»' : e.kind === 'answer' ? 'أحمد قرا جوابچ' : 'أحمد قرا تعليقچ بظرف «'+((US.letters.find(x => x.key === e.ref)||{}).t||'')+'»';
+  const ACT = e => e.kind === 'miss' ? 'أحمد شاف «اشتاقيتلك»' : e.kind === 'answer' ? 'أحمد قرا جوابج' : 'أحمد قرا تعليقج بظرف «'+((US.letters.find(x => x.key === e.ref)||{}).t||'')+'»';
   /* g = الخانة الثابتة، t = نص الشريط، s = السطر القصير جوّا الخانة */
   function items(){
-    const l = reps.map(r => { const L = US.letters.find(x => x.key === r.ref); return (L || r.ref === 'heart') && {g:L ? L.key : 'heart', id:r.id, t:L ? 'أحمد رد عليچ بظرف «'+L.t+'»' : 'أحمد رد على «اشتاقيتلك»', s:'أحمد رد عليچ', at:Date.parse(r.at), un:!seen().includes(r.id), rep:true}; }).filter(Boolean);
-    acts.forEach(e => l.push({g:e.kind === 'miss' ? 'heart' : e.kind === 'answer' ? 'ask' : e.ref, id:'s'+e.id, t:ACT(e), s:e.kind === 'miss' ? 'أحمد شافها' : e.kind === 'answer' ? 'أحمد قرا جوابچ' : 'أحمد قرا تعليقچ', at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true}));
+    const l = reps.map(r => { const L = US.letters.find(x => x.key === r.ref); return (L || r.ref === 'heart') && {g:L ? L.key : 'heart', id:r.id, t:L ? 'أحمد رد عليج بظرف «'+L.t+'»' : 'أحمد رد على «اشتاقيتلك»', s:'أحمد رد عليج', at:Date.parse(r.at), un:!seen().includes(r.id), rep:true}; }).filter(Boolean);
+    acts.forEach(e => l.push({g:e.kind === 'miss' ? 'heart' : e.kind === 'answer' ? 'ask' : e.ref, id:'s'+e.id, t:ACT(e), s:e.kind === 'miss' ? 'أحمد شافها' : e.kind === 'answer' ? 'أحمد قرا جوابج' : 'أحمد قرا تعليقج', at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true}));
     const q = Math.min(total, Math.max(0, askDay() - US.firstDay + 1)); if(q){ const t = q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد'; l.push({g:'ask', id:'q'+q, q, t, s:t, at:day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q)}); }
     const b = Math.min(TOTAL, dayIndex()); if(b >= 1) l.push({g:'box', id:'b'+b, b, t:'مربع يوم '+b+' انفتح', s:'مربع يوم '+b+' انفتح', at:day0 + (b-1)*864e5 + (OPEN_HOUR-3)*36e5, un:!window.usSeen(b)});
     const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({g:'dawn', id:w.key, w, t:'مفاجأة الفجر انفتحت', s:'انفتحت', at:w.at, un:!window.usSeen(w.key)});
@@ -208,7 +208,7 @@
   const when = t => { const d = new Date(Date.parse(t) + 3*36e5), k = today() - Math.floor(d/864e5), h = d.getUTCHours(); return (k===0 ? 'اليوم' : k===1 ? 'البارحة' : d.getUTCDate()+'/'+(d.getUTCMonth()+1))+' '+((h%12)||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')+(h<12?' ص':' م'); };
   const clk = t => when(new Date(t).toISOString()).split(' ').slice(-2).join(' '), dayOf = t => Math.floor((t + 3*36e5)/864e5);
   /* المحادثة: القديم فوق والجديد جوه، كلام أحمد بصفحة وكلامها بصفحة */
-  let nowNew = new Set(); // اللي چان جديد من انفتحت المحادثة، يبقى فوقه خط «جديد»
+  let nowNew = new Set(); // اللي جان جديد من انفتحت المحادثة، يبقى فوقه خط «جديد»
   const setKey = k => { openKey = k; nowNew = new Set(fresh(k).map(r => r.id)); };
   function thread(k){ const w = el('div','msgs'); w.id = 'us-reps'; w.setAttribute('role','log'); fill(w, k); return w; }
   function fill(w, k){
@@ -223,13 +223,13 @@
   function keepNote(k, x){ const all = PREVIEW||OWNER ? tryNotes : usStore.get(NOTES, {}); all[k] = [x, ...(all[k]||[])].slice(0, 20); if(!(PREVIEW||OWNER)) usStore.set(NOTES, all); }
   function noteBox(L, s){
     const w = el('section','us-note-box'), D = 'a30-nd-'+L.key, id = 'nt-'+L.key; w.style.setProperty('--c', L.c);
-    const h = el('label','us-nh','كلامچ ويا أحمد'), t = el('textarea','inp'), b = el('button','gbtn','دزي'), list = thread(L.key);
+    const h = el('label','us-nh','كلامج ويا أحمد'), t = el('textarea','inp'), b = el('button','gbtn','دزي'), list = thread(L.key);
     h.htmlFor = t.id = id; t.rows = 2; t.maxLength = 800; t.placeholder = 'اكتبي لأحمد…'; t.value = usStore.get(D, ''); t.oninput = () => usStore.set(D, t.value); b.type = 'button';
     const draw = () => fill(list, L.key);
     b.onclick = async () => { const v = t.value.trim(); if(!v){ toast('اكتبي التعليق أول'); t.focus(); return; }
       b.disabled = t.disabled = true; b.textContent = 'ديوصل…';
       const at = Date.now(), r = await send('note', L.key, v); keepNote(L.key, {id:r.id, v, at});
-      try{ localStorage.removeItem(D); }catch(e){} t.value = ''; b.disabled = t.disabled = false; b.textContent = 'دزي'; draw(); toast(SIM ? 'معاينة: هنا يوصلك تعليقها' : r.ok ? 'وصل تعليقچ لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
+      try{ localStorage.removeItem(D); }catch(e){} t.value = ''; b.disabled = t.disabled = false; b.textContent = 'دزي'; draw(); toast(SIM ? 'معاينة: هنا يوصلك تعليقها' : r.ok ? 'وصل تعليقج لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
     w.append(h, list, t, b); s.appendChild(w); return w;
   }
 
@@ -284,13 +284,13 @@
     try{ const p = await Notification.requestPermission(); if(p !== 'granted'){ if(p === 'denied'){ nt.hidden = true; toast('الإشعارات مطفية. تكدرين تشغليها من إعدادات التلفون'); } return; }
       const r = await ready1(), v = await usCall({a:'vapid'}); if(v.status !== 200) throw 0;
       const s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key(v.data.vapid)});
-      if(!await herOn(r, s)) throw 0; nt.hidden = true; toast('اشتغلت ❤ هسه يوصلچ 19/3 تجربة'); }
+      if(!await herOn(r, s)) throw 0; nt.hidden = true; toast('اشتغلت ❤ هسه يوصلج 19/3 تجربة'); }
     catch(e){ toast('ما اشتغلت، جربي مرة ثانية'); } finally{ b.disabled = false; b.textContent = 'شغّلي الإشعارات'; } };
 
   /* الختام: كم مرة اشتاقت + الدفتر */
   const fin = R.finale; R.finale = (d, s, i) => { fin(d, s, i); const n = usStore.get('a30-miss',0), nx = s.querySelector('#nx');
     if(n) nx.before(el('p','line','بهالثلاثين يوم دستي «اشتاقيتلك» '+(n===1?'مرة وحدة':n===2?'مرتين':n<11?n+' مرات':n+' مرة')+' ❤'));
-    if(Object.keys(ans()).length){ const b = el('button','gbtn','دفتر أجوبتچ'); b.type='button'; b.onclick = book; nx.before(b); } };
+    if(Object.keys(ans()).length){ const b = el('button','gbtn','دفتر أجوبتج'); b.type='button'; b.onclick = book; nx.before(b); } };
 
   let lastN = -1; setInterval(() => { const n = opened(); if(n !== lastN){ lastN = n; paint(); } news(); }, 1000);
   paint(); flush();
