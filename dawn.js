@@ -43,6 +43,9 @@ const DAWN = (() => {
 .dw-photo .dw-hint{font-size:24px;font-weight:700}
 .dw-photo .dw-end::before{left:calc(50% - var(--w)/2);right:calc(50% - var(--w)/2)}
 .dw-sun canvas{height:100%}
+.dw-win .dw-hint{color:#fff;text-shadow:0 1px 3px rgba(60,16,40,.95),0 0 16px rgba(60,16,40,.8)}
+.dw-win .dw-hi{text-shadow:0 1px 3px rgba(60,16,50,.9),0 0 18px rgba(60,16,50,.75)}
+.dw-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden}
 .dw-sun .dw-end{padding:26px 0 6px}
 .dw-omri{display:block;width:max-content;max-width:100%;margin:2px auto 0;padding:0 .25em .12em;font:700 46px/1.45 "Aref Ruqaa",Amiri,serif;text-shadow:none;color:transparent;background:linear-gradient(105deg,#ff5fa2 0 38%,#ffe3f0 50%,#ff5fa2 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 2px rgba(40,0,30,.9)) drop-shadow(0 0 12px rgba(255,60,140,.75));animation:dwOmri 3.4s linear infinite}
 @keyframes dwOmri{from{background-position:130% 0}to{background-position:-30% 0}}
@@ -435,5 +438,59 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
     new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
     return S;
   }
-  return {sky,sunrise,rose,rosePhoto,sunPhoto};
+  /* ========== شباك عليه ندى: تمسحه بإصبعها، تطلع بغداد، وبعدين ينكتبون الاسمين على البخار ========== */
+  function winPhoto(o={}){
+    const S=shell('شباك الندى','<p class="dw-hint" style="top:60%">لحظة، الشباك جاي</p><div class="dw-top"><p class="dw-hi">صباح الخير يا قطرة الندى</p></div><p class="dw-sr" role="img" aria-label="أحمد وعذراء مكتوبة على الشباك"></p>'+END('مسحتي الندى عن الشباك،<br>ومسحتي التعب عن روح أحمد'),o.onClose);
+    S.el.classList.add('dw-photo','dw-sun','dw-win');
+    const cv=S.cv, x=cv.getContext('2d'), hint=S.el.querySelector('.dw-hint'), fire=Fire(), IW=941, IH=1670;
+    const mk=()=>document.createElement('canvas'), dc=mk(), dx=dc.getContext('2d'), fog=mk(), nc=mk();
+    let W,H,K,k,ox,oy,dew,clear,names,down=false,px,py,fin=null,step=0,wrote=0,drops=[],cells,fogOk=false;
+    const GX=9, GY=14;
+    const paint=(c,im)=>c.drawImage(im,ox,oy,IW*k,IH*k);
+    const reset=()=>{ cells=new Set(); drops=[]; step=0; wrote=0; dx.setTransform(K,0,0,K,0,0); dx.globalCompositeOperation='source-over'; dx.clearRect(0,0,W,H); if(dew) paint(dx,dew); };
+    const mist=()=>{ if(!dew) return; const f=fog.getContext('2d'); f.setTransform(K,0,0,K,0,0); f.globalCompositeOperation='source-over'; f.clearRect(0,0,W,H); paint(f,dew); f.globalCompositeOperation='destination-in'; const g=f.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(0,0,0,.96)'); g.addColorStop(.33,'rgba(0,0,0,.96)'); g.addColorStop(.47,'rgba(0,0,0,0)'); f.fillStyle=g; f.fillRect(0,0,W,H); fogOk=true; };
+    const size=()=>{ const old=W&&dew?mk():null; if(old){ old.width=dc.width; old.height=dc.height; old.getContext('2d').drawImage(dc,0,0); }
+      K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)/2; for(const c of [cv,dc,fog]){ c.width=W*K; c.height=H*K; }
+      if(old){ dx.setTransform(1,0,0,1,0,0); dx.drawImage(old,0,0,dc.width,dc.height); dx.setTransform(K,0,0,K,0,0); mist(); } }; size(); reset();
+    const load=loader(S,()=>{ if(!clear) hint.textContent='النت ضعيف، الشباك بالطريق'; });
+    const tell=()=>{ if(fin!==null) return; hint.innerHTML=!clear?'لحظة، الشباك جاي':cells.size<4?'الشباك عليه ندى،<br>امسحيه بإصبعچ':'امسحي بعد'; hint.classList.remove('off'); };
+    (async()=>{ dew=await load('d04-win-1.jpg'); if(!S.el.isConnected) return; reset(); mist(); clear=await load('d04-win-2.jpg'); if(!S.el.isConnected) return; S.el.classList.add('ok'); tell(); names=await load('d04-names.webp'); })();
+    // حدود الجام بالصورة، والمسح ينحسب بس على اللي مبين منه بالشاشة
+    const x0=()=>Math.max(0,ox+IW*k*.055), x1=()=>Math.min(W,ox+IW*k*.945), y0=()=>Math.max(0,oy+IH*k*.03), y1=()=>oy+IH*k*.68;
+    const R=()=>Math.max(38,W*.125);
+    const dab=(a,b,r,s=1)=>{ const g=dx.createRadialGradient(a,b,r*.35,a,b,r); g.addColorStop(0,'rgba(0,0,0,'+s+')'); g.addColorStop(.7,'rgba(0,0,0,'+s*.75+')'); g.addColorStop(1,'rgba(0,0,0,0)'); dx.fillStyle=g; dx.beginPath(); dx.arc(a,b,r,0,7); dx.fill(); };
+    const wipe=(ax,ay,bx,by)=>{ if(!clear||fin!==null) return; const r=R(), d=Math.hypot(bx-ax,by-ay), n=Math.max(1,Math.ceil(d/(r*.22))); dx.globalCompositeOperation='destination-out';
+      const X0=x0(),X1=x1(),Y0=y0(),Y1=y1(),cw=(X1-X0)/GX,chh=(Y1-Y0)/GY;
+      for(let i=1;i<=n;i++){ const a=lerp(ax,bx,i/n), b=lerp(ay,by,i/n); dab(a,b,r); for(let q=0;q<GX;q++) for(let j=0;j<GY;j++) if(Math.hypot(X0+(q+.5)*cw-a,Y0+(j+.5)*chh-b)<r*.85) cells.add(q+j*GX); }
+      dx.globalCompositeOperation='source-over';
+      if(!still&&d>3&&drops.length<14&&Math.random()<.16&&by<H*.6) drops.push({x:bx+(Math.random()-.5)*r*1.5,y:by+r*.7,v:20,r:2.2+Math.random()*2,l:60+Math.random()*H*.22,p:Math.random()*6});
+      if(cells.size>3) hint.classList.add('off'); const c=cells.size/(GX*GY), s=Math.floor(c*16); if(s>step){ step=s; S.ch.note(SCALE[Math.min(s,SCALE.length-1)],0,.09,2); } if(c>=.62) finish(); };
+    const finish=()=>{ if(fin!==null) return; fin=0; down=false; hint.classList.add('off'); S.ch.chord(); fire.burst(ox+IW*k*.43,oy+IH*k*.53,50,1.1); };
+    cv.onpointerdown=e=>{ if(fin!==null) return; down=true; px=e.offsetX; py=e.offsetY; try{cv.setPointerCapture(e.pointerId);}catch(_){} wipe(px,py,px+.1,py); };
+    cv.onpointermove=e=>{ if(!down) return; const a=e.offsetX,b=e.offsetY; wipe(px,py,a,b); px=a; py=b; };
+    cv.onpointerup=cv.onpointercancel=()=>{ if(!down) return; down=false; if(fin===null) tell(); };
+    let row=0; S.el.addEventListener('keydown',e=>{ if((e.key==='ArrowDown'||e.key===' ')&&e.target===S.el){ e.preventDefault(); S.ch.wake(); const y=lerp(y0(),y1(),(row%7+.5)/7); row++; wipe(x0(),y,x1(),y); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ fin=null; row=0; S.el.classList.remove('done'); reset(); tell(); };
+    S.run((t,dt)=>{
+      if(!dew) return; x.setTransform(K,0,0,K,0,0); x.globalAlpha=1; paint(x,clear||dew);
+      // قطرات تنزل وتسوي خط بالندى
+      if(drops.length){ dx.globalCompositeOperation='destination-out'; for(let i=drops.length;i--;){ const q=drops[i]; q.v=Math.min(170,q.v+dt*(60+80*Math.sin(t*3+q.p))); const s=Math.max(4,q.v)*dt; q.y+=s; q.l-=s; q.x+=Math.sin(q.y*.06+q.p)*.25; dab(q.x,q.y,q.r*1.6,.8); if(q.l<0||q.y>H*.8) drops.splice(i,1); } dx.globalCompositeOperation='source-over'; }
+      if(fin!==null&&(names||fin<2.4)) fin+=still?9:dt;
+      const a=fin===null?1:1-ease(clamp(fin/1.3)); if(a>0&&clear){ x.globalAlpha=a; x.drawImage(dc,0,0,W,H); }
+      if(a>.3) for(const q of drops){ x.globalAlpha=a; const g=x.createRadialGradient(q.x-q.r*.3,q.y-q.r*.4,0,q.x,q.y,q.r*1.3); g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(.5,'rgba(255,214,190,.45)'); g.addColorStop(1,'rgba(90,40,60,.55)'); x.fillStyle=g; x.beginPath(); x.ellipse(q.x,q.y,q.r,q.r*1.35,0,0,7); x.fill(); }
+      if(fin!==null&&fogOk){ const f=ease(clamp((fin-1.9)/1.5)); if(f>0){ x.globalAlpha=f; x.drawImage(fog,0,0,W,H); }
+        if(names&&fin>3){ const u=clamp((fin-3.1)/3), w=Math.min(W*.86,H*.44), h=w*names.height/names.width, nx=(W-w)/2, ny=H*.165; nc.width=w*K; nc.height=h*K; const n=nc.getContext('2d'); n.drawImage(names,0,0,nc.width,nc.height);
+          if(u<1){ n.globalCompositeOperation='destination-in'; const e=1-u*1.12, g=n.createLinearGradient(0,0,nc.width,0); g.addColorStop(clamp(e),'rgba(0,0,0,0)'); g.addColorStop(clamp(e+.1),'#000'); n.fillStyle=g; n.fillRect(0,0,nc.width,nc.height); }
+          x.globalAlpha=1; x.drawImage(nc,nx,ny,w,h);
+          if(u>0&&u<1&&!still){ const gx=nx+w*(1-u), gy=ny+h*(.48+.16*Math.sin(u*34)), g=x.createRadialGradient(gx,gy,0,gx,gy,26); g.addColorStop(0,'rgba(255,248,220,.85)'); g.addColorStop(1,'rgba(255,214,140,0)'); x.fillStyle=g; x.fillRect(gx-26,gy-26,52,52); }
+          const s=Math.floor(u*8); if(s>wrote){ wrote=s; S.ch.note(SCALE[4+s],0,.08,2.4); if(s===8) fire.burst(W/2,ny+h*.45,46,.9,true); }
+          if(u>=.9) S.el.classList.add('done'); } }
+      x.globalAlpha=1;
+      if(fin===null&&clear&&!cells.size&&!still){ const v=(t*.42)%1, gx=W/2+Math.sin(v*6.283)*W*.25, gy=H*.43+Math.sin(v*12.566)*H*.035; const g=x.createRadialGradient(gx,gy,4,gx,gy,30); g.addColorStop(0,'rgba(255,255,255,.75)'); g.addColorStop(.4,'rgba(255,240,200,.35)'); g.addColorStop(1,'rgba(255,240,200,0)'); x.fillStyle=g; x.fillRect(gx-30,gy-30,60,60); }
+      fire.draw(x,dt);
+    },size);
+    return S;
+  }
+  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto};
 })();
