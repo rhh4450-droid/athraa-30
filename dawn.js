@@ -50,7 +50,14 @@ const DAWN = (() => {
 .dw-omri{display:block;width:max-content;max-width:100%;margin:2px auto 0;padding:0 .25em .12em;font:700 46px/1.45 "Aref Ruqaa",Amiri,serif;text-shadow:none;color:transparent;background:linear-gradient(105deg,#ff5fa2 0 38%,#ffe3f0 50%,#ff5fa2 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 2px rgba(40,0,30,.9)) drop-shadow(0 0 12px rgba(255,60,140,.75));animation:dwOmri 3.4s linear infinite}
 @keyframes dwOmri{from{background-position:130% 0}to{background-position:-30% 0}}
 @media (prefers-reduced-motion:reduce){.dw.done .dw-both svg{animation:none}.dw-omri{animation:none;background-position:130% 0}}
-.dw-sun .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(22,6,34,0),rgba(22,6,34,.55) 40%,rgba(22,6,34,.78))}`;
+.dw-sun .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(22,6,34,0),rgba(22,6,34,.55) 40%,rgba(22,6,34,.78))}
+.dw-wither .dw-top{opacity:1;transform:none}
+.dw-wither .dw-hi{color:#f1e6e6;text-shadow:0 1px 3px rgba(10,10,16,.95),0 0 18px rgba(10,10,16,.8)}
+.dw-wither .dw-word{top:auto;bottom:17%;font:700 clamp(34px,calc(var(--w)*.1),52px)/1.5 "Aref Ruqaa",serif;color:#f3dcdc;text-shadow:0 1px 3px rgba(10,6,10,.95),0 0 20px rgba(60,0,10,.85)}
+.dw-wither .dw-hint{color:#fff;text-shadow:0 1px 3px rgba(10,10,16,.95),0 0 16px rgba(10,10,16,.85)}
+.dw-wither .dw-end{padding:26px 0 6px}
+.dw-wither .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(8,6,12,0),rgba(8,6,12,.62) 38%,rgba(8,6,12,.86))}
+.dw-wither.done .dw-word{opacity:0}`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
   const lerp = (a,b,t) => a+(b-a)*t;
@@ -492,5 +499,42 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
     },size);
     return S;
   }
-  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto};
+  /* ========== وردة أول فجر ذبلت: كل لمسة تطيّح أوراقها ========== */
+  function witherPhoto(o={}){
+    const S=shell('الوردة اللي ذبلت','<p class="dw-word" aria-live="polite"></p><p class="dw-hint" style="top:17%">لحظة، الوردة جاية</p><div class="dw-top"><p class="dw-hi">تذكرين وردة أول فجر؟</p></div>'+END('هيج صارت من گلتي «نصير أصدقاء»…<br>ما سقيتيها، فذبلت.'),o.onClose);
+    S.el.classList.add('dw-photo','dw-wither');
+    const cv=S.cv, x=cv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), IW=941, IH=1670;
+    const WORDS=['ذبلت…','ورقة ورا ورقة…','ما بقى منها شي'], HINTS=['المسيها','المسيها مرة ثانية','المسيها بعد مرة…'];
+    const im=[]; let W,H,K,k,ox,oy,stage=0,shown=0,fade=1,dark=0,fin=null,P=[],last=-9;
+    const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)/2; cv.width=W*K; cv.height=H*K; }; size();
+    const at=(u,v)=>[ox+IW*k*u, oy+IH*k*v];
+    const load=loader(S,()=>{ if(!im[0]) hint.textContent='النت ضعيف، الوردة بالطريق'; });
+    const tell=()=>{ if(fin!==null||stage>=3) return; hint.textContent=HINTS[stage]; hint.classList.remove('off'); };
+    (async()=>{ for(let i=1;i<=3;i++){ const m=await load('d05-wither-'+i+'.jpg'); if(!S.el.isConnected) return; im[i-1]=m; if(i===1){ S.el.classList.add('ok'); tell(); } } })();
+    // ورقة وردة يابسة تطيح بهدوء
+    const drop=(n,spread)=>{ if(still) return; for(let i=0;i<n;i++){ const [cx,cy]=at(.6+(Math.random()-.5)*spread,.47+(Math.random()-.3)*.06); P.push({x:cx,y:cy,vx:(Math.random()-.2)*30,vy:10+Math.random()*30,s:(.7+Math.random()*.6)*Math.max(14,W*.045),a:Math.random()*6.3,va:(Math.random()-.5)*2.4,f:Math.random()*6.3,vf:1.4+Math.random()*2,p:Math.random()*6.3,d:i*.35}); } };
+    const petal=(q)=>{ const fl=Math.cos(q.f); x.save(); x.translate(q.x,q.y); x.rotate(q.a); x.scale(Math.abs(fl)*.8+.2,1); const s=q.s, g=x.createLinearGradient(0,-s*.6,0,s*.6); g.addColorStop(0,'#7a0f1e'); g.addColorStop(.55,'#56070f'); g.addColorStop(1,'#2e0408'); x.fillStyle=g; x.beginPath(); x.moveTo(0,s*.55); x.bezierCurveTo(-s*.55,s*.25,-s*.5,-s*.45,0,-s*.55); x.bezierCurveTo(s*.5,-s*.45,s*.55,s*.25,0,s*.55); x.fill(); x.strokeStyle='rgba(120,70,40,.55)'; x.lineWidth=1; x.stroke(); x.restore(); };
+    const tap=()=>{ if(!im[0]||fin!==null||stage>=3) return; if(stage<2&&!im[stage+1]) return;
+      hint.classList.add('off'); last=performance.now()/1000; word.classList.remove('on'); void word.offsetWidth; word.textContent=WORDS[stage]; word.classList.add('on');
+      try{ navigator.vibrate&&navigator.vibrate(stage===2?[60,80,120]:50); }catch(_){}
+      if(stage<2){ shown=stage; stage++; fade=0; drop(stage===1?7:5,.12); const s0=stage; setTimeout(()=>{ if(S.el.isConnected&&stage===s0) tell(); },1600); }
+      else { stage=3; drop(2,.05); setTimeout(()=>{ if(!S.el.isConnected||stage<3) return; fin=0; S.el.classList.add('done'); },2600); } };
+    cv.onpointerdown=tap;
+    S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); tap(); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ stage=0; shown=0; fade=1; dark=0; fin=null; P=[]; word.classList.remove('on'); S.el.classList.remove('done'); tell(); };
+    S.run((t,dt)=>{
+      if(!im[0]) return; x.setTransform(K,0,0,K,0,0); x.globalAlpha=1;
+      const cur=Math.min(stage,2); fade=Math.min(1,fade+dt/(still?.01:1.4));
+      x.drawImage(im[Math.min(shown,2)]||im[0],ox,oy,IW*k,IH*k);
+      if(cur!==shown&&im[cur]){ x.globalAlpha=fade*fade*(3-2*fade); x.drawImage(im[cur],ox,oy,IW*k,IH*k); x.globalAlpha=1; if(fade>=1) shown=cur; }
+      // كل ما تذبل أكثر، الدنيا تعتم
+      const want=stage>=3?.42:stage*.1; dark+=(want-dark)*Math.min(1,dt*.8); if(dark>.005){ x.fillStyle='rgba(6,6,12,'+dark+')'; x.fillRect(0,0,W,H); }
+      for(let j=P.length;j--;){ const q=P[j]; if(q.d>0){ q.d-=dt; continue; } q.p+=dt*1.3; q.vy=Math.min(70,q.vy+dt*22); q.x+=(q.vx+Math.sin(q.p)*28)*dt; q.y+=q.vy*dt; q.a+=q.va*dt; q.f+=q.vf*dt; if(q.y>H+40){ P.splice(j,1); continue; } petal(q); }
+      // حلقة خافتة حول الوردة: المسيها
+      if(stage<3&&fin===null&&t-last>1.6&&!still){ const u=(t*.5)%1, [cx,cy]=at(.6,.47); x.lineWidth=2; x.strokeStyle='rgba(235,225,225,'+(1-u)*.55+')'; x.beginPath(); x.arc(cx,cy,IW*k*(.12+u*.08),0,7); x.stroke(); }
+    },size);
+    return S;
+  }
+  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto};
 })();
