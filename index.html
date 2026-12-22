@@ -692,6 +692,7 @@ function openDawn(x, from){
   document.body.style.overflow='hidden';
   let mu = null; if(x.music){ mu = new Audio(x.music); mu.play().catch(()=>{}); }
   DAWN[x.fn]({onClose(){ if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
+  const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; mu.play().catch(()=>{}); } });
   if(Date.now() >= x.at) markSeen(x.key);
   if(window.usOpen) usOpen(x.key);
 }
