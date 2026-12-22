@@ -282,6 +282,26 @@ footer{text-align:center;color:rgba(203,182,223,.6);font-size:14px;padding:0 16p
 .rec .rc-ln{position:absolute;left:6%;right:6%;bottom:8%;text-align:center;color:#fff;font:700 clamp(20px,5.6vw,26px)/1.6 "Aref Ruqaa",serif;text-shadow:0 2px 12px #000,0 0 22px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;pointer-events:none}
 .rec .rc-ln.on{opacity:1;transform:none}
 .rec .rc-ln.nm{color:#ffd6e6}
+.hrt{position:relative;width:min(100%,calc(66svh*9/16));aspect-ratio:9/16;margin:0 auto;border-radius:18px;overflow:hidden;background:#07030a;box-shadow:0 0 0 1px rgba(243,196,96,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hrt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .9s}
+.hrt .h-c,.hrt .h-b{opacity:0}
+.hrt.s1 .h-c{opacity:1}.hrt.s3 .h-b{opacity:1;transition-duration:.25s}
+.hrt .h-w{animation:hbeat 1.15s ease-in-out infinite;transform-origin:50% 58%}
+.hrt.s1 .h-w,.hrt.s3 .h-w{animation:none}
+.hrt.s2 .h-c{animation:hbeat 2.6s ease-in-out infinite;transform-origin:50% 58%;filter:brightness(.82)}
+.hrt.hit{animation:hshake .42s}
+.hrt .h-fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,rgba(255,220,220,.85),transparent 45%);opacity:0;pointer-events:none}
+.hrt.s3 .h-fl{animation:hflash .7s}
+.hrt .h-tx{position:absolute;left:6%;right:6%;top:9%;text-align:center;font:700 clamp(20px,5.6vw,26px)/1.75 "Aref Ruqaa",serif;color:#ffe3e3;text-shadow:0 0 16px rgba(200,20,50,.9),0 2px 4px #000;opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s;pointer-events:none}
+.hrt .h-tx.on{opacity:1;transform:none}
+.hrt .h-tap{position:absolute;left:0;right:0;top:12%;margin:0;text-align:center;font:800 clamp(22px,6.4vw,30px)/1.4 Tajawal,sans-serif;color:#fff;text-shadow:0 0 18px rgba(255,60,90,.95),0 2px 6px #000;animation:htap 1.3s ease-in-out infinite;pointer-events:none}
+.hrt .h-ring{position:absolute;left:50%;top:56%;width:22%;aspect-ratio:1;margin:-11% 0 0 -11%;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 18px rgba(255,80,110,.9);animation:hring 1.3s ease-out infinite;pointer-events:none}
+@keyframes htap{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes hring{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes hbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.035)}24%{transform:scale(1)}36%{transform:scale(1.025)}}
+@keyframes hshake{0%,100%{transform:none}20%{transform:translateX(-7px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes hflash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hrt .h-w,.hrt.s2 .h-c,.hrt.hit,.hrt.s3 .h-fl{animation:none}}
 .flip{display:block;width:100%;aspect-ratio:16/11;perspective:1000px;margin-top:8px;position:relative}
 .flip .fc{position:absolute;inset:0;display:grid;place-items:center;padding:20px;border-radius:18px;backface-visibility:hidden;transition:transform .8s cubic-bezier(.3,1.2,.4,1);
   font:700 clamp(22px,5.4vw,28px)/1.7 Amiri,serif;text-align:center}
@@ -546,12 +566,7 @@ const DAYS = {
  1:{t:'أول مربع', type:'intro'},
  2:{t:'أحمد يتصل بيج', type:'call', photo:'media/d02-ahmed-full.jpg', audio:'media/d02-ahmed-call-music.m4a'},
  3:{t:'اخدشي بإصبعج', type:'scratch', text:'ضحكتج تصلّح يومي كله،<br>حتى لو جان خربان من الصبح'},
- 4:{t:'مذكرة توقيف', type:'legal', no:'مذكرة توقيف رقم 5/5', html:`
-   <p>بناءً على الشكوى المقدّمة من المواطن <b>أحمد</b>، المولود <bdi>19/3</bdi>، تقرّر إلقاء القبض على المتهمة <b>عذراء</b>، المولودة <bdi>5/5</bdi>.</p>
-   <p><b>التهمة:</b> سرقة قلب المشتكي ونومه، مع سبق الإصرار والابتسامة.</p>
-   <p><b>الأدلة:</b></p>
-   <ol><li>يسهر لحد الفجر يفكّر بيها.</li><li>يبوس صورتها قبل ما ينام.</li><li>يشتاق لحضنها كل ليلة.</li></ol>
-   <p class="verdict"><b>القرار:</b> تبقى المتهمة موقوفة بحضن المشتكي مدى الحياة، ولا تُقبل بيها كفالة.</p>`},
+ 4:{t:'قلبي', type:'heart', whole:'media/d04-heart-whole.jpg', crack:'media/d04-heart-crack.jpg', broken:'media/d04-heart-broken.jpg', text:'هيج صار گلبي<br>من سمعت «نصير أصدقاء»…', line:'هذا اللي سويتيه بإيدج…<br>وإنتِ تدرين شگد جان يحبج', audio:'media/d04-sad.mp3'},
  5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
  6:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
  7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','أحبج…','وهاي ما گلتها لأحد.','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
@@ -867,6 +882,26 @@ const R = {
      ov.querySelector('#cl-end').onclick = () => { au.pause(); done(); };
    };
  },
+ heart(d, el){
+   el.innerHTML = '<div class="hrt" id="hrt" role="button" tabindex="0" aria-label="القلب"><img class="h-w" src="'+d.whole+'" alt="قلب زجاجي أحمر"><img class="h-c" src="'+d.crack+'" alt=""><img class="h-b" src="'+d.broken+'" alt=""><div class="h-fl"></div><div class="h-ring"></div><p class="h-tap" id="hh">المسي القلب</p><p class="h-tx" id="htx"></p></div>'
+     +'<div class="reveal" id="rv"><p class="line">'+d.line+'</p></div>'+(d.audio?'<audio id="hau" src="'+d.audio+'" preload="auto"></audio>':'');
+   const au = el.querySelector('#hau'); if(au){ au.volume = .9; au.play().catch(()=>{}); }
+   const H = el.querySelector('#hrt'), hint = el.querySelector('#hh'), tx = el.querySelector('#htx'), g = el.dataset.gen;
+   let n = 0;
+   const hit = () => { H.classList.remove('hit'); void H.offsetWidth; H.classList.add('hit'); try{ navigator.vibrate && navigator.vibrate(n>2?[60,40,120]:40); }catch(e){} };
+   const tap = () => {
+     if(n >= 3) return; n++; hit(); if(au && au.paused) au.play().catch(()=>{});
+     if(n === 1){ H.classList.add('s1'); hint.textContent = 'المسيه مرة ثانية'; }
+     else if(n === 2){ H.classList.add('s2'); hint.textContent = 'المسيه بعد مرة…'; }
+     else {
+       H.classList.add('s3'); hint.remove(); el.querySelector('.h-ring').remove();
+       setTimeout(()=>{ if(!alive(el,g)) return; tx.innerHTML = d.text; tx.classList.add('on'); }, 1400);
+       setTimeout(()=>{ if(!alive(el,g)) return; el.querySelector('#rv').classList.add('on'); }, 3600);
+     }
+   };
+   H.onclick = tap;
+   H.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tap(); } };
+ },
  candle(d, el){
    el.innerHTML = '<div class="cdl" id="cdl" role="button" tabindex="0" aria-label="الشمعة"><img class="cl-out" src="'+d.out+'" alt=""><img class="cl-lit" src="'+d.lit+'" alt="شمعة مشتعلة"><img class="cl-fl" src="'+d.lit+'" alt=""><div class="cl-gl"></div><div class="cl-nm">أحمد <i>♥</i> عذراء</div></div>'
      +'<p class="hint" id="ch" style="margin-top:12px">اتمنّي أمنية… وبعدين انفخي على الشمعة</p><button class="gbtn" type="button" id="cb">اضغطي وانفخي على التلفون</button>'
@@ -1159,7 +1194,7 @@ draw(); tick(); setInterval(tick,1000);
   ios.addEventListener('click', e => { if(e.target===ios) ios.classList.remove('on'); });
 })();
 </script>
-<script src="us-data.js?v=9"></script>
+<script src="us-data.js?v=10"></script>
 <script src="us.js?v=13"></script>
 </body>
 </html>
