@@ -69,18 +69,22 @@
   const askDay = () => Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1;
   const opened = () => PREVIEW ? total : Math.max(0, Math.min(total, askDay() - US.firstDay + 1));
   let showing = 0;
+  /* السؤال مقفول لحد ما تضغط عليه، ومن تضغط يوصل خبر لأحمد. يبدي من سؤال 22/12 */
+  const LOCK_FROM = 3, qKey = SIM ? 'a30-qopen-try' : 'a30-qopen';
+  const qSeen = i => i < LOCK_FROM || !!ans()[i] || usStore.get(qKey, []).includes(i);
+  function qReveal(i){ if(!i || qSeen(i)) return; usStore.set(qKey, [...usStore.get(qKey, []), i]); send('open', 'q'+i); }
   function paint(){
     const n = opened(), A = ans(), q = $('ask'); q.hidden = !n; if(!n) return;
     const un = []; for(let i=1;i<=n;i++) if(!A[i]) un.push(i);
     showing = un.length ? un[un.length-1] : 0;
     $('ask-t').textContent = !un.length ? 'أجوبتج لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
-    $('ask-s').textContent = un.length ? US.questions[showing-1] : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترج';
-    q.classList.toggle('new', !!un.length); inline();
+    $('ask-s').textContent = un.length ? (qSeen(showing) ? US.questions[showing-1] : 'اضغطي هنا حتى تشوفين السؤال') : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترج';
+    q.classList.toggle('new', !!un.length); q.classList.toggle('lock', !!showing && !qSeen(showing)); inline();
   }
   /* مكان الجواب مفتوح جوّا السؤال بالصفحة الأولى */
   const askW = $('ask-w'), askI = $('ask-i'), askB = $('ask-b'); let inQ = 0, busy = false;
   function inline(){
-    if(busy) return; askW.hidden = !showing; $('ask').classList.toggle('open', !!showing);
+    if(busy) return; const vis = !!showing && qSeen(showing); askW.hidden = !vis; $('ask').classList.toggle('open', vis); if(!vis) return;
     if(showing && showing !== inQ && (!inQ || document.activeElement !== askI)){ inQ = showing; askI.value = usStore.get('a30-draft-'+inQ, ''); }
     if(showing) $('ask-s').textContent = US.questions[inQ-1];
   }
@@ -100,7 +104,7 @@
     if(!SIM) usStore.set('a30-box', {...usStore.get('a30-box', {}), [day]:v}); toast(SIM ? 'معاينة: هنا يوصلك جوابها' : r.ok ? 'وصل جوابج لأحمد' : 'انحفظ، ويوصل لأحمد أول ما يرجع النت'); };
 
   function askOne(i){
-    const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألج');
+    qReveal(i); paint(); const A = ans(), s = openSheet('سؤال '+i+' من '+total, 'أحمد يسألج');
     s.appendChild(el('p','line',US.questions[i-1]));
     if(A[i]) return done(s, i);
     const t = el('textarea','inp'); t.rows = 4; t.maxLength = 800; t.placeholder = 'اكتبي جوابج هنا…'; t.setAttribute('aria-label','جوابج'); t.value = usStore.get('a30-draft-'+i,''); t.oninput = () => { usStore.set('a30-draft-'+i, t.value); if(inQ === i) askI.value = t.value; };
@@ -117,10 +121,10 @@
   }
   function book(){
     const A = ans(), n = opened(), s = openSheet('من عذراء إلى أحمد','دفتر أجوبتج'), w = el('div','us-book');
-    for(let i=1;i<=n;i++){ const c = el('div','us-pg'); c.appendChild(el('p','q',US.questions[i-1])); if(A[i]) c.appendChild(el('p','a',A[i].v)); else { const b = el('button','gbtn ghost','جاوبي عليه'); b.type='button'; b.onclick = () => askOne(i); c.appendChild(b); } w.appendChild(c); }
+    for(let i=1;i<=n;i++){ const c = el('div','us-pg'); c.appendChild(el('p','q',qSeen(i) ? US.questions[i-1] : 'سؤال مقفول، اضغطي حتى تشوفينه')); if(A[i]) c.appendChild(el('p','a',A[i].v)); else { const b = el('button','gbtn ghost','جاوبي عليه'); b.type='button'; b.onclick = () => askOne(i); c.appendChild(b); } w.appendChild(c); }
     s.appendChild(w);
   }
-  $('ask').onclick = () => showing ? askOne(showing) : book();
+  $('ask').onclick = () => { if(showing && !qSeen(showing)){ qReveal(showing); paint(); askI.focus({preventScroll:true}); return; } showing ? askOne(showing) : book(); };
 
   /* 3) افتحيه إذا… */
   const ENV = c => '<svg viewBox="0 0 64 46" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="43" rx="6" fill="#fff3dc"/><path d="M2.5 42.5 25 22h14l22.500 20.500" fill="#f6e2bd"/><path d="M3 4.500 32 28 61 4.500Q59 1.500 56 1.500H8Q5 1.500 3 4.500z" fill="#ffe9c4" stroke="#e2c28a"/><path d="M32 33s-8.500-5.200-8.500-10.600a4.500 4.500 0 0 1 8.500-2.200 4.500 4.500 0 0 1 8.500 2.200C40.500 27.800 32 33 32 33z" fill="'+c+'"/></svg>';
@@ -174,7 +178,7 @@
     if(L) of(g).length || notesOf(g).length ? chatSheet(L) : letter(L); else if(g === 'heart') heartBox();
     else if(!top) toast('بعد ما انفتح شي');
     else if(g === 'box') openDay(top.b); else if(g === 'dawn') openDawn(top.w, dawnBtn);
-    else if(top.q && !ans()[top.q]){ $('ask').scrollIntoView({behavior:'smooth', block:'center'}); askI.focus({preventScroll:true}); } else book();
+    else if(top.q && !ans()[top.q]){ $('ask').scrollIntoView({behavior:'smooth', block:'center'}); if(qSeen(top.q)) askI.focus({preventScroll:true}); } else book();
     news();
   }
   function news(){
