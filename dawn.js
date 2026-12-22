@@ -454,7 +454,7 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
       if(old){ dx.setTransform(1,0,0,1,0,0); dx.drawImage(old,0,0,dc.width,dc.height); dx.setTransform(K,0,0,K,0,0); mist(); } }; size(); reset();
     const load=loader(S,()=>{ if(!clear) hint.textContent='النت ضعيف، الشباك بالطريق'; });
     const tell=()=>{ if(fin!==null) return; hint.innerHTML=!clear?'لحظة، الشباك جاي':cells.size<4?'الشباك عليه ندى،<br>امسحيه بإصبعج':'امسحي بعد'; hint.classList.remove('off'); };
-    (async()=>{ dew=await load('d04-win-1.jpg'); if(!S.el.isConnected) return; reset(); mist(); clear=await load('d04-win-2.jpg'); if(!S.el.isConnected) return; S.el.classList.add('ok'); tell(); names=await load('d04-names2.webp'); })();
+    (async()=>{ dew=await load('d04-win-1.jpg'); if(!S.el.isConnected) return; reset(); mist(); clear=await load('d04-win-2.jpg'); if(!S.el.isConnected) return; S.el.classList.add('ok'); tell(); names=await load('d04-names3.webp'); })();
     // حدود الجام بالصورة، والمسح ينحسب بس على اللي مبين منه بالشاشة
     const x0=()=>Math.max(0,ox+IW*k*.055), x1=()=>Math.min(W,ox+IW*k*.945), y0=()=>Math.max(0,oy+IH*k*.03), y1=()=>oy+IH*k*.68;
     const R=()=>Math.max(38,W*.125);
