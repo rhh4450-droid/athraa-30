@@ -550,7 +550,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=9"></script>
+<script src="dawn.js?v=10"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -671,7 +671,8 @@ const DAWNS = [
   {day:20, key:'dawn', fn:'rosePhoto', name:'الوردة', img:['d02b-rose-1','d02b-rose-2','d02b-rose-3','d02b-rose-4']},
   {day:21, key:'dawn21', fn:'sunPhoto', name:'شروق الشمس', img:['d03a-sun-1','d03a-sun-2','d03a-sun-3']},
   {day:22, key:'dawn22', fn:'winPhoto', name:'شباك الندى', img:['d04-win-1','d04-win-2','d04-names3.webp'], music:'media/d04-fairuz.mp3'},
-  {day:23, key:'dawn23', fn:'witherPhoto', name:'الوردة اللي ذبلت', img:['d05-wither-1','d05-wither-2','d05-wither-3'], music:'media/d05-sad.mp3'}
+  {day:23, key:'dawn23', fn:'witherPhoto', name:'الوردة اللي ذبلت', img:['d05-wither-1','d05-wither-2','d05-wither-3'], music:'media/d05-sad.mp3'},
+  {day:24, key:'dawn24', fn:'bloomPhoto', name:'الوردة رجعت تفتّح', img:['d05-wither-3','d05-wither-2','d05-wither-1','d02b-rose-2','d02b-rose-3','d02b-rose-4'], music:'media/d06-love.mp3'}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
