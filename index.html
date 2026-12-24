@@ -188,7 +188,7 @@ footer{text-align:center;color:rgba(203,182,223,.6);font-size:14px;padding:0 16p
 .doc .judge img{width:84px;height:auto;transform:rotate(-12deg);opacity:0;animation:stamp .5s 1.4s cubic-bezier(.3,1.6,.5,1) forwards}
 
 /* اليوم 8: لغز */
-.puz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;aspect-ratio:1;margin-top:8px;border-radius:14px;overflow:hidden;background:rgba(243,196,96,.4)}
+.puz{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:100%;aspect-ratio:1;margin-top:8px;border-radius:14px;overflow:hidden;background:rgba(243,196,96,.4)}
 .puz button{background-image:url(media/hero.jpg);background-size:300% 300%;transition:transform .2s,outline-color .2s;outline:3px solid transparent;outline-offset:-3px}
 .puz button.sel{outline-color:var(--gold2);transform:scale(.95)}
 .puz.done{gap:0;transition:gap .6s}
@@ -569,9 +569,9 @@ const DAYS = {
  3:{t:'اخدشي بإصبعج', type:'scratch', text:'ضحكتج تصلّح يومي كله،<br>حتى لو جان خربان من الصبح'},
  4:{t:'قلبي', type:'heart', whole:'media/d04-heart-whole.jpg', crack:'media/d04-heart-crack.jpg', broken:'media/d04-heart-broken.jpg', text:'هيج صار گلبي<br>من سمعت «نصير أصدقاء»…', line:'هذا اللي سويتيه بإيدج…<br>وإنتِ تدرين شگد جان يحبج', audio:'media/d04-sad.mp3'},
  5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
- 6:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
+ 6:{t:'ركّبي الصورة', type:'puzzle', audio:'media/d06-puzzle.mp3'},
  7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','أحبج…','وهاي ما گلتها لأحد.','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
- 8:{t:'ركّبي الصورة', type:'puzzle'},
+ 8:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
  9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
    <p><b>الطرف الأول (المؤجّر):</b> أحمد، المولود <bdi>19/3</bdi>.</p>
@@ -794,7 +794,8 @@ const R = {
    let k=0; el.querySelectorAll('.typed p, .typed li').forEach(n=>{ n.style.opacity=0; n.style.animation='inkin .6s '+(0.15+k++*0.18)+'s forwards'; });
  },
  puzzle(d, el){
-   el.innerHTML = '<div class="puz" id="puz"></div><p class="moves" id="mv">اضغطي قطعتين حتى يتبادلن مكانهن</p><div class="reveal" id="rv"><p class="line">كملت الصورة، مثل ما إنتِ تكمليني</p></div>';
+   el.innerHTML = '<div class="puz" id="puz"></div><p class="moves" id="mv">اضغطي قطعتين حتى يتبادلن مكانهن</p><div class="reveal" id="rv"><p class="line">كملت الصورة، مثل ما إنتِ تكمليني</p></div>'+(d.audio?'<audio id="pau" src="'+d.audio+'" preload="auto" loop></audio>':'');
+   const pau = el.querySelector('#pau'); if(pau) pau.play().catch(()=>{ el.addEventListener('click', ()=>pau.play().catch(()=>{}), {once:true}); });
    const P = el.querySelector('#puz'); let order=[...Array(9).keys()];
    do{ order.sort(()=>Math.random()-.5); }while(order.every((v,i)=>v===i));
    let sel=null, moves=0;
