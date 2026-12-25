@@ -233,11 +233,11 @@ footer{text-align:center;color:rgba(203,182,223,.6);font-size:14px;padding:0 16p
 @keyframes cldn{0%,100%{transform:skewX(0) scaleY(1)}25%{transform:skewX(-3deg) scaleY(1.04)}50%{transform:skewX(2deg) scaleY(.97)}75%{transform:skewX(-1deg) scaleY(1.02)}}
 @keyframes clsm{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.cdl .cl-lit,.cdl .cl-fl,.cdl .cl-gl,.cdl.names .cl-nm{animation:none}}
-.ink{position:relative;width:min(100%,calc(62svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:none}
+.ink{position:relative;width:min(100%,calc(62svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3);touch-action:manipulation;cursor:pointer}
 .ink img,.ink canvas{position:absolute;inset:0;width:100%;height:100%}
 .ink canvas{mix-blend-mode:multiply}
 .ink .heat{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,60,.45),transparent 70%);mix-blend-mode:screen;opacity:0;transition:opacity .3s;pointer-events:none}
-.ink.rub .heat{opacity:1}
+.ink.rub .heat{opacity:.45}
 .safe{position:relative;width:min(100%,calc(40svh*941/1672));aspect-ratio:941/1672;margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px rgba(243,196,96,.3)}
 .safe img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.4s,transform 2.2s cubic-bezier(.2,.7,.2,1)}
 .safe .sf-op{opacity:0;transform:scale(1.02)}
@@ -570,7 +570,7 @@ const DAYS = {
  4:{t:'قلبي', type:'heart', whole:'media/d04-heart-whole.jpg', crack:'media/d04-heart-crack.jpg', broken:'media/d04-heart-broken.jpg', text:'هيج صار گلبي<br>من سمعت «نصير أصدقاء»…', line:'هذا اللي سويتيه بإيدج…<br>وإنتِ تدرين شگد جان يحبج', audio:'media/d04-sad.mp3'},
  5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
  6:{t:'ركّبي الصورة', type:'puzzle', audio:'media/d06-puzzle.mp3'},
- 7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','أحبج…','وهاي ما گلتها لأحد.','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
+ 7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], size:.083, gap:1.62, pace:175, audio:'media/d07-ink.mp3', text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','كتبت عن ضحكتج وعيونج،','وعن صوتج اللي يهدّي روحي،','وعن كل ليلة أغفى بيها','وإنتِ آخر شي ببالي.','وإذا تسألين وين مكانج،','حطي إيدج على قلبي.','أحبج…','وهاي ما گلتها لغيرج.','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
  8:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
  9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
@@ -944,47 +944,45 @@ const R = {
    };
  },
  ink(d, el){
-   el.innerHTML = '<div class="ink" id="ink"><img src="'+d.src+'" alt="ورقة رسالة فاضية"><canvas aria-label="ورقة بيها كتابة مخفية"></canvas><div class="heat"></div></div>'
-     +'<p class="hint" id="ih" style="margin-top:12px">الورقة فاضية؟ امسحي عليها بإصبعج… مثل الحرارة</p><div class="reveal" id="rv"><p class="line">'+d.line+'</p></div>';
-   const W = el.querySelector('#ink'), cv = W.querySelector('canvas'), heat = W.querySelector('.heat'), g = el.dataset.gen;
-   const mk = () => document.createElement('canvas');
-   const T = mk(), M = mk(), X = mk(); let k = 1, w = 0, h = 0, done = false, tA = null, moves = 0;
-   const [pl, pr, pt, pb] = d.paper;
+   el.innerHTML = '<div class="ink" id="ink" role="button" tabindex="0" aria-label="المسي الورقة"><img src="'+d.src+'" alt="ورقة رسالة فاضية"><canvas aria-hidden="true"></canvas><div class="heat"></div></div>'
+     +'<p class="hint" id="ih" style="margin-top:12px">الورقة فاضية؟ المسيها بإصبعج… والحبر يكتب وحده</p><div class="reveal" id="rv"><p class="line">'+d.line+'</p></div>'+(d.audio?'<audio id="iau" src="'+d.audio+'" preload="auto" loop></audio>':'');
+   const W = el.querySelector('#ink'), cv = W.querySelector('canvas'), heat = W.querySelector('.heat'), au = el.querySelector('#iau'), g = el.dataset.gen;
+   const mk = () => document.createElement('canvas'), T = mk(), X = mk(), [pl, pr, pt, pb] = d.paper, last = d.text.length-1;
+   let k = 1, w = 0, h = 0, fs = 0, L = [], on = false;
    const setup = () => {
      const r = W.getBoundingClientRect(); k = Math.min(2, devicePixelRatio||1); w = Math.round(r.width*k); h = Math.round(r.height*k);
-     [cv,T,M,X].forEach(c => { c.width = w; c.height = h; });
-     const t = T.getContext('2d'), cx = (pl+pr)/200*w, fs = Math.round((pr-pl)/100*w*.098), lh = fs*1.6;
-     t.direction = 'rtl'; t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillStyle = 'rgba(78,36,12,.92)';
-     const y0 = (pt+pb)/200*h - lh*(d.text.length-1)/2;
-     d.text.forEach((s,i) => { const last = i===d.text.length-1; t.font = '700 '+Math.round(fs*(last?1.15:1))+'px "Aref Ruqaa", serif'; t.fillStyle = last?'rgba(140,20,50,.9)':'rgba(78,36,12,.92)'; t.fillText(s, cx, y0 + i*lh + (last?lh*.3:0)); });
-     const sm = mk(); sm.width = 60; sm.height = Math.round(60*h/w); const c2 = sm.getContext('2d'); c2.drawImage(T,0,0,sm.width,sm.height);
-     const px = c2.getImageData(0,0,sm.width,sm.height).data; tA = []; for(let i=3;i<px.length;i+=4) tA.push(px[i]>40);
+     [cv,T,X].forEach(c => { c.width = w; c.height = h; const t = c.getContext('2d'); t.direction = 'rtl'; t.textAlign = 'right'; t.textBaseline = 'middle'; });
+     fs = Math.round((pr-pl)/100*w*d.size); const t = T.getContext('2d'), lh = fs*d.gap, cx = (pl+pr)/200*w, y0 = (pt+pb)/200*h - lh*(last/2+.2);
+     L = d.text.map((s,i) => { const e = i===last, font = '700 '+Math.round(fs*(e?1.15:1))+'px "Aref Ruqaa", serif'; t.font = font;
+       const full = t.measureText(s).width, st = [0]; for(let n=1;n<=s.length;n++) st.push(n===s.length ? full : Math.min(full, Math.max(st[n-1], t.measureText(s.slice(0,n)).width)));
+       return {s, font, st, col:e?'rgba(140,20,50,.92)':'rgba(78,36,12,.94)', x:cx+full/2, y:y0+i*lh+(e?lh*.3:0)}; });
    };
-   const paint = () => {
-     const x = X.getContext('2d'); x.globalCompositeOperation = 'source-over'; x.clearRect(0,0,w,h); x.drawImage(T,0,0); x.globalCompositeOperation = 'destination-in'; x.drawImage(M,0,0);
-     const v = cv.getContext('2d'); v.clearRect(0,0,w,h); v.globalAlpha = .22; v.drawImage(M,0,0); v.globalAlpha = 1; v.drawImage(X,0,0);
+   const put = (c, l) => { c.font = l.font; c.fillStyle = l.col; c.fillText(l.s, l.x, l.y); };
+   /* الحبر ينكتب حرف حرف من اليمين: السطور الكاملة بـT، والسطر الحالي ينكشف لحد مكان القلم */
+   const wait = ch => ch===' ' ? d.pace*.6 : ch==='…' ? d.pace*3 : /[،.]/.test(ch) ? d.pace*1.6 : d.pace;
+   const write = () => {
+     const t = T.getContext('2d'), x = X.getContext('2d'), v = cv.getContext('2d'); let i = 0, n = 1, q = 0, hold = 500, t0 = 0;
+     const step = now => {
+       if(!alive(el,g) || !sheet.classList.contains('on')) return; const dt = Math.min(80, t0 ? now-t0 : 16); t0 = now;
+       if(hold > 0){ hold -= dt; return requestAnimationFrame(step); }
+       const l = L[i], D = wait(l.s[n-1]) * (i===last ? 1.5 : 1); q += dt;
+       const p = Math.min(1, q/(D*.8)), pen = l.x - (l.st[n-1] + (l.st[n]-l.st[n-1])*(1-(1-p)*(1-p))), soft = fs*.35;
+       x.globalCompositeOperation = 'source-over'; x.clearRect(0,0,w,h); put(x,l); x.globalCompositeOperation = 'destination-in';
+       const gr = x.createLinearGradient(pen-soft*.3,0,pen+soft,0); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'#000'); x.fillStyle = gr; x.fillRect(0,0,w,h);
+       v.clearRect(0,0,w,h); v.drawImage(T,0,0); v.drawImage(X,0,0);
+       heat.style.left = pen/k+'px'; heat.style.top = l.y/k+'px';
+       if(q >= D){ q = 0; n++; if(n > l.s.length){ put(t,l); v.clearRect(0,0,w,h); v.drawImage(T,0,0); i++; n = 1; hold = d.pace*3; } }
+       if(i <= last) return requestAnimationFrame(step);
+       W.classList.remove('rub'); el.querySelector('#rv').classList.add('on'); sparkle(W);
+     };
+     requestAnimationFrame(step);
    };
-   const cover = () => {
-     const sm = mk(); sm.width = 60; sm.height = Math.round(60*h/w); const c2 = sm.getContext('2d'); c2.drawImage(M,0,0,sm.width,sm.height);
-     const px = c2.getImageData(0,0,sm.width,sm.height).data; let a = 0, b = 0; for(let i=0;i<tA.length;i++) if(tA[i]){ a++; if(px[i*4+3]>110) b++; } return a ? b/a : 0;
-   };
-   let last = null;
-   const dab = (x,y) => { const m = M.getContext('2d'), R = 30*k, gr = m.createRadialGradient(x,y,0,x,y,R); gr.addColorStop(0,'rgba(150,80,25,.55)'); gr.addColorStop(1,'rgba(150,80,25,0)'); m.fillStyle = gr; m.beginPath(); m.arc(x,y,R,0,7); m.fill(); };
-   const finish = () => {
-     if(done) return; done = true; W.classList.remove('rub'); el.querySelector('#ih').textContent = '';
-     let a = 0; const m = M.getContext('2d');
-     const step = () => { if(!alive(el,g)) return; a += .06; m.fillStyle = 'rgba(150,80,25,'+Math.min(.5,a*.5)+')'; m.fillRect(0,0,w,h); paint(); if(a < 1) requestAnimationFrame(step); else { el.querySelector('#rv').classList.add('on'); sparkle(W); } };
-     step();
-   };
-   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*k, (e.clientY-r.top)*k, e.clientX-r.left, e.clientY-r.top]; };
-   cv.onpointerdown = e => { if(done || !w) return; cv.setPointerCapture(e.pointerId); W.classList.add('rub'); last = null; cv.onpointermove(e); };
-   cv.onpointermove = e => {
-     if(done || !W.classList.contains('rub')) return; const [x,y,cx,cy] = at(e); heat.style.left = cx+'px'; heat.style.top = cy+'px';
-     if(last){ const dx = x-last[0], dy = y-last[1], n = Math.max(1, Math.hypot(dx,dy)/(8*k)); for(let i=1;i<=n;i++) dab(last[0]+dx*i/n, last[1]+dy*i/n); } else dab(x,y);
-     last = [x,y]; paint(); if(++moves % 15 === 0 && cover() > .6) finish();
-   };
-   cv.onpointerup = cv.onpointercancel = () => { W.classList.remove('rub'); last = null; if(!done && cover() > .6) finish(); };
-   const img = W.querySelector('img'); const ready = () => document.fonts.load('700 30px "Aref Ruqaa"').catch(()=>{}).then(()=>{ if(alive(el,g)){ setup(); paint(); } });
+   const play = () => { if(au) au.play().catch(()=>{}); };
+   const start = () => { if(on || !w) return; on = true; W.classList.add('rub'); el.querySelector('#ih').textContent = ''; play(); write(); };
+   W.onclick = start; W.onkeydown = e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); start(); } };
+   const back = () => { if(!alive(el,g) || !W.isConnected) return document.removeEventListener('visibilitychange', back); if(on && !document.hidden && sheet.classList.contains('on')) play(); };
+   document.addEventListener('visibilitychange', back);
+   const img = W.querySelector('img'), ready = () => document.fonts.load('700 30px "Aref Ruqaa"').catch(()=>{}).then(()=>{ if(alive(el,g)) setup(); });
    img.complete ? ready() : img.onload = ready;
  },
  safe(d, el){
@@ -1200,7 +1198,7 @@ draw(); tick(); setInterval(tick,1000);
   ios.addEventListener('click', e => { if(e.target===ios) ios.classList.remove('on'); });
 })();
 </script>
-<script src="us-data.js?v=13"></script>
+<script src="us-data.js?v=14"></script>
 <script src="us.js?v=14"></script>
 </body>
 </html>
