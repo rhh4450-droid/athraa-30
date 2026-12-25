@@ -62,7 +62,17 @@ const DAWN = (() => {
 .dw-lan .dw-hint{top:calc(max(5.5%,env(safe-area-inset-top) + 58px) + clamp(30px,var(--w)*.095,50px)*1.5 + 8px)}
 .dw-lan .dw-word{bottom:auto;top:max(5.5%,calc(env(safe-area-inset-top) + 58px));color:#ffe9b8;font-size:clamp(30px,calc(var(--w)*.095),50px)}
 .dw-love{position:absolute;z-index:2;left:0;right:0;transform:translateY(-50%);margin:0;text-align:center;pointer-events:none;font:700 clamp(27px,calc(var(--w)*.079),45px)/2.05 "Aref Ruqaa",serif;color:#ffe7a6;text-shadow:0 0 24px rgba(255,170,80,.85),0 2px 8px rgba(10,2,30,.85);opacity:0;transition:opacity 1.6s}
-.dw-lan.done .dw-love{opacity:1}`;
+.dw-lan.done .dw-love{opacity:1}
+.dw-pearl .dw-word{top:max(5%,calc(env(safe-area-inset-top) + 52px));font-size:clamp(34px,calc(var(--w)*.112),56px);color:#fff8ee;text-shadow:0 1px 3px rgba(84,10,52,.95),0 0 22px rgba(130,20,74,.85)}
+.dw-pearl .dw-hint{bottom:max(12%,calc(env(safe-area-inset-bottom) + 70px));color:#fff;text-shadow:0 1px 3px rgba(50,18,10,.95),0 0 18px rgba(60,20,10,.9)}
+.dw-pearl .dw-top{top:max(5.5%,calc(env(safe-area-inset-top) + 52px))}
+.dw-pearl .dw-hi{color:#fff8ee;text-shadow:0 1px 3px rgba(84,10,52,.95),0 0 20px rgba(130,20,74,.85)}
+.dw-pearl.done .dw-word{opacity:0}
+.dw-pearl .dw-end{padding:30px 0 6px}
+.dw-pearl .dw-end p{line-height:1.7;text-shadow:0 1px 4px rgba(38,10,14,.95),0 0 18px rgba(38,10,14,.9)}
+.dw-hb{display:block;margin-top:2px;font:700 clamp(32px,calc(var(--w)*.1),46px)/1.5 "Aref Ruqaa",serif;color:#ffe7a6;text-shadow:0 0 22px rgba(255,150,120,.8),0 2px 8px rgba(38,10,14,.9)}
+@media (max-height:700px){.dw-pearl .dw-end{padding-top:14px}.dw-pearl .dw-end p{font-size:20px;line-height:1.55;margin-bottom:8px}.dw-hb{font-size:30px;margin-top:0;line-height:1.4}}
+.dw-pearl .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(46,14,18,0),rgba(46,14,18,.58) 34%,rgba(46,14,18,.82))}`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
   const lerp = (a,b,t) => a+(b-a)*t;
@@ -631,5 +641,80 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; float k=uR.x/uR.y<.60?uR.x/(S
     },size);
     return S;
   }
-  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto};
+  /* ========== الصدفة واللؤلؤة: لمستين يطلع الضوه من جوّه، والثالثة تنفتح وتنكتب الأسامي لؤلؤة لؤلؤة ========== */
+  const PEARL_FS=`precision highp float; uniform sampler2D A,N,P,M; uniform vec2 uR; uniform float uT,uL,uS,uO,uW,uD; const vec2 I=vec2(941.,1672.); const float Y=1.77683; const vec4 Q=vec4(.110521,.296651,.790648,.153110);
+float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
+// لمعة ناعمة: نقطة بكل خانة، تضوي وتطفي بوقتها
+float spk(vec2 p,float t,float z){ vec2 i=floor(p),f=fract(p); float a=h(i),b=h(i+17.3),c=h(i+41.7); vec2 q=(f-vec2(.3+.4*a,.3+.4*b))*vec2(1.,1.4); return exp(-dot(q,q)*z)*pow(max(.5+.5*sin(t*(1.1+c*1.6)+c*40.),0.),7.); }
+float lum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
+void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; float k=max(uR.x/I.x,uR.y/I.y); vec2 uv=((px-uR*.5)/k+I*.5)/I; vec3 m=texture2D(M,uv).rgb;
+ // الموج يتحرك، بدون ما يهز الصدفة
+ float sea=smoothstep(.182,.196,uv.y)*(1.-smoothstep(.27,.36,uv.y))*(1.-smoothstep(.28,.45,mix(m.r,max(m.r,m.g),smoothstep(0.,.3,uO))));
+ vec2 u=uv+vec2(sin(uv.y*430.+uT*1.7+sin(uv.x*21.+uT*.6)*1.6),.4*sin(uv.x*64.+uT*1.3))*sea*.0021;
+ // الصدفة المسكّرة: ترجف وتتنفس وتنرفع
+ vec2 c0=vec2(.497,.672), r=(u-c0)*vec2(1.,Y); float an=uS*sin(uT*29.)*.013, s=1.+.007*sin(uT*1.7)*uL+uO*.075, ca=cos(an), sa=sin(an); r=vec2(ca*r.x+sa*r.y,ca*r.y-sa*r.x)/s;
+ vec2 ua=mix(u,c0+r/vec2(1.,Y),smoothstep(.12,.5,m.r)); vec3 a=texture2D(A,ua).rgb; float e=texture2D(M,ua).r-.5, up=1.-smoothstep(.43,.60,uv.y), pl=.8+.2*sin(uT*2.3);
+ vec2 d2=(uv-vec2(.497,.52))*vec2(1.,Y); float d=length(d2), ang=atan(d2.y,d2.x), ray=pow(n(vec2(ang*7.,uT*.33)),2.)*.6+pow(n(vec2(ang*19.+4.,uT*.5)),3.)*.7;
+ float ot=max(-e,0.), li=uL*pl; a+=a*vec3(1.,.70,.58)*li*.55*smoothstep(0.,.5,e)*(1.-.4*uv.y);
+ a+=vec3(1.,.76,.58)*li*up*(.85*exp(-abs(e)*34.)+.42*exp(-ot*11.)*step(e,0.)+ray*.95*exp(-ot*5.5)*step(e,0.));
+ // الصدفة المفتوحة
+ vec2 v=vec2(.5,.56)+(u-vec2(.5,.56))*(1.+.045*(1.-uO)); vec3 b=texture2D(N,v).rgb; vec2 pu=(v-Q.xy)/Q.zw;
+ if(pu.x>0.&&pu.x<1.&&pu.y>0.&&pu.y<1.){ vec3 c=texture2D(P,pu).rgb; float f=mix(.93,.07,uW), df=clamp((lum(c)-lum(b))*3.6,0.,1.), hd=step(.001,uW)*step(uW,.999), w=smoothstep(f-.006,f+.022,v.x), ed=smoothstep(0.,.03,pu.x)*(1.-smoothstep(.97,1.,pu.x))*smoothstep(0.,.05,pu.y)*(1.-smoothstep(.95,1.,pu.y));
+  b=mix(b,c,w*ed); b+=vec3(1.,.90,.80)*df*(exp(-abs(v.x-f-.012)*34.)*hd*.62+w*spk(v*vec2(58.,103.),uT*1.6,22.)*.9); b+=vec3(1.,.72,.62)*exp(-pow(length((v-vec2(f,.376))*vec2(1.,Y))*9.,2.))*hd*.26*ed; }
+ // لمعة قوس قزح على اللؤلؤة
+ vec2 pc=(v-vec2(.5,.5845))*vec2(1.,Y)/.157; float pr=length(pc), in_=1.-smoothstep(.80,1.,pr); vec3 film=.5+.5*cos(6.2832*(pr*.9+pc.x*.35-pc.y*.2+uT*.09+vec3(0.,.33,.67))); b+=(film-.5)*.15*in_*(.4+.6*pr); b+=vec3(1.,.95,.92)*in_*.22*exp(-pow((pc.x*.8+pc.y*.6-1.9*sin(uT*.42))*2.6,2.));
+ b+=vec3(1.,.78,.70)*uD*.16*(.75+.25*sin(uT*1.5))*exp(-max(pr-1.,0.)*2.4)*smoothstep(.9,1.05,pr);
+ float t=smoothstep(0.,1.,clamp((uO*1.75-d*.75-.42)/.42,0.,1.)); vec3 c=mix(a,b,t);
+ float bl=pow(max(sin(3.14159*clamp(uO,0.,1.)),0.),1.6); c=1.-(1.-min(c,1.))*(1.-min(vec3(1.,.87,.79)*bl*(exp(-d*3.6)*.98+ray*exp(-d*1.5)*.8),1.));
+ // لمعات الشمس على الماي والزبد
+ float g=(spk(uv*vec2(74.,250.),uT*1.5,46.)+.7*spk(uv*vec2(121.,410.)+9.,uT*1.8,30.))*(.25+exp(-pow((uv.x-.5)*3.,2.))); c+=vec3(1.,.84,.62)*g*sea*.6;
+ c+=vec3(1.,.95,.90)*spk(uv*vec2(96.,170.),uT*1.2,60.)*smoothstep(.42,.70,lum(c))*smoothstep(.70,.76,uv.y)*.8;
+ gl_FragColor=vec4(c,1.); }`;
+  function pearlPhoto(o={}){
+    const S=shell('الصدفة واللؤلؤة','<canvas class="dw-fx" aria-hidden="true"></canvas><p class="dw-word" aria-live="polite"></p><p class="dw-hint">لحظة، البحر جاي</p><div class="dw-top"><p class="dw-hi">صباح الخير يا لؤلؤتي</p><p class="dw-sr">أحمد وعذراء، مكتوبين باللؤلؤ</p></div>'+END('البحر ضام لؤلؤة،<br>وأحمد لگى الأغلى…<b class="dw-hb">أحبج عذراء</b>'),o.onClose);
+    S.el.classList.add('dw-photo','dw-pearl');
+    const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), x2=gl?null:cv.getContext('2d'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), fire=Fire(), IW=941, IH=1672;
+    const IMG=['d08-pearl-1','d08-map','d08-pearl-2','d08-names'], NAME=['A','M','N','P'], WORDS=['البحر ضام سر…','سر يشبهج…','إنتِ'], HINTS=['المسي الصدفة','المسيها مرة ثانية','آخر لمسة…'];
+    let W,H,K,k,ox,oy,U,tex=[],im=[],stage=0,L=0,sh=0,op=0,wr=0,dn=0,wait=0,last=-9,idle=0,B=[],lastB=0;
+    const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)/2; for(const c of [cv,fcv]){ c.width=W*K; c.height=H*K; } }; size();
+    const at=(u,v)=>[ox+IW*k*u,oy+IH*k*v];
+    const load=loader(S,()=>{ if(!im[0]) hint.textContent='النت ضعيف، البحر بالطريق'; });
+    const addTex=i=>{ if(!gl) return; const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im[i]); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); tex[i]=t; };
+    const setup=()=>{ if(!gl) return; const g=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,PEARL_FS]]){ const q=gl.createShader(t); gl.shaderSource(q,c); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(g,q); } gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const a=gl.getAttribLocation(g,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); U={}; for(const n of [...NAME,'uR','uT','uL','uS','uO','uW','uD']) U[n]=gl.getUniformLocation(g,n); };
+    cv.addEventListener('webglcontextlost',e=>e.preventDefault()); cv.addEventListener('webglcontextrestored',()=>{ tex=[]; setup(); im.forEach((_,i)=>addTex(i)); });
+    const can=()=>stage<2?im.length>1:im.length>3;
+    const tell=()=>{ if(stage>2) return; hint.textContent=can()?HINTS[stage]:'لحظة، البحر جاي'; hint.classList.remove('off'); };
+    (async()=>{ for(let i=0;i<4;i++){ const m=await load(IMG[i]+'.jpg'); if(!S.el.isConnected) return; if(i===0) setup(); im[i]=m; addTex(i); if(i===1) S.el.classList.add('ok'); if(i) tell(); } })();
+    // حبات لؤلؤ صغيرة تطلع من جوّه الصدفة
+    const bead=document.createElement('canvas'); bead.width=bead.height=64; { const g=bead.getContext('2d'), r=g.createRadialGradient(24,22,2,32,32,30); r.addColorStop(0,'#fff'); r.addColorStop(.35,'#fff1ea'); r.addColorStop(.75,'#f0bfb6'); r.addColorStop(1,'#b9756f'); g.fillStyle=r; g.beginPath(); g.arc(32,32,30,0,7); g.fill(); }
+    const beads=(c,pow)=>{ if(still) return; const [cx,cy]=at(.5,.53); for(let i=0;i<c;i++){ const a=-Math.PI*(.12+Math.random()*.76), v=(150+Math.random()*300)*pow; B.push({x:cx+(Math.random()-.5)*W*.35,y:cy,vx:Math.cos(a)*v*.75,vy:Math.sin(a)*v,s:3+Math.random()*7,l:0,m:1.6+Math.random()*1.5}); } };
+    const say=i=>{ word.classList.remove('on'); void word.offsetWidth; word.textContent=WORDS[i]; word.classList.add('on'); };
+    const tap=()=>{ const t=performance.now()/1000; if(stage>2||t-last<.75) return; if(!can()){ tell(); return; } last=t; say(stage); try{ navigator.vibrate&&navigator.vibrate(35); }catch(_){}
+      const [cx,cy]=at(.5,.36); stage++; sh=stage===2?1.25:.85; fire.burst(cx,cy,14+stage*12,.75+stage*.15);
+      if(stage<3){ beads(stage*3,.6); tell(); } else { hint.classList.add('off'); wait=.35; } };
+    cv.onpointerdown=tap;
+    S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); tap(); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ stage=0; L=sh=op=wr=dn=wait=0; B=[]; last=performance.now()/1000; word.classList.remove('on'); S.el.classList.remove('done'); tell(); };
+    const star=(X,Y,r,a)=>{ fx.save(); fx.globalCompositeOperation='lighter'; fx.translate(X,Y); for(const [w,l] of [[0,1],[Math.PI/2,1],[Math.PI/4,.42],[-Math.PI/4,.42]]){ fx.save(); fx.rotate(w); const g=fx.createLinearGradient(-r*l,0,r*l,0); g.addColorStop(0,'rgba(255,240,225,0)'); g.addColorStop(.5,'rgba(255,250,244,'+a+')'); g.addColorStop(1,'rgba(255,240,225,0)'); fx.fillStyle=g; fx.beginPath(); fx.moveTo(-r*l,0); fx.quadraticCurveTo(0,r*.035,r*l,0); fx.quadraticCurveTo(0,-r*.035,-r*l,0); fx.fill(); fx.restore(); } fx.restore(); };
+    S.run((t,dt)=>{ if(im.length<2) return;
+      L+=(([.16,.6,1][Math.min(stage,2)])-L)*Math.min(1,dt*3.2); sh=Math.max(0,sh-dt*1.05);
+      if(stage<3&&!still&&t-last>3&&t-idle>3.4){ idle=t; sh=Math.max(sh,.3); }  // كل شوية ترجف حتى تعرف اكو شي جوّه
+      if(stage===3){ if(wait>0){ wait-=dt; if(wait<=0) beads(34,1); } else if(op<1){ op=Math.min(1,op+dt/(still?.01:2.7)); if(op>=1){ const [cx,cy]=at(.5,.58); fire.burst(cx,cy,60,1.2); } } else if(wr<1){ if(dn<.5) dn+=dt; else wr=Math.min(1,wr+dt/(still?.01:4.6)); if(wr>=1){ const [cx,cy]=at(.5,.376); fire.burst(cx,cy,80,1.05,true); stage=4; last=t; } } }
+      if(stage===4&&t-last>.9){ stage=5; S.el.classList.add('done'); }
+      const O=ease(op);
+      if(gl){ if(!U||gl.isContextLost()) return; gl.viewport(0,0,cv.width,cv.height); NAME.forEach((n,i)=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]||tex[0]); gl.uniform1i(U[n],i); }); gl.uniform2f(U.uR,cv.width,cv.height); gl.uniform1f(U.uT,still?0:t%900); gl.uniform1f(U.uL,L); gl.uniform1f(U.uS,still?0:Math.min(1,sh)); gl.uniform1f(U.uO,O); gl.uniform1f(U.uW,wr); gl.uniform1f(U.uD,wr>=1?1:0); gl.drawArrays(gl.TRIANGLES,0,3); }
+      else { x2.setTransform(K,0,0,K,0,0); x2.drawImage(im[0],ox,oy,IW*k,IH*k); if(O>0&&im[2]){ x2.globalAlpha=O; x2.drawImage(im[2],ox,oy,IW*k,IH*k); x2.globalAlpha=1; } if(wr>0&&im[3]){ const [a,b]=at(104/IW,496/IH), w=744*k; x2.save(); x2.beginPath(); x2.rect(a+w*(1-wr),b,w,256*k); x2.clip(); x2.drawImage(im[3],a,b,w,256*k); x2.restore(); } }
+      fx.setTransform(K,0,0,K,0,0); fx.clearRect(0,0,W,H);
+      if(stage===5&&!still&&t-lastB>.8){ lastB=t; const [cx,cy]=at(.12+Math.random()*.76,.5); B.push({x:cx,y:cy,vx:(Math.random()-.5)*16,vy:-(34+Math.random()*30),s:2+Math.random()*4,l:0,m:4.5,f:1}); }
+      for(let i=B.length;i--;){ const q=B[i]; q.l+=dt; if(q.l>q.m){ B.splice(i,1); continue; } if(!q.f) q.vy+=330*dt; q.x+=q.vx*dt; q.y+=q.vy*dt; fx.globalAlpha=Math.min(1,q.l*6,(q.m-q.l)*2.2)*(q.f?.8:1); fx.drawImage(bead,q.x-q.s,q.y-q.s,q.s*2,q.s*2); } fx.globalAlpha=1;
+      if(op>.75){ const a=clamp((op-.75)*4), [X,Y]=at(.572,.5155), p=still?.7:Math.pow(.5+.5*Math.sin(t*1.7),3); star(X,Y,W*(.12+.12*p),a*(.35+.65*p)); }
+      if(stage<3&&can()&&t-last>1.6&&!still){ const u=(t*.5)%1, [cx,cy]=at(.497,.47); fx.lineWidth=2; fx.strokeStyle='rgba(255,240,220,'+(1-u)*.8+')'; fx.beginPath(); fx.arc(cx,cy,W*(.1+u*.13),0,7); fx.stroke(); }
+      fire.draw(fx,dt);
+    },size);
+    new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
+    return S;
+  }
+  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
 })();
