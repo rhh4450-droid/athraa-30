@@ -279,7 +279,9 @@
   async function herOn(reg, sub){ return (await usCall({a:'her_on', device:dev, sub:sub.toJSON()})).status === 200; }
   if(PREVIEW) nt.hidden = false;
   else if(!SIM && canPush){
-    navigator.serviceWorker.addEventListener('message', e => { if(/^a30-open:(box|dawn|ask|news)$/.test(e.data)){ pull(); return openNow(e.data.slice(9)); } if(e.data === 'a30-open:rep') wantOpen = true; if(e.data === 'a30-open:rep' || e.data === 'a30-new') pull(); });
+    navigator.serviceWorker.addEventListener('message', async e => { const m = /^a30-open:(box|dawn|ask|news|rep)$/.exec(e.data);
+      if(m && window.a30Fresh && await a30Fresh(m[1])) return; // أكو نسخة أجدد: ينفتح التطبيق من جديد على نفس الشي
+      if(m && m[1] !== 'rep'){ pull(); return openNow(m[1]); } if(m) wantOpen = true; if(m || e.data === 'a30-new') pull(); });
     if(Notification.permission === 'default') nt.hidden = false;
     else if(Notification.permission === 'granted') ready1().then(async r => { const s = await r.pushManager.getSubscription(); nt.hidden = !!s && await herOn(r, s); }).catch(() => {});
   }

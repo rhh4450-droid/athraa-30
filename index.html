@@ -1197,8 +1197,42 @@ draw(); tick(); setInterval(tick,1000);
   document.getElementById('ios-ok').addEventListener('click', () => { ios.classList.remove('on'); hide(); });
   ios.addEventListener('click', e => { if(e.target===ios) ios.classList.remove('on'); });
 })();
+
+/* تحديث تلقائي: من ترجع للتطبيق (أو كل 3 دقايق وهو مفتوح) يسأل الموقع عن آخر نسخة، وإذا اكو أجدد يعيد فتح نفسه.
+   ما يقطع عليها: إذا فاتحة مفاجأة أو تكتب، ينتظر لحد ما تخلص. */
+(function fresh(){
+  const K = 'a30-upd', $ = id => document.getElementById(id);
+  let mine = Date.parse(document.lastModified) || Date.now(), want = 0, opening = '';
+  const last = async ms => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try{ const r = await fetch(location.pathname, {method:'HEAD', cache:'no-store', signal:c.signal}); return r.ok ? Date.parse(r.headers.get('last-modified')) || 0 : 0; }catch(e){ return 0; } finally{ clearTimeout(t); } };
+  const typing = () => { const a = document.activeElement; return !!a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && (!!a.value || a.disabled) || $('ask-i').disabled; };
+  const dawnOn = () => !!document.querySelector('.dw'), boxOn = () => sheet.classList.contains('on');
+  const busy = () => boxOn() || dawnOn() || $('ios').classList.contains('on') || typing();
+  const todayBox = () => boxOn() && $('sh-day').textContent.startsWith('يوم '+Math.min(TOTAL, dayIndex())+' ');
+  function go(v){ // نفس النسخة ما ينعاد فتحها أكثر من مرتين، والثانية بعد 11 دقيقة، حتى ما يظل يعيد إذا الموقع تأخر
+    let g = {}; try{ g = JSON.parse(sessionStorage.getItem(K)) || {}; }catch(e){}
+    if(g.v === v && (g.n >= 2 || Date.now() - g.t < 66e4)){ want = 0; return false; }
+    try{ sessionStorage.setItem(K, JSON.stringify({v, n:g.v === v ? g.n+1 : 1, t:Date.now()})); }catch(e){ want = 0; return false; }
+    if(opening) history.replaceState(null, '', location.pathname+location.search+'#'+opening);
+    location.reload(); return true;
+  }
+  async function check(ms){
+    const t0 = Date.now(), was = busy(), v = await last(ms || 5000); if(!v) return false;
+    if(v <= mine + 1000){ mine = Math.min(mine, v); return false; }
+    want = v; if(document.hidden) return false;
+    if(opening) return !dawnOn() && !typing() && go(v);
+    if(!busy()) return go(v);
+    if(!was && Date.now() - t0 < 4000 && todayBox()){ opening = 'box'; return go(v); }
+    return false;
+  }
+  window.a30Fresh = async open => { opening = open; const r = await check(2500); if(!r) opening = ''; return r; }; // قبل ما ينفتح شي من الإشعار
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => { if(!opening) check(); }, 700); });
+  addEventListener('online', () => check()); addEventListener('load', () => setTimeout(() => { if(!opening) check(); }, 2500));
+  setInterval(() => { if(!document.hidden && !opening) check(); }, 18e4);
+  setInterval(() => { if(want && !opening && !document.hidden && !busy()) go(want); }, 1500);
+})();
 </script>
 <script src="us-data.js?v=14"></script>
-<script src="us.js?v=14"></script>
+<script src="us.js?v=15"></script>
 </body>
 </html>
