@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=14"></script>
+<script src="dawn.js?v=21"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -678,7 +678,8 @@ const DAWNS = [
   {day:23, key:'dawn23', fn:'witherPhoto', name:'الوردة اللي ذبلت', img:['d05-wither-1','d05-wither-2','d05-wither-3'], music:'media/d05-sad.mp3'},
   {day:24, key:'dawn24', fn:'bloomPhoto', name:'الوردة رجعت تفتّح', img:['d05-wither-3','d05-wither-2','d05-wither-1','d02b-rose-2','d02b-rose-3','d02b-rose-4'], music:'media/d06-love.mp3'},
   {day:25, key:'dawn25', fn:'lanternPhoto', name:'فوانيس دجلة', img:['d07-dijla','d07-lantern.webp'], music:'media/d07-dijla.mp3', loop:true},
-  {day:26, key:'dawn26', fn:'pearlPhoto', name:'الصدفة واللؤلؤة', img:['d08-pearl-1','d08-map','d08-pearl-2','d08-names'], music:'media/d08-pearl.mp3', loop:true}
+  {day:26, key:'dawn26', fn:'pearlPhoto', name:'الصدفة واللؤلؤة', img:['d08-pearl-1','d08-map','d08-pearl-2','d08-names'], music:'media/d08-pearl.mp3', loop:true},
+  {day:27, key:'dawn27', fn:'birdPhoto', name:'البلبل', img:['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp'], music:'media/d09-bird.mp3', loop:true, touch:true}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
@@ -697,9 +698,9 @@ function openDawn(x, from){
   if(!x){ dawnBtn.classList.remove('shake'); void dawnBtn.offsetWidth; dawnBtn.classList.add('shake'); toast('هاي تنفتح الساعة 5 الفجر'); return; }
   if(typeof DAWN === 'undefined' || !DAWN[x.fn]){ toast('النت ضعيف، حاولي بعد شوية'); return; }
   document.body.style.overflow='hidden';
-  let mu = null; if(x.music){ mu = new Audio(x.music); mu.loop = !!x.loop; mu.play().catch(()=>{}); }
-  DAWN[x.fn]({onClose(){ if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
-  const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; mu.play().catch(()=>{}); } });
+  let mu = null; if(x.music){ mu = new Audio(x.music); mu.loop = !!x.loop; mu.preload = 'auto'; if(!x.touch) mu.play().catch(()=>{}); } // touch: الأغنية تبدي بأول لمسة
+  DAWN[x.fn]({onTouch(){ if(mu && x.touch && mu.paused) mu.play().catch(()=>{}); }, onClose(){ if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
+  const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; if(x.touch) mu.pause(); else mu.play().catch(()=>{}); } });
   if(Date.now() >= x.at) markSeen(x.key);
   if(window.usOpen) usOpen(x.key);
 }
