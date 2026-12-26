@@ -71,7 +71,24 @@ const DAWN = (() => {
 .dw-pearl .dw-end{padding:30px 0 6px}
 .dw-pearl .dw-end p{line-height:1.7;text-shadow:0 1px 4px rgba(38,10,14,.95),0 0 18px rgba(38,10,14,.9)}
 .dw-hb{display:block;margin-top:2px;font:700 clamp(32px,calc(var(--w)*.1),46px)/1.5 "Aref Ruqaa",serif;color:#ffe7a6;text-shadow:0 0 22px rgba(255,150,120,.8),0 2px 8px rgba(38,10,14,.9)}
-@media (max-height:700px){.dw-pearl .dw-end{padding-top:14px}.dw-pearl .dw-end p{font-size:20px;line-height:1.55;margin-bottom:8px}.dw-hb{font-size:30px;margin-top:0;line-height:1.4}}
+.dw-cand{background:#0b0608}
+.dw-cand canvas{left:0;width:100%;height:100%}
+.dw-cap{position:absolute;z-index:2;left:64px;right:64px;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 4px rgba(6,2,4,.95),0 0 18px rgba(6,2,4,.9)}
+.dw-cap small{display:block;font:700 14px/1.5 Tajawal,sans-serif;color:#f3c460}.dw-cap b{display:block;font:700 28px/1.35 "Aref Ruqaa",serif;color:#ffe7a6}
+.dw-cand.lit .dw-cap{opacity:0}
+.dw-hand{position:absolute;z-index:2;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .35s}
+.dw-hand.on{opacity:1}
+.dw-hand i{position:absolute;left:-18px;top:0;width:50px;height:62px;transform-origin:36% 0;animation:dwtap 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 7px rgba(0,0,0,.75))}
+.dw-hand svg{display:block}
+.dw-hand.no{animation:dwno .5s}
+@keyframes dwtap{0%,64%,100%{transform:translateY(13px)}24%,36%{transform:translateY(0) scale(.93)}}
+@media (prefers-reduced-motion:reduce){.dw-hand i{animation:none}}
+@keyframes dwno{25%{margin-left:-9px}55%{margin-left:9px}80%{margin-left:-5px}}
+.dw-cand .dw-hint{bottom:max(44px,calc(env(safe-area-inset-bottom) + 30px));color:#fff;text-shadow:0 1px 3px rgba(20,6,4,.95),0 0 18px rgba(20,6,4,.95)}
+.dw-cand .dw-end p{font-size:21px;line-height:1.6;margin-bottom:10px;text-shadow:0 1px 4px rgba(20,6,4,.95),0 0 18px rgba(20,6,4,.95)}
+.dw-cand .dw-hb{font-size:clamp(30px,calc(var(--w)*.092),42px);line-height:1.4;margin-top:0}
+.dw-cand .dw-end::before{background:linear-gradient(transparent,rgba(11,6,8,.72) 42%)}
+@media (max-height:700px){.dw-cand .dw-end p{font-size:18px;line-height:1.45;margin-bottom:6px}.dw-pearl .dw-end{padding-top:14px}.dw-pearl .dw-end p{font-size:20px;line-height:1.55;margin-bottom:8px}.dw-hb{font-size:30px;margin-top:0;line-height:1.4}}
 .dw-pearl .dw-end::before{content:"";position:absolute;z-index:-1;top:0;bottom:-40px;background:linear-gradient(180deg,rgba(46,14,18,0),rgba(46,14,18,.58) 34%,rgba(46,14,18,.82))}`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
@@ -716,5 +733,80 @@ void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; float k=max(uR.x/I.x,uR.y/
     new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
     return S;
   }
-  return {sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
+  /* ========== شموع باسمنا (مربع 8): تلمس شمعة فتنتقل النار وحدة وحدة لحد ما يضوي «أحمد ♥ عذراء» ========== */
+  const CAND=[[811,522,545],[810,472,503],[809,446,467],[806,394,424],[800,294,315],[798,357,387],[789,313,354],[789,312,336],[787,244,271],[763,289,315],[749,317,337],[746,448,473],[711,438,463],[706,464,487],[677,416,446],[664,482,518],[642,390,420],[631,486,524],[606,404,434],[599,500,524],[586,439,458],[559,500,529],[514,494,524],[493,459,491],[493,451,474],[472,505,541],[459,437,471],[436,499,520],[434,475,495],[377,502,533],[334,499,525],[312,470,493],[298,385,416],[297,431,456],[274,505,530],[227,522,556],[190,550,579],[162,488,518],[149,541,562],[149,521,540],[657,676,702],[648,718,745],[632,641,667],[623,756,784],[581,787,819],[572,617,650],[534,815,848],[516,635,668],[480,846,880],[476,680,708],[434,643,672],[427,820,853],[389,620,652],[378,791,823],[336,752,785],[327,627,660],[302,680,704],[301,718,750],[861,1089,1127],[815,1008,1038],[811,1114,1142],[765,1000,1034],[757,1116,1149],[743,1040,1063],[730,1076,1105],[706,1143,1175],[653,1130,1164],[627,1106,1130],[614,1058,1087],[594,1004,1037],[588,1135,1169],[565,929,963],[544,1164,1203],[491,1170,1197],[483,1133,1163],[427,1146,1182],[423,1097,1124],[410,1048,1081],[387,1188,1218],[343,1211,1251],[300,900,932],[297,1238,1277],[294,966,996],[293,934,956],[290,1097,1129],[290,1006,1034],[288,1054,1078],[281,1147,1174],[276,1182,1206],[242,1228,1263],[224,1117,1142],[187,1047,1081],[182,1123,1157],[143,1059,1088],[134,1130,1162],[113,1092,1131],[84,1157,1197]], CN=[40,18,39];
+  const CAND_FS=`precision highp float; uniform sampler2D A,B,M,S,G; uniform vec2 uR,uO; uniform float uK,uT,uA,uP; const vec2 I=vec2(941.,1670.); const vec3 BG=vec3(.043,.024,.031);
+void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I;
+ vec2 e=smoothstep(vec2(0.),vec2(.05,.045),uv)*(1.-smoothstep(vec2(.95,.90),vec2(1.),uv)); float ed=e.x*e.y; if(uv.x<=0.||uv.x>=1.||uv.y<=0.||uv.y>=1.){ gl_FragColor=vec4(BG,1.); return; }
+ vec3 m=texture2D(M,uv).rgb; float i=floor(m.r*127.5+.5), w=m.b; vec3 s=texture2D(S,vec2((i+.5)/128.,.5)).rgb; vec2 f=(s.gb-.5)*2.;
+ // الشعلة تتمايل وتطول وتقصر، والأسفل ثابت بالفتيلة
+ vec2 q=uv-vec2(f.y*w*w*6.5,-f.x*w*w*4.5)/I; vec3 a=texture2D(A,uv).rgb, b=texture2D(B,q).rgb;
+ float am=min(1.,texture2D(G,uv).r*1.25); am=max(am*(.93+.07*sin(uT*3.1+uv.x*4.)),uA); am=clamp(am,0.,1.);
+ float red=step(39.5,i)*step(i,57.5); b*=1.+f.x*.10*m.g+uP*(.30*red*m.g+.06); a*=1.+vec3(.75,.42,.12)*am*m.g; a+=vec3(.15,.068,.016)*am*m.g*(1.-smoothstep(.10,.34,dot(a,vec3(.3,.59,.11))));
+ float k=mix(am*am*(3.-2.*am),clamp(s.r*1.7-w*.7,0.,1.),m.g); vec3 c=mix(a,b,k); c+=vec3(1.,.50,.14)*texture2D(G,uv).r*.05;
+ gl_FragColor=vec4(mix(BG,c,ed),1.); }`;
+  const HAND='<div class="dw-hand" aria-hidden="true"><i><svg viewBox="0 0 50 62" width="50" height="62"><path d="M18 2.5c-3 0-5.2 2.3-5.2 5.2v25.2l-3.6-3.8c-2-2.1-5.2-2.3-7.2-.4-1.8 1.7-2 4.4-.6 6.4l11.7 16.6c2.7 3.9 7.2 6.2 12 6.2h6.4c8 0 14.4-6.4 14.4-14.4V32c0-2.7-2-4.7-4.6-4.7-1.1 0-2 .3-2.8.9-.6-2.1-2.4-3.5-4.6-3.5-1.2 0-2.3.4-3.1 1.1-.8-1.9-2.6-3.1-4.6-3.1-1 0-2 .3-2.9.8V7.700C23.200 4.800 21 2.500 18 2.500z" fill="#fff6e0" stroke="#7a3d0c" stroke-width="2" stroke-linejoin="round"/><path d="M23.300 25v9M30.800 27v8M38.300 30v6" fill="none" stroke="#c98a3a" stroke-width="1.8" stroke-linecap="round"/></svg></i></div>';
+  function candlePhoto(o={}){
+    const S=shell(o.name||'شموع باسمنا','<canvas class="dw-fx" aria-hidden="true"></canvas><div class="dw-cap"><small>'+(o.day||'')+'</small><b>'+(o.name||'شموع باسمنا')+'</b></div>'+HAND+'<p class="dw-hint" aria-live="polite">لحظة، نجهّز الشموع</p>'+END('كل شمعة ضوت بلمسة من إيدج،<br>مثل ما ضوّيتي قلبي…<b class="dw-hb">أحبج عذراء</b>'),o.onClose);
+    S.el.classList.add('dw-photo','dw-cand');
+    const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), x2=gl?null:cv.getContext('2d'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), hint=S.el.querySelector('.dw-hint'), hand=S.el.querySelector('.dw-hand'), end=S.el.querySelector('.dw-end'), fire=Fire(), em=[], IW=941, IH=1670;
+    const IMG=['d08-cand-off.jpg','d08-cand-on.jpg','d08-cand-map.png'], NAME=['A','B','M','S','G'], N=CAND.length, GAP=[.115,.17,.125], TELL=['المسي اسم أحمد','هسه المسي القلب','هسه المسي اسمج'], TIP=[22,49,70], BOX=[[149,244,811,575],[301,617,657,890],[84,900,861,1290]];
+    const grp=CAND.map((_,i)=>i<CN[0]?0:i<CN[0]+CN[1]?1:2), ph=CAND.map((_,i)=>i*2.39996), lit=new Float64Array(N), at=new Float64Array(N), st=new Uint8Array(128*4), next=[0,0,0];
+    let W,H,K,U,tex=[],im=[],cam,c0,c1,mv=0,cnt=0,done=0,down=false,all=0,step=0,hold=0,sparkT=0;
+    // الكاميرا: الأسامي كلها تبين من الجنبين، وبالختام تصعد شوية حتى يصير مكان للكلام
+    const fit=(a,b)=>{ const k=Math.min(W/(IW*.925),(b-a)/(IH*.66)), h=IH*k; let y=(a+b)/2-h*.47; y=h>=H?clamp(y,H-h,0):clamp(y,0,H-h); return {k,x:(W-IW*k)/2,y}; };
+    const safe=()=>parseFloat(getComputedStyle(S.el.querySelector('.dw-x')).top)||14;
+    const aim=()=>{ const t=safe(), e=H-end.offsetHeight-(H-end.getBoundingClientRect().bottom); c0=fit(t+34,H-104); const k=Math.min(c0.k,(e-t-48)/(IH*.66)), h=IH*k; c1={k,x:(W-IW*k)/2,y:Math.min(c0.y,Math.max(e-h*.8-4,t+48-h*.146))}; };
+    const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; for(const q of [cv,fcv]){ q.width=W*K; q.height=H*K; } aim(); }; size();
+    const load=loader(S,()=>{ if(!im[0]) hint.textContent='النت ضعيف، الشموع بالطريق'; });
+    // ضوه الشموع على الطاولة: كل شمعة شاعلة تفرش ضوها حواليها
+    const LW=118, LH=209, lc=document.createElement('canvas'); lc.width=LW; lc.height=LH; const lx=lc.getContext('2d'), gs=document.createElement('canvas'); gs.width=gs.height=64; { const g=gs.getContext('2d'), r=g.createRadialGradient(32,32,1,32,32,31); r.addColorStop(0,'rgba(255,255,255,.62)'); r.addColorStop(.3,'rgba(255,255,255,.34)'); r.addColorStop(.65,'rgba(255,255,255,.1)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,64,64); }
+    const glow=()=>{ lx.globalCompositeOperation='source-over'; lx.globalAlpha=1; lx.fillStyle='#000'; lx.fillRect(0,0,LW,LH); lx.globalCompositeOperation='lighter'; for(let i=0;i<N;i++) if(at[i]>.01){ const [x,,y]=CAND[i], r=21; lx.globalAlpha=at[i]*(.9+.1*(st[i*4+1]-128)/128); lx.drawImage(gs,x*LW/IW-r,(y+16)*LH/IH-r,r*2,r*2); } };
+    const par=(t,flt)=>{ for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,flt],[gl.TEXTURE_MAG_FILTER,flt],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); };
+    const addTex=i=>{ if(!gl||!im[i]) return; const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,i===2?gl.NONE:gl.BROWSER_DEFAULT_WEBGL); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im[i]); par(t,i===2?gl.NEAREST:gl.LINEAR); tex[i]=t; };
+    const setup=()=>{ if(!gl) return; const g=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,CAND_FS]]){ const q=gl.createShader(t); gl.shaderSource(q,c); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(g,q); } gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const a=gl.getAttribLocation(g,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); U={}; for(const n of [...NAME,'uR','uO','uK','uT','uA','uP']) U[n]=gl.getUniformLocation(g,n);
+      for(const i of [3,4]){ const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); par(t,i===3?gl.NEAREST:gl.LINEAR); tex[i]=t; } };
+    cv.addEventListener('webglcontextlost',e=>e.preventDefault()); cv.addEventListener('webglcontextrestored',()=>{ tex=[]; setup(); im.forEach((_,i)=>addTex(i)); });
+    const ready=()=>im.length>2;
+    const left=g=>{ let n=0; for(let i=0;i<N;i++) if(grp[i]===g&&!lit[i]) n++; return n; };
+    // بالسره: اسم أحمد، بعده القلب، بعده اسمها. الإيد تأشر على اللي عليه الدور، وماكو شي يشتغل إلا بلمسة عليه
+    const mine=()=>ready()&&!done&&step<3&&!next[step];
+    const tell=()=>{ const on=mine(); if(on) hint.textContent=TELL[step]; hint.classList.toggle('off',!on); hand.classList.toggle('on',on); };
+    (async()=>{ for(let i=0;i<3;i++){ const m=await load(IMG[i]); if(!S.el.isConnected) return; if(i===0) setup(); im[i]=m; addTex(i); if(i===0) S.el.classList.add('ok'); if(i===2) tell(); } })();
+    // جمر ناعم يصعد من الشعلة
+    const ember=(x,y,n)=>{ if(!still) for(let i=0;i<n&&em.length<160;i++) em.push({x:x+(Math.random()-.5)*6,y,vx:(Math.random()-.5)*(n>9?58:20),vy:-(16+Math.random()*(n>9?62:34)),l:0,m:.7+Math.random()*1.1,r:.5+Math.random()*.7,p:Math.random()*6.3}); };
+    const embers=dt=>{ fx.save(); fx.globalCompositeOperation='lighter'; for(let i=em.length;i--;){ const q=em[i]; q.l+=dt; if(q.l>q.m){ em.splice(i,1); continue; } q.vx*=Math.pow(.35,dt); q.x+=(q.vx+Math.sin(q.l*6+q.p)*7)*dt; q.y+=q.vy*dt; const a=1-q.l/q.m; fx.fillStyle='rgba(255,120,24,'+a*.22+')'; fx.beginPath(); fx.arc(q.x,q.y,q.r*3.2,0,7); fx.fill(); fx.fillStyle='rgba(255,214,130,'+a+')'; fx.beginPath(); fx.arc(q.x,q.y,q.r,0,7); fx.fill(); } fx.restore(); };
+    const xy=i=>[cam.x+CAND[i][0]*cam.k,cam.y+CAND[i][2]*cam.k];
+    const light=(i,t)=>{ if(lit[i]) return; lit[i]=t; cnt++; const [x,y]=xy(i); ember(x,y-16*cam.k,3); };
+    const start=(i,t)=>{ const g=grp[i]; light(i,t); if(!next[g]){ next[g]=t+.45; S.ch.note(SCALE[[2,4,6][g]],0,.05,1.6); const [x,y]=xy(i); ember(x,y-14*cam.k,16); try{ navigator.vibrate&&navigator.vibrate(25); }catch(_){} tell(); o.onTouch&&o.onTouch(); } };
+    const pick=(x,y,any)=>{ let b=-1,m=any?1e9:40*40; for(let i=0;i<N;i++) if(grp[i]===step&&!lit[i]){ const p=xy(i), d=(p[0]-x)**2+(p[1]+4*cam.k-y)**2; if(d<m){ m=d; b=i; } } return b; };
+    const over=(x,y)=>{ const q=BOX[step], ix=(x-cam.x)/cam.k, iy=(y-cam.y)/cam.k, m=16/cam.k; return ix>q[0]-m&&ix<q[2]+m&&iy>q[1]-m&&iy<q[3]+m; };
+    const touch=(e,any)=>{ if(!ready()||done||step>2) return; const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; if(!any&&!next[step]) return; if(any&&!over(x,y)){ if(mine()){ hand.classList.remove('no'); void hand.offsetWidth; hand.classList.add('no'); } return; } const i=pick(x,y,any); if(i>=0) start(i,performance.now()/1000); };
+    cv.onpointerdown=e=>{ down=true; try{ cv.setPointerCapture(e.pointerId); }catch(_){} touch(e,true); };
+    cv.onpointermove=e=>{ if(down) touch(e,false); }; cv.onpointercancel=()=>{ down=false; }; cv.onpointerup=()=>{ down=false; if(cnt&&o.onTouch) o.onTouch(); };
+    S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); if(mine()) start(TIP[step],performance.now()/1000); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ lit.fill(0); at.fill(0); next.fill(0); cnt=done=mv=all=step=hold=0; S.el.classList.remove('done','lit'); tell(); };
+    S.run((t,dt)=>{ if(!im[0]) return;
+      // النار تمشي لأقرب شمعة طافية من أي شمعة شاعلة بنفس الكلمة
+        for(let g=0;g<3;g++) if(next[g]&&t>=next[g]&&left(g)){ let b=-1,m=1e9; for(let i=0;i<N;i++) if(grp[i]===g&&!lit[i]) for(let j=0;j<N;j++) if(lit[j]&&grp[j]===g){ const d=(CAND[i][0]-CAND[j][0])**2+(CAND[i][2]-CAND[j][2])**2; if(d<m){ m=d; b=i; } } if(b>=0) light(b,t); next[g]=t+(still?.01:GAP[g]); }
+      if(step<3&&next[step]&&!left(step)){ if(!hold) hold=t+.35; else if(t>=hold){ hold=0; step++; tell(); } }
+      if(cnt===N&&!done){ done=t; aim(); S.el.classList.add('lit'); hint.classList.add('off'); }
+      if(done&&t-done>1.1&&!S.el.classList.contains('done')){ S.el.classList.add('done'); const [x,y]=[cam.x+476*cam.k,cam.y+760*cam.k]; fire.burst(x,y,90,1.05*Math.min(1,W/390),true); }
+      all+=((done?1:0)-all)*Math.min(1,dt*1.4); if(done&&t-done>.6) mv=Math.min(1,mv+dt/1.8); const E=ease(mv); cam={k:c0.k+(c1.k-c0.k)*E,x:c0.x+(c1.x-c0.x)*E,y:c0.y+(c1.y-c0.y)*E};
+      for(let i=0;i<N;i++){ const a=lit[i]?clamp((t-lit[i])/.55):0; at[i]=a; const p=ph[i], u=still?0:Math.sin(t*7.3+p)*.4+Math.sin(t*12.7+p*1.7)*.28+Math.sin(t*3.1+p*2.3)*.32, v=still?0:Math.sin(t*2.1+p*1.3)*.5+Math.sin(t*4.7+p)*.3+Math.sin(t*.9+CAND[i][0]*.012)*.4; st[i*4]=a*255; st[i*4+1]=128+u*120; st[i*4+2]=128+clamp(v,-1,1)*120; st[i*4+3]=255; }
+      glow(); const hb=done&&!still?Math.pow(Math.max(0,Math.sin((t-done)*3.4)),6)*all:0;
+      if(gl){ if(!U||gl.isContextLost()) return; gl.viewport(0,0,cv.width,cv.height); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,tex[3]); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,1,0,gl.RGBA,gl.UNSIGNED_BYTE,st); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D,tex[4]); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,lc);
+        NAME.forEach((n,i)=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]||tex[0]); gl.uniform1i(U[n],i); }); gl.uniform2f(U.uR,cv.width,cv.height); gl.uniform2f(U.uO,cam.x*K,cam.y*K); gl.uniform1f(U.uK,cam.k*K); gl.uniform1f(U.uT,still?0:t%900); gl.uniform1f(U.uA,all*all); gl.uniform1f(U.uP,hb); gl.drawArrays(gl.TRIANGLES,0,3); }
+      else { x2.setTransform(K,0,0,K,0,0); x2.fillStyle='#0b0608'; x2.fillRect(0,0,W,H); const d=[cam.x,cam.y,IW*cam.k,IH*cam.k]; x2.drawImage(im[0],...d); if(cnt&&im[1]){ x2.save(); if(cnt<N){ x2.beginPath(); for(let i=0;i<N;i++) if(at[i]>.2){ const [x,y]=xy(i); x2.moveTo(x+30*cam.k,y); x2.arc(x,y-6*cam.k,30*cam.k,0,7); } x2.clip(); } x2.drawImage(im[1],...d); x2.restore(); } }
+      fx.setTransform(K,0,0,K,0,0); fx.clearRect(0,0,W,H);
+      if(mine()){ const [x,y]=xy(TIP[step]); hand.style.transform='translate('+x.toFixed(1)+'px,'+(y+2).toFixed(1)+'px)'; const u=(t%1.5)/1.5; if(!still) for(const v of [u-.3,u-.48]) if(v>0&&v<.52){ const a=1-v/.52; fx.lineWidth=3; fx.strokeStyle='rgba(255,226,150,'+a+')'; fx.beginPath(); fx.arc(x,y+2,8+(1-a)*34,0,7); fx.stroke(); } }
+      if(done&&!still&&t-sparkT>.22){ sparkT=t; const i=Math.random()*N|0, [x,y]=xy(i); ember(x,y-30*cam.k,1); }
+      embers(dt); fire.draw(fx,dt);
+    },size);
+    new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
+    return S;
+  }
+  return {candlePhoto,sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
 })();

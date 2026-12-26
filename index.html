@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=12"></script>
+<script src="dawn.js?v=14"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -572,7 +572,7 @@ const DAYS = {
  5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
  6:{t:'ركّبي الصورة', type:'puzzle', audio:'media/d06-puzzle.mp3'},
  7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], size:.083, gap:1.62, pace:175, audio:'media/d07-ink.mp3', text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','كتبت عن ضحكتج وعيونج،','وعن صوتج اللي يهدّي روحي،','وعن كل ليلة أغفى بيها','وإنتِ آخر شي ببالي.','وإذا تسألين وين مكانج،','حطي إيدج على قلبي.','أحبج…','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
- 8:{t:'مفاجأة جديدة', plan:'أحمد يختار فكرتها'},
+ 8:{t:'شموع باسمنا', type:'candles', full:'candlePhoto', audio:'media/d08-candles.mp3', img:['d08-cand-off.jpg','d08-cand-on.jpg','d08-cand-map.png']},
  9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
    <p><b>الطرف الأول (المؤجّر):</b> أحمد، المولود <bdi>19/3</bdi>.</p>
@@ -624,7 +624,7 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 7; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const HOLD = 8; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
 const ASK_HOLD = 7; // آخر سؤال مفتوح. 0 = يمشي عادي
 const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
@@ -705,7 +705,7 @@ function openDawn(x, from){
 }
 dawnBtn.onclick = () => openDawn(dawnNow(), dawnBtn);
 // ينزّل صور مفاجأة اليوم والجاية من قبل، وحدة ورا وحدة، حتى تنفتح بسرعة حتى لو النت ضعيف
-addEventListener('load', () => setTimeout(() => { const L=[dawnNow(),dawnNext()].filter(Boolean).flatMap(x=>x.img);
+addEventListener('load', () => setTimeout(() => { const L=[dawnNow(),dawnNext()].filter(Boolean).flatMap(x=>x.img).concat((DAYS[Math.min(TOTAL,dayIndex()+1)]||{}).img||[],(DAYS[Math.max(1,dayIndex())]||{}).img||[]);
   (function next(){ const n=L.shift(); if(!n) return; const im=new Image(); im.onload=im.onerror=next; im.src='media/'+(n.includes('.')?n:n+'.jpg'); })(); }, 1200));
 
 /* ===== العدّاد ===== */
@@ -733,7 +733,7 @@ const sheet = document.getElementById('sheet'), body = document.getElementById('
 let lastFocus, GEN = 0;
 const alive = (el, g) => el.dataset.gen === g; // المربع بعده نفسه مفتوح
 function openDay(i){
-  const d = DAYS[i]; lastFocus = document.activeElement;
+  const d = DAYS[i]; if(d.full) return openFull(d, i); lastFocus = document.activeElement;
   document.getElementById('sh-day').textContent = 'يوم '+i+' · '+label(i);
   document.getElementById('sh-title').textContent = d.t;
   body.innerHTML = ''; body.dataset.gen = ++GEN;
@@ -741,6 +741,17 @@ function openDay(i){
   sheet.classList.add('on'); document.body.style.overflow='hidden';
   document.getElementById('close').focus();
   if(d.type){ markSeen(i); if(window.usOpen) usOpen('b'+i); }
+}
+/* مربع بالشاشة الكاملة: يستعمل مشاهد dawn.js، والموسيقى تبدي بأول لمسة وتبقى لحد ما تسده */
+function openFull(d, i){
+  if(typeof DAWN === 'undefined' || !DAWN[d.full]){ toast('النت ضعيف، حاولي بعد شوية'); return; }
+  if(document.querySelector('.dw')) return;
+  const from = document.activeElement; document.body.style.overflow='hidden';
+  const mu = new Audio(d.audio); mu.loop = true; mu.preload = 'auto'; let live = true, on = false; const play = () => { if(live && on && mu.paused && !document.hidden) mu.play().catch(()=>{}); };
+  document.addEventListener('visibilitychange', play);
+  const S = DAWN[d.full]({day:'يوم '+i+' · '+label(i), name:d.t, onTouch(){ on = true; play(); }, onClose(){ live = false; mu.pause(); document.removeEventListener('visibilitychange', play); document.body.style.overflow=''; draw(); if(from && from.isConnected) from.focus({preventScroll:true}); }});
+  S.el.querySelector('.dw-again').addEventListener('click', () => { mu.pause(); mu.currentTime = 0; on = false; });
+  markSeen(i); if(window.usOpen) usOpen('b'+i);
 }
 function closeSheet(){
   body.querySelectorAll('video,audio').forEach(v=>v.pause());
