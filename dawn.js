@@ -819,37 +819,56 @@ void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I;
   }
   /* ========== فجر 27: بلبل يجي للشباك، وبلمسة ثانية يروح ويرجع شايل بطاقة «أحمد ♥ عذراء» ========== */
   const BR={CB:[0,0,502,306,326,994],CN:[504,0,502,306,326,994],W:[762,308,440,300,0,0],D2:[0,586,184,270,166,1026],H2:[186,586,100,120,240,1026],F:[290,586,136,200,384,942],D1:[430,586,136,200,384,942],H1:[570,586,96,98,384,942],P1:[670,610,200,100,376,1100],PA:[0,308,570,276,320,1200],PB:[0,862,258,276,130,1200]}, PEN=[140,140,140,140,140,140,140,140,140,119,106,105,132,93,123,105,119,111,95,108,94,91,90,87,89,92,99,94,90,92,120,114,104,112,107,101,95,86,88,85,87,87,87,87,87,87,87,87,87,87,87];
-  const BIRD_FS=`precision highp float; uniform sampler2D A,M; uniform vec2 uR,uO; uniform float uK,uT,uL,uQ; const vec2 I=vec2(941.,1670.), SUN=vec2(433.,874.);
+  // الشباك: ضلفتين حقيقيات (d09-leaf) ينفتحن لبرا بنفس منظور الصورة: العين (470,860) والبعد 2383، والفتحة الكاملة 80 درجة
+  const BIRD_FS=`precision highp float; uniform sampler2D A,M,F; uniform vec2 uR,uO; uniform float uK,uT,uL,uQ,uW; const vec2 I=vec2(941.,1670.), SUN=vec2(433.,874.), T=vec2(1024.,2048.);
 float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(fract(sin(i*91.7)*4375.5),fract(sin((i+1.)*91.7)*4375.5),f); }
+vec3 dim(vec3 c){ return mix(vec3(dot(c,vec3(.3,.59,.11))),c,.66)*vec3(.30,.27,.44)+vec3(.010,.007,.022); }
 void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I; float below=max(0.,uv.y-1.); uv.y=uv.y>1.?2.-uv.y:uv.y;
- vec3 m=texture2D(M,uv).rgb; vec2 p=uv*I;
+ vec3 m=texture2D(M,uv).rgb; vec2 p=uv*I; float shut=1.-uW;
  // الغيم يمشي على مهله، والنخل والورد يتمايل
  vec2 sw=vec2(sin(uT*.9+p.y*.013+p.x*.006)+.5*sin(uT*2.1+p.x*.03),.45*sin(uT*1.3+p.x*.021))*1.9*m.r;
  float a=fract(uT*.021), b=fract(a+.5); vec2 dr=vec2(26.,-3.)*m.g; vec3 s1=texture2D(A,uv+(sw-dr*(a-.5))/I).rgb, s2=texture2D(A,uv+(sw-dr*(b-.5))/I).rgb; vec3 c=mix(s1,s2,abs(a*2.-1.)*step(.02,m.g));
- float L=uL, lum=dot(c,vec3(.3,.59,.11)); vec3 dawn=mix(vec3(lum),c,.62)*vec3(.40,.40,.66)+vec3(.012,.010,.035); c=mix(dawn,c,L);
+ // جوه الغرفة عتمة لحد ما ينفتح الشباك، وبرا الفجر طالع
+ float L=uL, lum=dot(c,vec3(.3,.59,.11)); vec3 room=mix(dim(c),vec3(.115,.055,.062)*(.55+.5*lum),.92*smoothstep(1180.,1250.,p.y)*smoothstep(.22,.50,c.g)); float Lo=mix(.62,1.,L); c=mix(room,c,mix(L,Lo,m.b));
  // الشمس تكبر وتفرش ضوها من الشباك
  vec2 q=p-SUN; float d=length(q), an=atan(q.y,q.x); float glow=exp(-d/95.)*(.30+.05*sin(uT*1.3)); float ray=pow(n1(an*7.+uT*.10)*.6+n1(an*15.-uT*.07)*.4,2.4)*exp(-d/330.)*step(p.y,1100.);
  float g=L*m.b*(1.-smoothstep(960.,1110.,p.y)); c+=vec3(1.,.66,.28)*(glow+ray*.55)*g*(1.-c*.55);
  // لمعة الشمس على الخشب
  float sh=smoothstep(1300.,1330.,p.y)*smoothstep(.55,.9,c.r)*step(p.y,1470.)*L*(1.-uQ); c*=1.+sh*.10*sin(uT*2.3+p.y*.07+p.x*.02);
+ if(uW<1.){ vec3 flat_=c; float th=uW*1.3963, ct=cos(th), sn=sin(th);
+  // ضوه المشربية ينفرش على الخشب
+  if(p.y>1262.&&p.y<1500.){ float e=(p.y-1262.)/238.; vec2 w=vec2(470.+(p.x-470.)*(1.-e*.22),1009.-e*330.); float uu=w.x<471.?w.x-50.:892.-w.x; if(uu>0.){ float h=1.-texture2D(F,vec2(uu,w.y)*1.6/T,2.6).a; c+=vec3(1.,.52,.20)*h*.34*shut*shut*(1.-e*.75)*(.35+lum); } }
+  for(int i=0;i<2;i++){ float R=float(i); vec2 z=vec2(mix(p.x,942.-p.x,R),p.y); float ax=z.x-470.-2.*R, u=(z.x-50.)/(ct-ax*sn/2383.), dz=u*sn, v=860.+(p.y-860.)*(2383.+dz)/2383.-72.; float aa=1.2/uK;
+   float in_=smoothstep(-aa,aa,u)*smoothstep(-aa,aa,421.-u)*smoothstep(-aa,aa,v)*smoothstep(-aa,aa,1110.-v);
+   // خيال الضلفة على الإطار
+   float sd=(1.-smoothstep(0.,26.,v-1110.))*step(1110.,v)*step(0.,u)*step(u,421.); c*=1.-.45*sd*shut;
+   if(in_>0.){ vec2 t=vec2(u,v)*1.6/T; vec4 f=texture2D(F,t); float open_=1.-texture2D(F,t,4.6).a, near=1.-texture2D(F,t,2.8).a;
+    vec3 sky=texture2D(A,vec2(mix(200.,745.,p.x/941.),p.y<860.?p.y:860.+(p.y-860.)*.42)/I).rgb; sky=mix(sky*.84+vec3(.06,.025,.0),vec3(.17,.055,.022),smoothstep(.50,.92,uW));
+    vec3 wd=mix(dim(f.rgb)*1.25,f.rgb*(vec3(.98,1.04,.90)+vec3(.42,.24,.02)*smoothstep(250.,950.,p.y)),L*.97)*(1.-.12*sin(th)); float hd=1.-smoothstep(34.,48.,length(vec2(u-389.,v-583.))); wd=mix(wd,f.rgb*f.rgb*vec3(1.05,.95,.62)+f.rgb*vec3(.18,.12,.03),hd*smoothstep(.54,.64,f.g/max(f.r,.01))*(1.-L*.6)); wd+=f.rgb*vec3(1.,.55,.26)*(near*.9+open_*.55)*shut*.8;
+    vec3 lf=wd+sky*(1.-f.a)*1.12; lf+=vec3(1.,.56,.27)*open_*open_*.34*shut;
+    // شق الضوه بين الضلفتين
+    lf+=vec3(1.,.70,.40)*exp(-(421.-u)/2.2)*.8*step(uW,.02);
+    c=mix(c,lf,in_*(1.-smoothstep(.994,.99995,uW))); } }
+  // الورد گدام الضلفة
+  vec2 fl=vec2(p.x+756.,p.y-940.); if(p.x<262.&&p.y>941.&&p.y<1238.) c=mix(c,flat_,texture2D(F,fl/T,-1.).r); }
  c*=1.-min(1.,below*2.2)*.85; gl_FragColor=vec4(c,1.); }`;
   function birdPhoto(o={}){
     const S=shell('البلبل','<canvas class="dw-fx" aria-hidden="true"></canvas>'+HAND+'<p class="dw-word" aria-live="polite"></p><p class="dw-hint">لحظة، الصبح جاي</p><div class="dw-top"><p class="dw-hi">صباح الخير يا عمري</p><p class="dw-msg">دزيتلج وياه صباح الخير،<br>لأن هو يوصل لشباكج قبلي…</p><p class="dw-sr">على البطاقة مكتوب: أحمد وعذراء. أحمد يگول: أني أحبج يا أم حلگ البشة</p></div>'+END('<b class="dw-hb">أحبج عذراء</b>'),o.onClose);
     S.el.classList.add('dw-photo','dw-bird');
     const cv=S.cv, gl=cv.getContext('webgl',{antialias:false}), x2=gl?null:cv.getContext('2d'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), hand=S.el.querySelector('.dw-hand'), end=S.el.querySelector('.dw-end'), fire=Fire(), petals=Petals(), IW=941, IH=1670;
-    const IMG=['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp'], HINTS=['المسي الشباك','المسي البلبل'], C1=[440,1060], C2=[310,1169], F1=[446,1166], F2=[289,1291], TOP=[572,1003];
-    let W,H,K,k,ox,oy,U,tex=[],im=[],stage=0,st=0,L=0,up=0,shift=0,wr=0,sq=0,pa=0,pb=0,p1=0,fold=1,heart=0,last=0,ph=0,lastP=0,feather=null,ha=0,hw=0,hn=0,bl=9,bn=2,skyA=0,w2=0,tc=null,tw=[],sp=null;
+    const IMG=['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp','d09-leaf.webp'], HINTS=['المسي الشباك','المسي البلبل'], C1=[440,1060], C2=[310,1169], F1=[446,1166], F2=[289,1291], TOP=[572,1003];
+    let W,H,K,k,ox,oy,U,tex=[],im=[],stage=0,st=0,L=0,up=0,shift=0,wr=0,sq=0,pa=0,pb=0,p1=0,fold=1,heart=0,last=0,ph=0,lastP=0,feather=null,ha=0,hw=0,hn=0,bl=9,bn=2,skyA=0,win=0,tt=0,w2=0,tc=null,tw=[],sp=null;
     const lift=()=>{ shift=Math.max(0,oy+1300*k-(H-(end.offsetHeight||150)-(parseFloat(getComputedStyle(end).bottom)||26))); };
     const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)/2; for(const c of [cv,fcv]){ c.width=W*K; c.height=H*K; } lift(); }; size();
     const sy=()=>oy-shift*ease(up), at=(x,y)=>[ox+x*k,sy()+y*k];
     const load=loader(S,()=>{ if(!im[0]) hint.textContent='النت ضعيف، البلبل بالطريق'; });
-    const addTex=i=>{ if(!gl||i>1) return; const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im[i]); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); tex[i]=t; };
-    const setup=()=>{ if(!gl) return; const g=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,BIRD_FS]]){ const q=gl.createShader(t); gl.shaderSource(q,c); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(g,q); } gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const a=gl.getAttribLocation(g,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); U={}; for(const n of ['A','M','uR','uO','uK','uT','uL','uQ']) U[n]=gl.getUniformLocation(g,n); };
+    const addTex=i=>{ if(!gl||i===2||!im[i]) return; const t=gl.createTexture(), lf=i===3; gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,lf); gl.texImage2D(gl.TEXTURE_2D,0,lf?gl.RGBA:gl.RGB,lf?gl.RGBA:gl.RGB,gl.UNSIGNED_BYTE,im[i]); if(lf){ gl.generateMipmap(gl.TEXTURE_2D); const x=gl.getExtension('EXT_texture_filter_anisotropic'); x&&gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8); } for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,lf?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); tex[i]=t; };
+    const setup=()=>{ if(!gl) return; const g=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,BIRD_FS]]){ const q=gl.createShader(t); gl.shaderSource(q,c); gl.compileShader(q); if(!gl.getShaderParameter(q,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(q)); gl.attachShader(g,q); } gl.linkProgram(g); gl.useProgram(g); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW); const a=gl.getAttribLocation(g,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0); U={}; for(const n of ['A','M','F','uR','uO','uK','uT','uL','uQ','uW']) U[n]=gl.getUniformLocation(g,n); };
     cv.addEventListener('webglcontextlost',e=>e.preventDefault()); cv.addEventListener('webglcontextrestored',()=>{ tex=[]; setup(); im.forEach((_,i)=>addTex(i)); });
     // stage: 0 ينتظر لمسة الشباك، 1 يطير جاي، 2 واگف ينتظر لمسة، 3 يروح، 4 يرجع بالبطاقة، 5 ينزل يمها، 6 تنكتب الأسامي، 7 الختام
-    const ready=()=>im.length>2, wants=()=>ready()&&(stage===0||stage===2&&st>.9);
+    const ready=()=>!!(im[2]&&im[3]), wants=()=>ready()&&(stage===0||stage===2&&st>.9);
     const tell=()=>{ const on=wants(); if(on) hint.textContent=HINTS[stage?1:0]; if(ready()) hint.classList.toggle('off',!on); hand.classList.toggle('on',on); };
-    (async()=>{ for(let i=0;i<3;i++){ const m=await load(IMG[i]); if(!S.el.isConnected) return; if(i===0) setup(); if(i===2){ const q=document.createElement('canvas'); q.width=m.naturalWidth; q.height=m.naturalHeight; q.getContext('2d').drawImage(m,0,0); im[2]=q; } else { im[i]=m; addTex(i); } if(i===1) S.el.classList.add('ok'); if(i===2) tell(); } })();
+    (async()=>{ for(const i of [0,1,3,2]){ const m=await load(IMG[i]); if(!S.el.isConnected) return; if(i===0) setup(); if(i===2){ const q=document.createElement('canvas'); q.width=m.naturalWidth; q.height=m.naturalHeight; q.getContext('2d').drawImage(m,0,0); im[2]=q; } else { im[i]=m; addTex(i); } if(i===3) S.el.classList.add('ok'); if(i===2) tell(); } })();
     const say=s=>{ word.classList.remove('on'); void word.offsetWidth; word.textContent=s; word.classList.add('on'); }, go=n=>{ stage=n; st=0; tell(); };
     const motes=Array.from({length:still?0:34},()=>({x:Math.random()*IW,y:Math.random()*1300,v:6+Math.random()*16,s:.6+Math.random()*1.5,p:Math.random()*6.3})), birds=[[0,0],[-26,13],[-24,-15],[-52,27],[-50,-26]];
     const act=()=>{ if(!wants()) return; try{ navigator.vibrate&&navigator.vibrate(25); }catch(_){} o.onTouch&&o.onTouch(); word.classList.remove('on'); go(stage?3:1); };
@@ -857,7 +876,7 @@ void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I; floa
     cv.onpointerup=()=>{ if(stage>0&&o.onTouch) o.onTouch(); };
     S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); act(); } });
     S.el.querySelector('.dw-close').onclick=S.close;
-    S.el.querySelector('.dw-again').onclick=()=>{ up=wr=w2=sq=pa=pb=p1=heart=0; fold=1; feather=null; word.classList.remove('on'); S.el.classList.remove('done'); go(0); };
+    S.el.querySelector('.dw-again').onclick=()=>{ up=wr=w2=sq=pa=pb=p1=heart=win=L=0; fold=1; feather=null; word.classList.remove('on'); S.el.classList.remove('done'); go(0); };
     const D=(n,dx=0,dy=0)=>{ const r=BR[n]; fx.drawImage(im[2],r[0],r[1],r[2],r[3],r[4]+dx,r[5]+dy,r[2],r[3]); };
     const bez=(P,u)=>{ const v=1-u, f=i=>v*v*v*P[0][i]+3*v*v*u*P[1][i]+3*v*u*u*P[2][i]+u*u*u*P[3][i]; return [f(0),f(1)]; };
     const wing=(m,ph,f,al)=>{ const a=2*Math.PI*ph, an=lerp(.12+.92*Math.sin(a),-1.15,f), r=BR.W, w=.50*(1-f*.72); fx.save(); fx.translate(440+m*35,1026+f*34); fx.scale(m,1); fx.rotate(-an); fx.scale(w,w*(.80+.20*Math.cos(a))); fx.globalAlpha*=al; fx.drawImage(im[2],r[0],r[1],r[2],r[3],-10,-112,r[2],r[3]); fx.restore(); };
@@ -876,16 +895,16 @@ void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I; floa
       const b=heart>0?Math.max(0,Math.sin(Math.min(1,heart*2.2)*Math.PI))*.26+(heart>1&&!still?Math.pow(Math.max(0,Math.sin(heart*3.6)),8)*.07:0):0; if(b>.004){ const hx=r[4]+266, hy=r[5]+98; fx.save(); fx.translate(hx,hy); fx.scale(.8+b*.8,.8+b*.8); fx.beginPath(); fx.moveTo(0,35); fx.bezierCurveTo(-16,20,-36,8,-36,-12); fx.bezierCurveTo(-36,-36,-8,-38,0,-20); fx.bezierCurveTo(8,-38,36,-36,36,-12); fx.bezierCurveTo(36,8,16,20,0,35); fx.clip(); fx.drawImage(im[2],n[0]+234,n[1]+66,64,64,-40,-40,80,80); fx.restore(); } line(r); } fx.restore(); };
     const patch=(n,a)=>{ if(a>0){ fx.globalAlpha=a; D(n); fx.globalAlpha=1; } };
     const spark=(x,y,r,a)=>{ const g=fx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(255,250,225,'+a+')'); g.addColorStop(.25,'rgba(255,205,110,'+a*.7+')'); g.addColorStop(1,'rgba(255,170,60,0)'); fx.fillStyle=g; fx.fillRect(x-r,y-r,r*2,r*2); };
-    S.run((t,dt)=>{ if(im.length<2) return; const fast=still?6:1; st+=dt*fast; ph+=dt*(stage===4?6.6:7.6);
-      L+=((stage===0?.30:1)-L)*Math.min(1,dt*(stage?1.15:4)); bl+=dt; if((bn-=dt)<0){ bn=1.8+Math.random()*3; bl=0; }
+    S.run((t,dt)=>{ if(!im[1]||!im[3]) return; const fast=still?6:1; st+=dt*fast; ph+=dt*(stage===4?6.6:7.6);
+      if(stage===1){ const w=clamp(st/2.3); win=w<.5?4*w*w*w:1-Math.pow(2-2*w,3)/2; } else if(stage>1) win=1; L+=((stage?clamp(win*1.25):0)-L)*Math.min(1,dt*3.2*fast); tt+=dt*(stage?1:0); bl+=dt; if((bn-=dt)<0){ bn=1.8+Math.random()*3; bl=0; }
       sq*=Math.pow(.0009,dt); if((hn-=dt)<0){ hn=1.1+Math.random()*1.9; hw=still?0:stage===6?.13+Math.random()*.06:[-.17,-.09,0,.08,.16][Math.random()*5|0]; } ha+=(hw-ha)*Math.min(1,dt*9);
-      if(gl){ if(!U||gl.isContextLost()) return; gl.viewport(0,0,cv.width,cv.height); ['A','M'].forEach((n,i)=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]||tex[0]); gl.uniform1i(U[n],i); }); gl.uniform2f(U.uR,cv.width,cv.height); gl.uniform2f(U.uO,ox*K,sy()*K); gl.uniform1f(U.uK,k*K); gl.uniform1f(U.uT,still?0:t%900); gl.uniform1f(U.uL,L); gl.uniform1f(U.uQ,pa); gl.drawArrays(gl.TRIANGLES,0,3); }
+      if(gl){ if(!U||gl.isContextLost()) return; gl.viewport(0,0,cv.width,cv.height); [['A',0],['M',1],['F',3]].forEach(([n,i])=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]||tex[0]); gl.uniform1i(U[n],i); }); gl.uniform1f(U.uW,win); gl.uniform2f(U.uR,cv.width,cv.height); gl.uniform2f(U.uO,ox*K,sy()*K); gl.uniform1f(U.uK,k*K); gl.uniform1f(U.uT,still?0:tt%900); gl.uniform1f(U.uL,L); gl.uniform1f(U.uQ,pa); gl.drawArrays(gl.TRIANGLES,0,3); }
       else { x2.setTransform(K,0,0,K,0,0); x2.fillStyle='#2a0f08'; x2.fillRect(0,0,W,H); x2.drawImage(im[0],ox,sy(),IW*k,IH*k); x2.fillStyle='rgba(16,10,50,'+(1-L)*.6+')'; x2.fillRect(0,0,W,H); }
-      fx.setTransform(1,0,0,1,0,0); fx.clearRect(0,0,fcv.width,fcv.height); if(im.length<3) return; const img=()=>fx.setTransform(K*k,0,0,K*k,K*ox,K*sy()); img();
+      fx.setTransform(1,0,0,1,0,0); fx.clearRect(0,0,fcv.width,fcv.height); if(!im[2]) return; const img=()=>fx.setTransform(K*k,0,0,K*k,K*ox,K*sy()); img();
       // طيور بعيدة تعبر السما وذرات ضوه
       skyA+=((stage===2||stage>5?1:0)-skyA)*Math.min(1,dt*2); if(!still&&skyA>.02){ const u=(t*.022)%1, bx=lerp(120,860,u), by=690-u*130, a=clamp(Math.min(u,1-u)*9)*skyA*.75; fx.save(); fx.beginPath(); fx.rect(176,80,608,800); fx.clip(); fx.strokeStyle='rgba(70,28,52,'+a+')'; fx.lineWidth=2.1; fx.lineCap='round'; birds.forEach(([x,y],i)=>{ const f=Math.sin(t*5.2+i*1.3)*4.2, X=bx+x*1.25, Y=by+y+Math.sin(t*.8+i)*3; fx.beginPath(); fx.moveTo(X-9,Y-f); fx.quadraticCurveTo(X-3,Y-2,X,Y+1); fx.quadraticCurveTo(X+3,Y-2,X+9,Y-f); fx.stroke(); }); fx.restore(); }
       fx.globalCompositeOperation='lighter'; for(const q of motes){ q.y-=q.v*dt; q.x+=Math.sin(t*.5+q.p)*9*dt; if(q.y<90){ q.y=1290; q.x=Math.random()*IW; } fx.fillStyle='rgba(255,214,140,'+(.16+.34*Math.abs(Math.sin(t*.9+q.p)))*L+')'; fx.beginPath(); fx.arc(q.x,q.y,q.s*1.5,0,7); fx.fill(); } fx.globalCompositeOperation='source-over';
-      if(stage===1){ const T=2.5, u=clamp(st/T), v=1-Math.pow(1-u,1.5), [x,y]=bez([[668,640],[300,430],[640,930],[440,1034]],v), s=Math.exp(lerp(Math.log(.05),0,v)); fold=0; fly(x,y+Math.sin(ph*6.283)*-9*s,s,Math.sin(v*5.2)*.24*(1-v),0); p1=0; if(u>=1){ sq=1; go(2); say('عندي أمانة إلج من أحمد…'); } }
+      if(stage===1&&st>1.75){ const T=2.5, u=clamp((st-1.75)/T), v=1-Math.pow(1-u,1.5), [x,y]=bez([[668,640],[300,430],[640,930],[440,1034]],v), s=Math.exp(lerp(Math.log(.05),0,v)); fold=0; fly(x,y+Math.sin(ph*6.283)*-9*s,s,Math.sin(v*5.2)*.24*(1-v),0); p1=0; if(u>=1){ sq=1; go(2); say('عندي أمانة إلج من أحمد…'); } }
       else if(stage===2){ const was=st-dt*fast; fold=Math.min(1,fold+dt*3.6*fast); p1=Math.min(1,p1+dt*9*fast); patch('P1',p1); perch(false,t); if(was<=.9&&st>.9) tell(); }
       else if(stage===3){ if(st<.17){ patch('P1',1); sq=st/.17*.8; perch(false,t); } else { const u=clamp((st-.17)/.8), v=u*u*(1.6-.6*u); fold=0; patch('P1',clamp(1-u*6)); if(!feather&&!still&&u>.7) feather={x:500,y:640,l:0}; const [x,y]=bez([[440,1050],[415,930],[520,560],[640,-330]],v); if(u<1) fly(x,y,lerp(1,1.8,v),lerp(0,.3,u),0); if(st>1.5) go(4); } }
       if(stage===4){ const u=clamp(st/2.7), v=1-Math.pow(1-u,1.9), [x,y]=bez([[800,-520],[250,-60],[720,520],[572,1003]],v), cs=lerp(.5,1,v), a=Math.sin(st*4.6)*.13*(1-v)+(1-v)*.06; fold=0; const bs=lerp(.95,1.16,v), up_=Math.sin(ph*6.283)*-7*(1-v*.5); pa=clamp((v-.965)/.035)*.9; patch('PA',pa); card(x,y+up_*(1-v),cs,a); fly(x+Math.sin(a)*-6,y+up_-70*bs,bs,a*.55,14); if(u>=1){ go(5); sq=.5; pa=1; const [X,Y]=at(572,1290); fire.burst(X,Y,26,.7); } }
@@ -897,7 +916,7 @@ void main(){ vec2 px=gl_FragCoord.xy; px.y=uR.y-px.y; vec2 uv=(px-uO)/uK/I; floa
       if(heart>0) heart+=dt; if(stage===7){ if(st>.5) up=Math.min(1,up+dt/1.4); if(st>.7&&!S.el.classList.contains('done')){ lift(); S.el.classList.add('done'); } if(!still&&t-lastP>1.3){ lastP=t; petals.add(Math.random()*W,-20,1,W*.6,false); } }
       if(feather){ const q=feather; q.l+=dt; q.y+=(62+22*Math.sin(q.l*3))*dt; const X=q.x+Math.sin(q.l*2.3)*46, a=clamp((4.2-q.l)*1.5); if(q.l>4.2) feather=null; else { fx.save(); fx.translate(X,q.y); fx.rotate(.9+Math.cos(q.l*2.3)*.75); fx.globalAlpha=a; const g=fx.createLinearGradient(0,-26,0,26); g.addColorStop(0,'#5c4330'); g.addColorStop(.7,'#a98863'); g.addColorStop(1,'#efe2cf'); fx.fillStyle=g; fx.beginPath(); fx.moveTo(0,-26); fx.bezierCurveTo(11,-14,9,12,0,24); fx.bezierCurveTo(-7,12,-8,-14,0,-26); fx.fill(); fx.strokeStyle='rgba(255,240,215,.7)'; fx.lineWidth=1.1; fx.beginPath(); fx.moveTo(0,-24); fx.lineTo(0,31); fx.stroke(); fx.restore(); } }
       fx.setTransform(K,0,0,K,0,0);
-      if(wants()){ const [x,y]=stage?at(446,1090):at(470,700); hand.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; const u=(t%1.5)/1.5; if(!still) for(const v of [u-.3,u-.48]) if(v>0&&v<.52){ const a=1-v/.52; fx.lineWidth=3; fx.strokeStyle='rgba(255,226,150,'+a+')'; fx.beginPath(); fx.arc(x,y,8+(1-a)*34,0,7); fx.stroke(); } }
+      if(wants()){ const [x,y]=stage?at(446,1090):at(471,668); hand.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; const u=(t%1.5)/1.5; if(!still) for(const v of [u-.3,u-.48]) if(v>0&&v<.52){ const a=1-v/.52; fx.lineWidth=3; fx.strokeStyle='rgba(255,226,150,'+a+')'; fx.beginPath(); fx.arc(x,y,8+(1-a)*34,0,7); fx.stroke(); } }
       if(stage<6) petals.draw(fx,dt,H); fire.draw(fx,dt);
     },size);
     new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
