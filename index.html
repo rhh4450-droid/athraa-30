@@ -56,6 +56,7 @@ h1{font:700 clamp(64px,15vw,128px)/1 "Aref Ruqaa",serif;letter-spacing:0;
 .sub{font-size:clamp(18px,4.6vw,22px);color:var(--muted);max-width:30ch;animation:rise 1.2s .45s both}
 .next{display:inline-flex;gap:10px;align-items:center;padding:10px 18px;border-radius:999px;
   background:rgba(255,255,255,.06);border:1px solid rgba(243,196,96,.35);font-size:15px;color:var(--gold2);animation:rise 1.2s .6s both}
+.next[hidden]{display:none}
 .next b{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;letter-spacing:.5px}
 .cta{margin-top:6px;padding:16px 30px;border-radius:999px;font-weight:800;font-size:18px;color:#2a0d22;
   background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#e0a63d);box-shadow:0 10px 30px rgba(243,196,96,.35),inset 0 1px 0 #fff8;
@@ -623,6 +624,7 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
+const HOLD = 7; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح (وآخر سؤال = قبله بواحد). 0 = يمشي عادي
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
 function unlockNow(){ return new Date(Date.now() + (3-OPEN_HOUR)*3600e3); }
 function dayIndex(){ // 1 = أول يوم، 0 = قبل البداية
@@ -630,7 +632,7 @@ function dayIndex(){ // 1 = أول يوم، 0 = قبل البداية
   const n = unlockNow(); const t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
   const d = Math.floor((t - s)/864e5) + 1;
   if(d === 1 && Date.now() < firstOpen()) return 0; // أول ليلة بس: زيادة 10 دقايق
-  return d;
+  return HOLD ? Math.min(d, HOLD) : d;
 }
 const FIRST_EXTRA_MIN = 10;
 function firstOpen(){ return Date.UTC(+START.slice(0,4), +START.slice(5,7)-1, +START.slice(8,10)) + (OPEN_HOUR-3)*3600e3 + FIRST_EXTRA_MIN*6e4; }
@@ -661,7 +663,7 @@ function locked(b,i,today){
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   const left = i - Math.max(today,0);
   const d = left - (baghdadNow().getUTCHours() < OPEN_HOUR ? 1 : 0); // قبل 9 بالليل: المربع الجاي ينفتح الليلة
-  toast(d===0 ? 'هذا المربع ينفتح الليلة الساعة 9' : d===1 ? 'هذا المربع ينفتح باجر الساعة 9 بالليل' : d===2 ? 'هذا المربع ينفتح بعد يومين' : 'هذا المربع ينفتح بعد '+d+(d<11?' أيام':' يوم'));
+  toast(HOLD ? 'هذا المربع بعده مقفول' : d===0 ? 'هذا المربع ينفتح الليلة الساعة 9' : d===1 ? 'هذا المربع ينفتح باجر الساعة 9 بالليل' : d===2 ? 'هذا المربع ينفتح بعد يومين' : 'هذا المربع ينفتح بعد '+d+(d<11?' أيام':' يوم'));
 }
 let tt; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200); }
 
@@ -708,14 +710,14 @@ addEventListener('load', () => setTimeout(() => { const L=[dawnNow(),dawnNext()]
 function tick(){
   const el = document.getElementById('next'); const today = dayIndex();
   const st = Date.UTC(+START.slice(0,4), +START.slice(5,7)-1, +START.slice(8,10)) + (OPEN_HOUR-3)*3600e3;
-  const box = today < 1 ? firstOpen() : today < TOTAL ? st + today*864e5 : Infinity, dn = dawnNext(), toDawn = !!dn && dn.at < box; drawDawn();
+  const box = today < 1 ? firstOpen() : today < TOTAL ? HOLD ? Infinity : st + today*864e5 : Infinity, dn = dawnNext(), toDawn = !!dn && dn.at < box; drawDawn();
   const left = Math.max(0, (toDawn ? dn.at : today < 1 ? firstOpen() : st + today*864e5) - Date.now()); // لحد فتح المربع الجاي
   const h = String(Math.floor(left/36e5)).padStart(2,'0'), m = String(Math.floor(left%36e5/6e4)).padStart(2,'0'), s = String(Math.floor(left%6e4/1e3)).padStart(2,'0');
-  const cta = document.getElementById('cta');
+  const cta = document.getElementById('cta'); el.hidden = !!HOLD && !toDawn; // موقوف وماكو فجر جاي: بدون عداد
   if(today < 1){ el.innerHTML = 'أول مفاجأة تنفتح بعد <b>'+h+':'+m+':'+s+'</b>'; cta.textContent='شوفي المربعات'; }
   else if(today >= TOTAL){ el.innerHTML = 'خلصت الثلاثين يوم، وكلها تبقى إلج'; }
   else { el.innerHTML = (toDawn?'مفاجأة الفجر بعد <b>':'المفاجأة الجاية بعد <b>')+h+':'+m+':'+s+'</b>'; cta.textContent = dawnNew() ? 'افتحي مفاجأة الفجر' : 'افتحي مفاجأة اليوم'; }
-  if(left < 1500 && !tick.redrawn){ tick.redrawn=true; setTimeout(()=>{tick.redrawn=false; draw();},1600); }
+  if(!el.hidden && left < 1500 && !tick.redrawn){ tick.redrawn=true; setTimeout(()=>{tick.redrawn=false; draw();},1600); }
 }
 document.getElementById('cta').onclick = () => { // يودي للصناديق، وصندوق اليوم ينبض حتى تعرف وين تضغط
   document.getElementById('cal').scrollIntoView();
@@ -1234,6 +1236,6 @@ draw(); tick(); setInterval(tick,1000);
 })();
 </script>
 <script src="us-data.js?v=14"></script>
-<script src="us.js?v=15"></script>
+<script src="us.js?v=16"></script>
 </body>
 </html>

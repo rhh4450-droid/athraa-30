@@ -66,7 +66,7 @@
   /* 2) سؤال الليلة */
   const total = US.questions.length, ans = () => usStore.get(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', {});
   // السؤال الجديد ينفتح الساعة 8 بالليل، قبل المربع بساعة
-  const askDay = () => Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1;
+  const askDay = () => Math.min(HOLD || Infinity, Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1); // HOLD بـindex.html
   const opened = () => PREVIEW ? total : Math.max(0, Math.min(total, askDay() - US.firstDay + 1));
   let showing = 0;
   /* السؤال مقفول لحد ما تضغط عليه، ومن تضغط يوصل خبر لأحمد. يبدي من سؤال 22/12 */
@@ -78,7 +78,7 @@
     const un = []; for(let i=1;i<=n;i++) if(!A[i]) un.push(i);
     showing = un.length ? un[un.length-1] : 0;
     $('ask-t').textContent = !un.length ? 'أجوبتج لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
-    $('ask-s').textContent = un.length ? (qSeen(showing) ? US.questions[showing-1] : 'اضغطي هنا حتى تشوفين السؤال') : n<total ? 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل' : 'كملتي كل الأسئلة، وهذا دفترج';
+    $('ask-s').textContent = un.length ? (qSeen(showing) ? US.questions[showing-1] : 'اضغطي هنا حتى تشوفين السؤال') : n<total ? (HOLD ? 'جاوبتي على كلهن' : 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل') : 'كملتي كل الأسئلة، وهذا دفترج';
     q.classList.toggle('new', !!un.length); q.classList.toggle('lock', !!showing && !qSeen(showing)); inline();
   }
   /* مكان الجواب مفتوح جوّا السؤال بالصفحة الأولى */
