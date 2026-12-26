@@ -572,7 +572,7 @@ const DAYS = {
  5:{t:'شمعة وأمنية', type:'candle', lit:'media/d05-candle-lit.jpg', out:'media/d05-candle-out.jpg', line:'طفيتي الشمعة…<br>بس النار اللي بقلبي عليج ما تنطفي'},
  6:{t:'ركّبي الصورة', type:'puzzle', audio:'media/d06-puzzle.mp3'},
  7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], size:.083, gap:1.62, pace:175, audio:'media/d07-ink.mp3', text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','كتبت عن ضحكتج وعيونج،','وعن صوتج اللي يهدّي روحي،','وعن كل ليلة أغفى بيها','وإنتِ آخر شي ببالي.','وإذا تسألين وين مكانج،','حطي إيدج على قلبي.','أحبج…','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
- 8:{t:'سما ليلة 5/5', type:'image', src:'media/d06-sky.jpg', alt:'كوكبة الثور فوق نهر بغداد وأضويتها واسم عذراء', line:'ليلة 5/5 السما رسمت ثورها… وأني من يومها أحبج'},
+ 8:{t:'مفاجأة جديدة', plan:'أحمد يختار فكرتها'},
  9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
    <p><b>الطرف الأول (المؤجّر):</b> أحمد، المولود <bdi>19/3</bdi>.</p>
@@ -624,7 +624,9 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 7; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح (وآخر سؤال = قبله بواحد). 0 = يمشي عادي
+const HOLD = 7; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const ASK_HOLD = 7; // آخر سؤال مفتوح. 0 = يمشي عادي
+const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
 function unlockNow(){ return new Date(Date.now() + (3-OPEN_HOUR)*3600e3); }
 function dayIndex(){ // 1 = أول يوم، 0 = قبل البداية
@@ -1236,6 +1238,6 @@ draw(); tick(); setInterval(tick,1000);
 })();
 </script>
 <script src="us-data.js?v=14"></script>
-<script src="us.js?v=16"></script>
+<script src="us.js?v=17"></script>
 </body>
 </html>

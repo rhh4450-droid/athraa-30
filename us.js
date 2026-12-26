@@ -66,8 +66,9 @@
   /* 2) سؤال الليلة */
   const total = US.questions.length, ans = () => usStore.get(PREVIEW||OWNER ? 'a30-ans-try' : 'a30-ans', {});
   // السؤال الجديد ينفتح الساعة 8 بالليل، قبل المربع بساعة
-  const askDay = () => Math.min(HOLD || Infinity, Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1); // HOLD بـindex.html
-  const opened = () => PREVIEW ? total : Math.max(0, Math.min(total, askDay() - US.firstDay + 1));
+  const askDay = () => Math.floor((Date.now() + (3-US.askHour)*36e5 - Date.parse(START+'T00:00:00Z'))/864e5) + 1;
+  const askNow = () => { const q = Math.max(0, Math.min(total, ASK_HOLD || total, askDay() - US.firstDay + 1)); return ASK_LATE[q] && Date.now() < ASK_LATE[q] ? q-1 : q; }; // ASK_HOLD وASK_LATE بـindex.html
+  const opened = () => PREVIEW ? total : askNow();
   let showing = 0;
   /* السؤال مقفول لحد ما تضغط عليه، ومن تضغط يوصل خبر لأحمد. يبدي من سؤال 22/12 */
   const LOCK_FROM = 3, qKey = SIM ? 'a30-qopen-try' : 'a30-qopen';
@@ -78,7 +79,7 @@
     const un = []; for(let i=1;i<=n;i++) if(!A[i]) un.push(i);
     showing = un.length ? un[un.length-1] : 0;
     $('ask-t').textContent = !un.length ? 'أجوبتج لأحمد' : showing===n && n<total ? 'سؤال الليلة' : 'سؤال من أحمد';
-    $('ask-s').textContent = un.length ? (qSeen(showing) ? US.questions[showing-1] : 'اضغطي هنا حتى تشوفين السؤال') : n<total ? (HOLD ? 'جاوبتي على كلهن' : 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل') : 'كملتي كل الأسئلة، وهذا دفترج';
+    $('ask-s').textContent = un.length ? (qSeen(showing) ? US.questions[showing-1] : 'اضغطي هنا حتى تشوفين السؤال') : n<total ? (ASK_HOLD ? 'جاوبتي على كلهن' : 'جاوبتي على كلهن، والسؤال الجاي الساعة 8 بالليل') : 'كملتي كل الأسئلة، وهذا دفترج';
     q.classList.toggle('new', !!un.length); q.classList.toggle('lock', !!showing && !qSeen(showing)); inline();
   }
   /* مكان الجواب مفتوح جوّا السؤال بالصفحة الأولى */
@@ -154,7 +155,7 @@
   function items(){
     const l = reps.map(r => { const L = US.letters.find(x => x.key === r.ref); return (L || r.ref === 'heart') && {g:L ? L.key : 'heart', id:r.id, t:L ? 'أحمد رد عليج بظرف «'+L.t+'»' : 'أحمد رد على «اشتاقيتلك»', s:'أحمد رد عليج', at:Date.parse(r.at), un:!seen().includes(r.id), rep:true}; }).filter(Boolean);
     acts.forEach(e => l.push({g:e.kind === 'miss' ? 'heart' : e.kind === 'answer' ? 'ask' : e.ref, id:'s'+e.id, t:ACT(e), s:e.kind === 'miss' ? 'أحمد شافها' : e.kind === 'answer' ? 'أحمد قرا جوابج' : 'أحمد قرا تعليقج', at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true}));
-    const q = Math.min(total, Math.max(0, askDay() - US.firstDay + 1)); if(q){ const t = q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد'; l.push({g:'ask', id:'q'+q, q, t, s:t, at:day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q)}); }
+    const q = askNow(); if(q){ const t = q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد'; l.push({g:'ask', id:'q'+q, q, t, s:t, at:ASK_LATE[q] || day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q)}); }
     const b = Math.min(TOTAL, dayIndex()); if(b >= 1) l.push({g:'box', id:'b'+b, b, t:'مربع يوم '+b+' انفتح', s:'مربع يوم '+b+' انفتح', at:day0 + (b-1)*864e5 + (OPEN_HOUR-3)*36e5, un:!window.usSeen(b)});
     const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({g:'dawn', id:w.key, w, t:'مفاجأة الفجر انفتحت', s:'انفتحت', at:w.at, un:!window.usSeen(w.key)});
     return l.sort((a,b) => b.at - a.at);
