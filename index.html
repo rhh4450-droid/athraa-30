@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=24"></script>
+<script src="dawn.js?v=27"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -573,7 +573,7 @@ const DAYS = {
  6:{t:'ركّبي الصورة', type:'puzzle', audio:'media/d06-puzzle.mp3'},
  7:{t:'حبر سري', type:'ink', src:'media/d07-ink.jpg', paper:[5.4,83,11.7,92.8], size:.083, gap:1.62, pace:175, audio:'media/d07-ink.mp3', text:['عذراء…','من أول مرة شفتج،','صار قلبي يكتب اسمج','بحبر محد يشوفه غيرج.','كتبت عن ضحكتج وعيونج،','وعن صوتج اللي يهدّي روحي،','وعن كل ليلة أغفى بيها','وإنتِ آخر شي ببالي.','وإذا تسألين وين مكانج،','حطي إيدج على قلبي.','أحبج…','أحمد ♥ عذراء'], line:'اللي يحب صدگ…<br>يكتب بحبر ما ينمسح'},
  8:{t:'شموع باسمنا', type:'candles', full:'candlePhoto', audio:'media/d08-candles.mp3', img:['d08-cand-off.jpg','d08-cand-on.jpg','d08-cand-map.png']},
- 9:{t:'الخزنة', type:'safe', closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام: يوم ميلاد أحمد وشهره', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
+ 9:{t:'الخزنة', type:'safe', full:'safePhoto', audio:'media/d09-safe.mp3', img:['d09-safe-a.jpg','d09-safe-b.jpg','d09-safe-m.jpg'], closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'عقد إيجار لقلب أحمد', type:'legal', no:'عقد إيجار رقم 19/3', html:`
    <p><b>الطرف الأول (المؤجّر):</b> أحمد، المولود <bdi>19/3</bdi>.</p>
    <p><b>الطرف الثاني (المستأجرة):</b> عذراء، المولودة <bdi>5/5</bdi>.</p>
@@ -624,7 +624,7 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 8; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const HOLD = 9; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
 const ASK_HOLD = 8; // آخر سؤال مفتوح. 0 = يمشي عادي
 const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
@@ -750,7 +750,7 @@ function openFull(d, i){
   const from = document.activeElement; document.body.style.overflow='hidden';
   const mu = new Audio(d.audio); mu.loop = true; mu.preload = 'auto'; let live = true, on = false; const play = () => { if(live && on && mu.paused && !document.hidden) mu.play().catch(()=>{}); };
   document.addEventListener('visibilitychange', play);
-  const S = DAWN[d.full]({day:'يوم '+i+' · '+label(i), name:d.t, onTouch(){ on = true; play(); }, onClose(){ live = false; mu.pause(); document.removeEventListener('visibilitychange', play); document.body.style.overflow=''; draw(); if(from && from.isConnected) from.focus({preventScroll:true}); }});
+  const S = DAWN[d.full]({d, day:'يوم '+i+' · '+label(i), name:d.t, onTouch(){ on = true; play(); }, onClose(){ live = false; mu.pause(); document.removeEventListener('visibilitychange', play); document.body.style.overflow=''; draw(); if(from && from.isConnected) from.focus({preventScroll:true}); }});
   S.el.querySelector('.dw-again').addEventListener('click', () => { mu.pause(); mu.currentTime = 0; on = false; });
   markSeen(i); if(window.usOpen) usOpen('b'+i);
 }
@@ -1024,7 +1024,7 @@ const R = {
          setTimeout(()=>{ if(!alive(el,g)) return; el.querySelector('#rv').classList.add('on'); sparkle(S); }, 3000);
        } else {
          bad++; tick(160); void pad.offsetWidth; pad.classList.add('bad'); rot -= 40; kb.style.transform = 'rotate('+rot+'deg)';
-         el.querySelector('#sh').textContent = bad < 2 ? 'غلط… فكري بيه شوية 😉' : 'مساعدة: اليوم 19 والشهر 3';
+         el.querySelector('#sh').textContent = 'غلط… فكري بيه شوية 😉';
          setTimeout(()=>{ v = ''; show(); }, 600);
        }
        return;
