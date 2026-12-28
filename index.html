@@ -625,7 +625,7 @@ const DAYS = {
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
 const HOLD = 9; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
-const ASK_HOLD = 8; // آخر سؤال مفتوح. 0 = يمشي عادي
+const ASK_HOLD = 9; // آخر سؤال مفتوح. 0 = يمشي عادي
 const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
 function unlockNow(){ return new Date(Date.now() + (3-OPEN_HOUR)*3600e3); }
