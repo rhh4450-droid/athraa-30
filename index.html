@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=29"></script>
+<script src="dawn.js?v=30"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -672,7 +672,8 @@ const DAWNS = [
   {day:25, key:'dawn25', fn:'lanternPhoto', name:'فوانيس دجلة', img:['d07-dijla','d07-lantern.webp'], music:'media/d07-dijla.mp3', loop:true},
   {day:26, key:'dawn26', fn:'pearlPhoto', name:'الصدفة واللؤلؤة', img:['d08-pearl-1','d08-map','d08-pearl-2','d08-names'], music:'media/d08-pearl.mp3', loop:true},
   {day:27, key:'dawn27', fn:'birdPhoto', name:'البلبل', img:['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp','d09-leaf.webp'], music:'media/d09-bird.mp3', loop:true, touch:true},
-  {day:28, key:'dawn28', fn:'cupPhoto', name:'فنجان القهوة', img:['d10-cup.jpg','d10-cup-map.png'], music:'media/d10-cup.mp3', loop:true, touch:true}
+  {day:28, key:'dawn28', fn:'cupPhoto', name:'فنجان القهوة', img:['d10-cup.jpg','d10-cup-map.png'], music:'media/d10-cup.mp3', loop:true, touch:true},
+  {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);

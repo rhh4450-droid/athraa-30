@@ -160,6 +160,22 @@ const DAWN = (() => {
 .dw-star .dw-btns{position:absolute;left:0;right:0;bottom:0}
 .dw-star .dw-end button.g{background:rgba(14,6,40,.72)}
 @media(max-height:700px){.dw-star .dw-end p{font-size:19px;line-height:1.45}.dw-star .dw-hb{font-size:30px}.dw-star .dw-end button{min-height:44px;padding:10px 24px}}
+.dw-box{--w:100vw;background:#4a1c22}
+@media(min-aspect-ratio:3/4){.dw-box{--w:min(100vw,51vh)}}
+.dw-box canvas{height:100%}
+.dw-box .dw-top{top:var(--ty);opacity:0;transform:none;transition:opacity .7s}
+.dw-box.ok .dw-top{opacity:1}
+.dw-box.up .dw-top{opacity:0}
+.dw-box .dw-hi{font-size:clamp(30px,calc(var(--w)*.1),50px);color:#fff6e2;text-shadow:0 1px 3px rgba(74,12,26,.95),0 0 22px rgba(90,14,34,.9)}
+.dw-box .dw-word{top:calc(var(--ny) + 4px);left:14px;right:14px;font-size:clamp(27px,calc(var(--w)*.082),42px);color:#fff2d2;text-shadow:0 1px 3px rgba(66,10,22,.98),0 0 20px rgba(80,12,28,.95)}
+.dw-box .dw-hint{top:var(--hy);bottom:auto;color:#fff;text-shadow:0 1px 3px rgba(66,10,22,.98),0 0 18px rgba(80,12,28,.98)}
+.dw-box .dw-word:not(.on){animation:none}
+.dw-box .dw-end{transition:opacity .2s}
+.dw-box.done .dw-end{transition:opacity 1.1s .3s}
+.dw-box .dw-end p{font-size:23px;line-height:1.55;margin:0 0 12px;text-shadow:0 1px 4px rgba(50,6,18,.98),0 0 18px rgba(60,8,20,.95)}
+.dw-box .dw-hb{font-size:clamp(34px,calc(var(--w)*.11),50px);line-height:1.4;margin-top:0}
+.dw-box .dw-end button.g{background:rgba(60,10,22,.72)}
+@media(max-height:700px){.dw-box .dw-end{bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px))}.dw-box .dw-end p{font-size:18px;line-height:1.4;margin-bottom:8px}.dw-box .dw-hb{font-size:28px;line-height:1.3}.dw-box .dw-end button{min-height:44px;padding:9px 24px}}
 `;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
@@ -1209,5 +1225,108 @@ void main(){ vec2 p=gl_FragCoord.xy; p.y=uR.y-p.y; p=(p-uO)/uK; vec3 c=texture2D
     new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
     return S;
   }
-  return {starPhoto,cupPhoto,safePhoto,birdPhoto,candlePhoto,sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
+  /* ========== فجر 29: صندوق الموسيقى. المفتاح يفتح القفل ← الغطا ينفتح ويبدي الغنا ← الوردة تركص والاسمين ينكتبون ========== */
+  const BOX_FS=`precision highp float; varying vec2 q,t; varying float s; uniform sampler2D A,B,M; uniform int m; uniform float uA,uL,uG,uE,uP,uB,uT,uY,uS,uC;
+const vec2 I=vec2(942.,1910.),Q=vec2(1760.,1170.);
+vec4 at(vec2 p,vec4 r,vec2 o){ if(p.x<r.x+1.||p.y<r.y+1.||p.x>r.x+r.z-1.||p.y>r.y+r.w-1.) return vec4(0.); return texture2D(B,(p-r.xy+o)/Q); }
+float rb(vec2 p,vec2 b,float r){ vec2 d=abs(p)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
+void main(){ vec4 c;
+ if(m==0){ vec3 k=texture2D(A,clamp(q/I,.0005,.9995)).rgb; float w=mix(368.,391.,clamp((q.y-655.)/400.,0.,1.)), i=1.-smoothstep(-10.,3.,rb(q-vec2(471.,857.),vec2(w,204.),64.)); k*=mix(1.,mix(.13,1.,uL),i); vec2 r=(q-vec2(470.,890.))/vec2(330.,200.); k+=vec3(1.,.5,.16)*exp(-dot(r,r))*i*uG*.5; r=(q-vec2(470.,860.))/vec2(640.,620.); k+=k*vec3(1.,.62,.25)*exp(-dot(r,r))*uG*.32; k=mix(k,k*vec3(.46,.24,.3)+vec3(.075,.008,.022),uE*smoothstep(1255.,1600.,q.y)); c=vec4(k,1.); }
+ else if(m==6){ vec2 d=q-vec2(470.,1120.); float a=atan(d.x,-d.y), r=length(d), v=.5+.5*sin(a*17.+uT*.35)*sin(a*9.7-uT*.22+1.3); v=mix(v,1.,.35)*smoothstep(1.15,.25,abs(a))*smoothstep(120.,330.,r)*smoothstep(1080.,300.,r)*smoothstep(1062.,980.,q.y); c=vec4(vec3(1.,.72,.36)*v*uA,0.); }
+ else if(m==1){ c=texture2D(B,t/Q)*uA; c.rgb*=s; if(uC>0.) c*=smoothstep(uC-2.,uC+2.,q.y); }
+ else if(m==5){ c=texture2D(B,t/Q); float o=texture2D(M,(q-vec2(176.,286.))/vec2(608.,158.)).r, k=smoothstep(0.,1.,clamp((uP*1.03-o)/.024,0.,1.)), d=(uP-o)/.03, a=exp(-d*d)*step(uP,.999)*uB, l=smoothstep(.35,.7,c.r); d=(q.x-q.y*.35-1000.+mod(uT*260.,2100.))/46.; c.rgb+=vec3(1.,.72,.3)*(a*l*.8+l*uE*(.10+.55*exp(-d*d))); c*=k; }
+ else { vec2 p=q-vec2(0.,uY); float S=sin(uS), C=cos(uS);
+  if(m==4){ vec2 e=(p-vec2(465.,1047.))/vec2(163.,91.); float r=length(e); e=vec2(e.x*C-e.y*S,e.x*S+e.y*C); c=texture2D(B,(vec2(1354.,800.)+e*146.)/Q)*smoothstep(1.,.985,r); }
+  else if(m==3){ float x=p.x-468., g=smoothstep(34.,96.,abs(x))*(1.-smoothstep(985.,1015.,p.y)); vec2 z=vec2(468.+mix(x,x/C,g),p.y+x/C*S*.545*g); c=at(z,vec4(236.,612.,460.,452.),vec2(736.,650.)); }
+  else { float x=p.x-477., y=752.-p.y, R=1./(196.*196.), N=1./(95.*95.), a=.7034*R+.2966*N, h=y*.4568*(N-R), k=(x*x+y*y*.2966)*R+y*y*.7034*N-1., D=max(h*h-a*k,0.); { float w=(sqrt(D)-h)/a, Y=y*.8387+w*.5446, Z=w*.8387-y*.5446, X=x*C-Z*S; Z=x*S+Z*C; c=at(vec2(477.+X,752.-Y*.8387+Z*.5446),vec4(280.,608.,392.,304.),vec2(330.,860.)); } }
+  c.rgb*=s*mix(.3,1.,uL); c.rgb+=c.rgb*vec3(1.,.6,.3)*uG*.22; c*=1.-smoothstep(1060.,1062.,q.y); }
+ gl_FragColor=c; }`;
+  const BOX_PEN=[[758,326],[757,329],[756,333],[755,337],[756,342],[755,348],[755,353],[755,358],[756,364],[756,369],[756,374],[757,380],[756,385],[755,390],[754,394],[753,399],[753,362],[752,309],[750,302],[748,307],[748,313],[750,316],[750,324],[742,352],[735,370],[732,371],[729,372],[726,372],[722,372],[717,371],[714,371],[710,371],[707,370],[703,370],[700,371],[697,371],[694,371],[690,373],[687,375],[684,380],[682,386],[679,390],[676,393],[673,394],[669,394],[664,393],[661,392],[657,390],[653,387],[650,386],[647,386],[644,386],[641,386],[637,386],[633,386],[629,386],[624,387],[619,391],[615,394],[611,395],[608,395],[604,394],[600,390],[598,386],[595,381],[592,379],[590,379],[588,379],[585,379],[583,379],[580,379],[577,381],[573,384],[566,389],[559,392],[551,390],[518,369],[489,348],[486,337],[489,333],[492,330],[497,328],[501,325],[506,324],[511,323],[516,324],[521,326],[525,328],[529,331],[533,335],[536,340],[538,345],[538,350],[538,356],[536,362],[534,366],[532,370],[528,375],[525,379],[521,382],[518,386],[514,389],[510,392],[506,395],[503,399],[499,402],[495,405],[491,409],[488,412],[486,415],[484,418],[476,420],[459,410],[413,378],[389,360],[386,359],[382,357],[379,358],[375,359],[372,360],[369,363],[366,366],[363,369],[362,373],[362,377],[363,380],[365,384],[368,387],[370,390],[370,393],[370,394],[370,395],[367,394],[363,393],[360,391],[357,389],[351,386],[338,383],[330,383],[327,382],[325,382],[322,382],[320,383],[317,385],[313,387],[307,392],[301,395],[297,397],[299,386],[316,343],[321,335],[320,338],[309,350],[287,372],[285,378],[286,383],[287,391],[284,399],[280,404],[275,410],[270,414],[265,418],[259,422],[253,424],[247,426],[241,427],[233,428],[231,416],[241,373],[251,339],[254,334],[253,340],[253,346],[253,352],[254,358],[254,365],[254,371],[254,377],[254,383],[253,389],[252,394],[249,397],[237,386],[222,371],[217,368],[215,368],[211,368],[206,370],[203,372],[199,376],[197,380],[198,384],[199,388],[203,391],[206,394],[209,396],[211,396],[214,396],[216,396],[218,395],[221,393]];
+  function boxPhoto(o={}){
+    const S=shell('صندوق الموسيقى','<canvas class="dw-fx" aria-hidden="true"></canvas>'+HAND+'<p class="dw-word" aria-live="polite"></p><p class="dw-hint">لحظة، الصندوق جاي</p><div class="dw-top"><p class="dw-hi">صباح الخير يا حبيبتي</p><p class="dw-sr">صندوق موسيقى بيه وردة حمرا، وجوه الغطا مكتوب: أحمد وعذراء، وبيناتهن قلب</p></div>'+END('ما أريد من الدنيا كلها<br>غير صوتج وضحكتج<b class="dw-hb">أحبج عذراء</b>'),o.onClose);
+    S.el.classList.add('dw-photo','dw-box');
+    const cv=S.cv, gl=cv.getContext('webgl',{antialias:true}), x2=gl?null:cv.getContext('2d'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), hand=S.el.querySelector('.dw-hand'), fire=Fire(), IW=942, IH=1910;
+    const IMG=['d11-box.jpg','d11-atlas.webp','d11-map.png'];
+    // مكان كل قطعة: س، ص، عرض، ارتفاع بالصورة، وبعدها مكانها بصورة القطع
+    const R={top:[15,418,905,642,0,0],in:[48,58,840,582,912,0],nm:[176,286,608,158,0,650],kr:[636,1200,306,256,0,816],bl:[280,608,392,304,330,860],gr:[236,612,460,452,736,650],ky:[664,1224,278,206,1204,960],dc:[0,0,300,300,1204,650]};
+    const TIP=['المسي المفتاح','افتحي الصندوق','المسي الوردة'], SPOT=[[850,1326],[474,1062],[477,790]];
+    let W,H,K,k,ox,oy,L=0,U,V,tex=[],im=[],g=0,st=0,kt=0,ot=0,rt=0,P=0,B=0,E=0,G=0,sw=0,ph=0,drag=0,dragT=0,px0=null,fin=0,rain=0,ticks=0,D=[],N=[],nn=0,heat=0;
+    const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; L=cv.offsetLeft; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=(H-IH*k)*.24; for(const c of [cv,fcv]){ c.width=W*K; c.height=H*K; } S.el.style.setProperty('--ny',(oy+1322*k).toFixed(1)+'px'); S.el.style.setProperty('--hy',(oy+1506*k).toFixed(1)+'px'); S.el.style.setProperty('--ty',(oy+296*k).toFixed(1)+'px'); }; size();
+    const at=(x,y)=>[ox+x*k,oy+y*k];
+    const load=loader(S,()=>{ if(!im[0]) hint.textContent='النت ضعيف، الصندوق بالطريق'; });
+    const addTex=i=>{ if(!gl||!im[i]) return; const n=gl.createTexture(), f=i===2?gl.NEAREST:gl.LINEAR; gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,n); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,i===1); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im[i]); for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,a,b); tex[i]=n; };
+    const setup=()=>{ if(!gl) return; const q=gl.createProgram(); for(const [t,c] of [[gl.VERTEX_SHADER,'attribute vec4 a; attribute float b; uniform vec2 uR,uO; uniform float uK; varying vec2 q,t; varying float s; void main(){ q=a.xy; t=a.zw; s=b; vec2 p=(q*uK+uO)/uR*2.-1.; gl_Position=vec4(p.x,-p.y,0.,1.); }'],[gl.FRAGMENT_SHADER,BOX_FS]]){ const s=gl.createShader(t); gl.shaderSource(s,c); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(q,s); } gl.linkProgram(q); gl.useProgram(q); V=[gl.createBuffer(),gl.createBuffer()]; gl.bindBuffer(gl.ARRAY_BUFFER,V[0]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,V[1]); const a=gl.getAttribLocation(q,'a'), b=gl.getAttribLocation(q,'b'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,4,gl.FLOAT,false,20,0); gl.enableVertexAttribArray(b); gl.vertexAttribPointer(b,1,gl.FLOAT,false,20,16); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.frontFace(gl.CW); U={}; for(const n of ['A','B','M','m','uR','uO','uK','uA','uL','uG','uE','uP','uB','uT','uY','uS','uC']) U[n]=gl.getUniformLocation(q,n); };
+    cv.addEventListener('webglcontextlost',e=>e.preventDefault()); cv.addEventListener('webglcontextrestored',()=>{ tex=[]; setup(); im.forEach((_,i)=>addTex(i)); });
+
+    /* الغطا مجسم حقيقي: وجهه من صورة الصندوق المسدود، وبطنه من صورة المفتوح، ويدور على المفصل */
+    const F=3000, CX=471, CY=835, AL=.906, TH=2.19, T0=.33, C1={y:543,z:7.35}, C2={y:632,z:7.57};
+    const back=(px,py,c,th,u,v)=>{ const e=th-AL, su=Math.sin(e), cu=Math.cos(e), Yh=(CY-c.y)*c.z/F, r=(CY-py)/F; if(u===null) u=(r*(c.z+v*su)-Yh-v*cu)/(su+r*cu); else v=(r*(c.z-u*cu)-Yh-u*su)/(cu-r*su); return [(px-CX)*(c.z-u*cu+v*su)/F,u,v]; };
+    const grid=(nx,ny,f)=>{ const p=[],ix=[]; for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++){ p.push(f(i/nx,j)); if(i<nx&&j<ny){ const a=j*(nx+1)+i, b=a+nx+1; ix.push(a,a+1,b,a+1,b+1,b); } } return {p,ix:new Uint16Array(ix),v:new Float32Array(p.length*5)}; };
+    const edge=x=>x<125?888+(x-22)*.485:x>815?938-(x-815)*.69:938;
+    const OUT=grid(48,18,(a,j)=>{ const [x0,y0,w,h,X,Y]=R.top, x=x0+a*w, e=edge(x), y=j<=14?y0+(e-y0)*j/14:e+(y0+h-e)*(j-14)/4, top=back(x,Math.min(y,e)+38,C1,0,null,T0), q=j<=14?top:back(x,y+38,C1,0,top[1],null); return [...q,x-x0+X,y-y0+Y,j>14?1:0]; });
+    const INN=grid(24,16,(a,j)=>{ const [x0,y0,w,h,X,Y]=R.in, x=x0+a*w, y=y0+h*j/16; return [...back(x,y,C2,TH,null,0),x-x0+X,y-y0+Y,0]; });
+    const D1=back(470,976,C1,0,null,T0)[1], D2=back(470,107,C2,TH,null,0)[1];
+    const pose=(m,th,inn)=>{ const e=th-AL, su=Math.sin(e), cu=Math.cos(e), h=ease(clamp(th/.75)), y=C1.y+(C2.y-C1.y)*h, z=C1.z+(C2.z-C1.z)*h, Yh=(CY-y)*z/F, a=clamp(th/AL), us=inn?1:1+(D2/D1-1)*ease(a), vs=1-ease(clamp((th-AL)/(TH-AL))), sh=inn?.42+.58*ease(clamp((th-AL)/(TH-AL))):1-.42*a, sw_=1+.18*Math.sin(a*3.1416)-.35*clamp((th-AL)/.8); m.p.forEach((p,i)=>{ const u=p[1]*us, v=p[2]*vs, Z=z-u*cu+v*su, j=i*5; m.v[j]=CX+F*p[0]/Z; m.v[j+1]=CY-F*(Yh+u*su+v*cu)/Z; m.v[j+2]=p[3]; m.v[j+3]=p[4]; m.v[j+4]=p[5]?sw_:sh; }); return m; };
+    const QI=new Uint16Array([0,1,2,1,3,2]);
+    const quad=(n,dx=0,dy=0,s=1)=>{ const [x,y,w,h,X,Y]=R[n]; return new Float32Array([x+dx,y+dy,X,Y,s, x+w+dx,y+dy,X+w,Y,s, x+dx,y+h+dy,X,Y+h,s, x+w+dx,y+h+dy,X+w,Y+h,s]); };
+    const box=(x0,y0,x1,y1,s=1)=>new Float32Array([x0,y0,0,0,s, x1,y0,0,0,s, x0,y1,0,0,s, x1,y1,0,0,s]);
+    const put=(m,v,ix=QI,u={})=>{ gl.uniform1i(U.m,m); for(const n in u) gl.uniform1f(U[n],u[n]); gl.bufferData(gl.ARRAY_BUFFER,v,gl.STREAM_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STREAM_DRAW); gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0); };
+    /* المفتاح: يرتفع، يطير للقفل، يدخل، ويلف */
+    const KA=-.49, KP=[685,1395], KR=[-30,36];
+    const keyAt=()=>{ const f=ease(clamp((kt-.12)/1.25)), i=ease(clamp((kt-1.4)/.4)), w=ease(clamp((kt-1.95)/.95)), lift=Math.sin(clamp(kt/1.4)*3.1416), a=KA+(1.5708-KA)*ease(clamp((kt-.2)/1.05)), x=KP[0]+KR[0]+(468-KP[0]-KR[0])*f, y=KP[1]+KR[1]+(1158-KP[1]-KR[1])*f-46*lift-58*i, c=Math.cos(w*3.1416), sb=(c<0?-1:1)*Math.max(Math.abs(c),.17); return {x,y,a,sa:(1+.1*lift)*(1-.2*f),sb:(1+.1*lift)*(1-.08*f)*sb,i,w}; };
+    const keyQuad=q=>{ const [x,y,w,h,X,Y]=R.ky, ca=Math.cos(KA), sa=Math.sin(KA), da=Math.cos(q.a), db=Math.sin(q.a), v=[]; for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]]){ const lx=x+i*w-KP[0], ly=y+j*h-KP[1], A=(lx*ca+ly*sa)*q.sa, B_=(-lx*sa+ly*ca)*q.sb; v.push(q.x+da*A-db*B_,q.y+db*A+da*B_,X+i*w,Y+j*h,1+.16*q.w*(1-q.w)*4); } return new Float32Array(v); };
+
+    const theta=()=>{ const u=clamp(ot/2.7), e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2; return TH*e+(u>=1?.022*Math.exp(-(ot-2.7)*3.2)*Math.sin((ot-2.7)*11):0); };
+    const wants=()=>!!im[2]&&!!im[1]&&(g===0||(g===1&&kt>3)||(g===2&&rt>1.9));
+    const tell=()=>{ if(!im[2]) return; const on=wants(); hand.classList.toggle('on',on); if(on) hint.textContent=TIP[g]; hint.classList.toggle('off',!on); };
+    (async()=>{ for(let i=0;i<3;i++){ const m=await load(IMG[i]); if(!S.el.isConnected) return; if(i===0) setup(); im[i]=m; addTex(i); if(i===2){ S.el.classList.add('ok'); tell(); } } })();
+    const say=s=>{ word.classList.remove('on'); void word.offsetWidth; word.textContent=s; word.classList.toggle('on',!!s); };
+    const dust=(x,y,n,v,up=0)=>{ if(!still) for(let i=0;i<n;i++){ const a=Math.random()*6.283, s=v*(.2+Math.random()); D.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-up,l:0,m:.7+Math.random()*1.3,r:.6+Math.random()*1.5}); } };
+    const act=()=>{ if(!wants()) return; try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){} const [x,y]=at(...SPOT[g]); dust(x,y,18,80); S.ch.note(g===0?784:g===1?523.3:1046.5,0,.07,.9); if(g===1){ o.onTouch&&o.onTouch(); S.el.classList.add('up'); } g++; tell(); };
+    const near=e=>{ const r=cv.getBoundingClientRect(), x=(e.clientX-r.left-ox)/k, y=(e.clientY-r.top-oy)/k, m=34/k; return g===0?Math.hypot(x-800,y-1355)<Math.max(170,m*2):g===1?x>10&&x<930&&y>450&&y<1290:Math.hypot((x-477)/(215+m),(y-800)/(230+m))<1; };
+    cv.onpointerdown=e=>{ px0=e.clientX; try{ cv.setPointerCapture(e.pointerId); }catch(_){} if(!wants()) return; if(near(e)) act(); else { hand.classList.remove('no'); void hand.offsetWidth; hand.classList.add('no'); } };
+    cv.onpointermove=e=>{ if(px0!==null&&g>2){ dragT=clamp(dragT+(e.clientX-px0)*.0045,-.3,.3); px0=e.clientX; } };
+    cv.onpointerup=cv.onpointercancel=()=>{ px0=null; dragT=0; if(g>1&&o.onTouch) o.onTouch(); };
+    S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); act(); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ g=kt=ot=rt=P=B=E=G=sw=ph=drag=dragT=fin=rain=ticks=0; D=[]; N=[]; word.classList.remove('on'); S.el.classList.remove('done','up'); tell(); };
+    const star=(x,y,r,a)=>{ fx.save(); fx.globalCompositeOperation='lighter'; fx.globalAlpha=a; const q=fx.createRadialGradient(x,y,0,x,y,r*1.5); q.addColorStop(0,'rgba(255,250,230,1)'); q.addColorStop(.18,'rgba(255,214,120,.8)'); q.addColorStop(.5,'rgba(255,150,40,.22)'); q.addColorStop(1,'rgba(255,130,20,0)'); fx.fillStyle=q; fx.beginPath(); fx.arc(x,y,r*1.5,0,7); fx.fill(); fx.fillStyle='rgba(255,236,180,.95)'; for(const [w,h] of [[r*2.5,r*.13],[r*.13,r*2.5]]){ fx.beginPath(); fx.moveTo(x-w,y); fx.quadraticCurveTo(x,y,x,y-h); fx.quadraticCurveTo(x,y,x+w,y); fx.quadraticCurveTo(x,y,x,y+h); fx.quadraticCurveTo(x,y,x-w,y); fx.fill(); } fx.restore(); };
+    // نوتة ذهبية تطلع من الصندوق
+    const tune=q=>{ const u=q.l/q.m, yy=(q.y-oy)/k, a=Math.min(1,u*5)*(1-Math.pow(u,3))*(1-.85*ease(clamp((560-yy)/90))), r=q.r; fx.save(); fx.translate(q.x+Math.sin(q.l*1.7+q.p)*14,q.y); fx.rotate(Math.sin(q.l*1.3+q.p)*.28); fx.globalAlpha=a; fx.shadowColor='rgba(70,10,20,.75)'; fx.shadowBlur=5; fx.fillStyle=fx.strokeStyle='#ffdf8e'; fx.lineWidth=r*.24; fx.lineCap='round'; const h=(x,y)=>{ fx.beginPath(); fx.ellipse(x,y,r*.62,r*.44,-.4,0,7); fx.fill(); }; if(q.d){ h(-r*.8,0); h(r*.8,-r*.2); fx.beginPath(); fx.moveTo(-r*.26,-r*.1); fx.lineTo(-r*.26,-r*2); fx.lineTo(r*1.34,-r*2.25); fx.lineTo(r*1.34,-r*.3); fx.stroke(); fx.lineWidth=r*.5; fx.beginPath(); fx.moveTo(-r*.2,-r*1.9); fx.lineTo(r*1.28,-r*2.13); fx.stroke(); } else { h(0,0); fx.beginPath(); fx.moveTo(r*.54,-r*.1); fx.lineTo(r*.54,-r*2.3); fx.quadraticCurveTo(r*.7,-r*1.6,r*1.4,-r*1.3); fx.stroke(); } fx.restore(); };
+    // بدون WebGL: نفس القطع بالرسم العادي
+    const flat=th=>{ x2.setTransform(K,0,0,K,0,0); x2.drawImage(im[0],ox,oy,IW*k,IH*k); if(!im[1]) return; const d=(n,dx=0,dy=0,a=1)=>{ const [x,y,w,h,X,Y]=R[n], [p,q]=at(x+dx,y+dy); x2.globalAlpha=a; x2.drawImage(im[1],X,Y,w,h,p,q,w*k,h*k); x2.globalAlpha=1; }, u=th/TH; if(u>0){ d('in',0,0,u); d('nm',0,0,P); d('gr',0,0,u); d('bl',0,0,u); } if(u<1) d('top',0,38,1-u); if(kt<=0){ d('kr',...KR); d('ky',...KR); } };
+    S.run((t,dt)=>{ if(!im[0]) return; const f=still?4:1, d=dt*f; st+=d; const w0=wants();
+      if(g>0) kt+=d; if(g>1) ot+=d; if(g>1&&ot>1.25) rt+=d;
+      const th=g>1?theta():0, Lt=ease(clamp((th-.35)/1.5)), rise=1-Math.pow(1-clamp(rt/2.1),3), riseY=230*(1-rise), q=keyAt();
+      if(kt>1.95&&kt<3.1){ const n=Math.floor((kt-1.95)/.12); if(n>ticks&&ticks<7){ ticks=n; S.ch.note(1750+(n%2)*260,0,.035,.05); S.ch.note(620,0,.05,.07); } }
+      if(kt-d<2.95&&kt>=2.95&&g===1){ const [x,y]=at(468,1124); S.ch.note(392,0,.1,.5); S.ch.note(1174.7,.07,.08,1.4); fire.burst(x,y,34,.5); dust(x,y,26,70); say('قلبي مقفول، وإنتِ مفتاحه'); }
+      if(ot-d<1.2&&ot>=1.2){ say('وكل ما ينفتح، يغني اسمج'); }
+      G+=((g>1?(ot<2.4?ease(clamp((th-.2)/1.1)):.42):0)-G)*Math.min(1,d*2.4);
+      if(g>2){ sw=Math.min(1,sw+d/2.4); ph+=d; if(ph>.7&&P<1){ const was=P; P=Math.min(1,P+d*.135); B=1; if(was<.38&&P>=.38) say('وأحلى وردة بيه… إنتِ'); } else if(P>=1) B=Math.max(0,B-d*3); if(P>=1){ fin+=d; E=Math.min(1,E+d/1.4); if(!rain){ rain=1; const [x,y]=at(481,378); fire.burst(x,y,120,1.05*Math.min(1.2,W/390),true); S.ch.chord(); } if(fin>1.9&&!S.el.classList.contains('done')){ S.el.classList.add('done'); word.classList.remove('on'); } } }
+      drag+=(dragT-drag)*Math.min(1,dt*7); const A=still?0:clamp(.27*Math.sin(ph*.95)*ease(sw)+drag,-.42,.42);
+      if(!w0&&wants()) tell();
+      if(gl){ if(!U||gl.isContextLost()) return; gl.viewport(0,0,cv.width,cv.height); ['A','B','M'].forEach((n,i)=>{ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D,tex[i]||tex[0]); gl.uniform1i(U[n],i); }); gl.uniform2f(U.uR,cv.width,cv.height); gl.uniform2f(U.uO,ox*K,oy*K); gl.uniform1f(U.uK,k*K); gl.uniform1f(U.uT,still?0:t%900); gl.disable(gl.CULL_FACE);
+        const hot=im[2]&&heat<4; if(hot){ const w={uA:1,uC:0,uP:.5,uB:1,uL:1,uG:1,uE:1,uY:0,uS:.1}; for(const m of [2,3,4,6]) put(m,box(240,590,714,1064),QI,w); put(5,quad('nm'),QI,w); gl.enable(gl.CULL_FACE); put(1,pose(INN,2,true).v,INN.ix,w); gl.disable(gl.CULL_FACE); }
+        put(0,box(-2,-2,IW+2,IH+2),QI,{uL:Lt,uG:G,uE:E,uA:1,uC:0,uP:P,uB:B,uY:riseY,uS:A});
+        if(im[2]){ const lid=()=>{ gl.enable(gl.CULL_FACE); if(th>.6) put(1,pose(INN,th,true).v,INN.ix); if(P>0) put(5,quad('nm')); put(1,pose(OUT,th,false).v,OUT.ix); gl.disable(gl.CULL_FACE); }, rose=()=>{ if(g<2) return; put(4,box(290,940,640,1064,1)); put(3,box(226,600,706,1064)); put(2,box(240,590,714,1064)); };
+          if(th>AL){ lid(); rose(); } else { rose(); lid(); }
+          const ry=ease(clamp((ot-.55)/1.2))*(ot<2.6?1:Math.max(.26,1-(ot-2.6)*.45)); if(g>1&&ry>0&&!still) put(6,box(-2,-2,IW+2,1064),QI,{uA:ry*.34});
+          const lf=clamp(1-kt/.55); if(lf>0) put(1,quad('kr',KR[0]+(1-lf)*26,KR[1]+(1-lf)*34),QI,{uA:lf}); put(1,keyQuad(q),QI,{uA:1,uC:q.i>0?1116:0}); } }
+      else flat(th);
+      fx.setTransform(K,0,0,K,0,0); fx.clearRect(0,0,W,H);
+      // شريط ذهب يدور حوالي الوردة
+      if(g>2&&!still){ const n=54; for(let i=0;i<n;i++){ const u=i/n, a=u*9.4+ph*.85, R_=292-70*u, X=470+Math.cos(a)*R_, Y=985-u*330+Math.sin(a)*(74-20*u), b=Math.sin(a)<0; if(b&&Math.hypot((X-477)/205,(Y-755)/150)<1) continue; const [x,y]=at(X,Y), v=ease(sw)*(b?.4:1)*(.45+.55*Math.sin(t*3.1+i*2.4)**2); fx.globalAlpha=v; fx.fillStyle=i%7===0?'#fff3cf':'#ffc861'; fx.beginPath(); fx.arc(x,y,i%7===0?2:1.15,0,7); fx.fill(); if(i%7===0) star(x,y,4.2,v*.8); } fx.globalAlpha=1; }
+      if(im[2]&&heat<4){ heat++; for(const r of [9,4.2]) star(W*.5,H*.4,r,.006); star(-12.5,H*.4,9,1); star(.5,.5,.8,1); tune({x:W*.5,y:H*.4,l:.01,m:9,r:7,p:0,d:1}); tune({x:W*.5,y:H*.4,l:.01,m:9,r:7,p:0}); }
+      if(P>0&&P<1&&B>0){ const p=BOX_PEN[Math.min(200,Math.round(P*200))], [x,y]=at(p[0],p[1]); star(x,y,9,B); dust(x,y,2,26); }
+      if(wants()){ const [x,y]=at(...SPOT[g]); hand.style.transform='translate('+(L+x).toFixed(1)+'px,'+(y+3).toFixed(1)+'px)'; const u=(t%1.5)/1.5; if(!still) for(const v of [u-.3,u-.48]) if(v>0&&v<.52){ const a=1-v/.52; fx.lineWidth=2.6; fx.strokeStyle='rgba(255,240,200,'+a+')'; fx.beginPath(); fx.arc(x,y,8+(1-a)*32,0,7); fx.stroke(); } }
+      if(g>1&&ot>1.6&&!still){ nn-=dt; if(nn<=0){ nn=.75+Math.random()*.7; const [x,y]=at(300+Math.random()*340,900); N.push({x,y,vy:-(34+Math.random()*22),l:0,m:4.6+Math.random()*1.6,r:6.5+Math.random()*3.5,p:Math.random()*6,d:Math.random()<.45}); dust(x,y,3,14,26); } }
+      for(let i=N.length;i--;){ const n=N[i]; n.l+=dt; if(n.l>n.m){ N.splice(i,1); continue; } n.y+=n.vy*dt; tune(n); }
+      fx.save(); fx.globalCompositeOperation='lighter';
+      for(let i=D.length;i--;){ const p=D[i]; p.l+=dt; if(p.l>p.m){ D.splice(i,1); continue; } const v=Math.pow(.16,dt); p.vx*=v; p.vy=p.vy*v+16*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; const a=1-p.l/p.m; fx.fillStyle='rgba(255,'+(196+a*50|0)+','+(90+a*120|0)+','+a+')'; fx.beginPath(); fx.arc(p.x,p.y,p.r*(.5+a*.6),0,7); fx.fill(); }
+      fx.restore(); fire.draw(fx,dt);
+    },size);
+    new MutationObserver((m,ob)=>{ if(!S.el.isConnected){ ob.disconnect(); const e=gl&&gl.getExtension('WEBGL_lose_context'); e&&e.loseContext(); } }).observe(document.body,{childList:true});
+    return S;
+  }
+  return {boxPhoto,starPhoto,cupPhoto,safePhoto,birdPhoto,candlePhoto,sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
 })();
