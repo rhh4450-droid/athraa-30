@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=30"></script>
+<script src="dawn.js?v=31"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -575,8 +575,8 @@ const DAYS = {
  8:{t:'شموع باسمنا', type:'candles', full:'candlePhoto', audio:'media/d08-candles.mp3', img:['d08-cand-off.jpg','d08-cand-on.jpg','d08-cand-map.png']},
  9:{t:'الخزنة', type:'safe', full:'safePhoto', audio:'media/d09-safe.mp3', img:['d09-safe-a.jpg','d09-safe-b.jpg','d09-safe-m.jpg'], closed:'media/d09-safe-closed.jpg', open:'media/d09-safe-open.jpg', code:'1903', knob:[49.4,47.8,9.8], hint:'الرمز أربع أرقام', letter:'كل شي غالي عندي حطيته بخزنة…<br>إلا إنتِ،<br>حطيتج بقلبي وقفلت عليج.', line:'المفتاح وياج من زمان…<br>بس إنتِ ما تدرين'},
  10:{t:'سما النجوم', type:'stars10', full:'starPhoto', audio:'media/d10-stars.mp3', img:['d10-stars.jpg','d10-stars-glow.jpg','d10-stars-map.png']},
- 11:{t:'أشياء تعجبني بيج', type:'traits', items:['عيونج','ضحكتج','خجلج من أباوعج','صوتج','حنانج','قلبج اللي حبّني'], end:'وأحبج بكل هذني… وبكل اللي بعده'},
- 12:{t:'قسيمة', type:'coupon', title:'قسيمة حضن', text:'حضن طويل وقت ما تريدين، وبدون ما تگولين ليش', foot:'صالحة كل يوم، وما إلها تاريخ انتهاء'},
+ 11:{t:'قفل الحب', type:'lock12', full:'lockPhoto', audio:'media/d13-lock.mp3', img:['d13-lock.jpg','d13-key.png']},
+ 12:{t:'الكرة الزجاجية', type:'globe11', full:'globePhoto', audio:'media/d12-globe.mp3', img:['d12-globe.jpg']},
  13:{t:'رسالة بزجاجة', type:'image', src:'media/d13-bottle.jpg', alt:'حوت ذهبي يطلع من البحر وبحلگه زجاجة بيها رسالة', line:'الحوت قطع البحر كله حتى يوصلج رسالة وحدة: أحبج'},
  14:{t:'شكد تعرفيني؟', type:'quiz', qs:[
    {q:'أحمد مواليد يوم شكد؟', a:['5/5','19/3','1/1'], ok:1},
@@ -616,7 +616,7 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 10; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const HOLD = 11; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
 const ASK_HOLD = 9; // آخر سؤال مفتوح. 0 = يمشي عادي
 const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
