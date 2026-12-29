@@ -207,6 +207,21 @@ const DAWN = (() => {
 .dw-lock .dw-btns{position:static}
 .dw-lock .dw-end button{min-height:44px;padding:10px 24px}
 .dw-lock .dw-end button.g{background:rgba(24,10,4,.82)}
+.dw-kite{--w:100vw;background:#8d86ab;touch-action:none}
+@media(min-aspect-ratio:3/4){.dw-kite{--w:min(100vw,54vh)}}
+.dw-kite canvas{height:100%;touch-action:none}
+.dw-kite .dw-top{top:max(5%,calc(env(safe-area-inset-top) + 56px));opacity:0;transform:none;transition:opacity .7s}
+.dw-kite.ok .dw-top{opacity:1}
+.dw-kite.up .dw-top{opacity:0}
+.dw-kite .dw-hi{font-size:clamp(28px,calc(var(--w)*.092),46px);color:#fff8ee;text-shadow:0 1px 3px rgba(52,26,70,.95),0 0 22px rgba(70,30,80,.85)}
+.dw-kite .dw-word{top:max(5%,calc(env(safe-area-inset-top) + 56px));left:14px;right:14px;font-size:clamp(26px,calc(var(--w)*.08),40px);line-height:1.5;color:#fff6dd;text-shadow:0 1px 3px rgba(44,20,62,.98),0 0 20px rgba(60,26,74,.95),0 0 6px rgba(44,20,62,.8)}
+.dw-kite .dw-hint{bottom:max(40px,calc(env(safe-area-inset-bottom) + 26px));color:#fff;text-shadow:0 1px 3px rgba(20,8,10,.98),0 0 18px rgba(20,8,10,.98),0 0 6px rgba(20,8,10,.9)}
+.dw-kite .dw-end{top:auto;bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px));padding:0;opacity:0;pointer-events:none;transition:opacity .2s}
+.dw-kite.done .dw-end{opacity:1;pointer-events:auto;transition:opacity 1s .2s}
+.dw-kite .dw-end::before,.dw-kite .dw-end p{display:none}
+.dw-kite .dw-btns{position:static}
+.dw-kite .dw-end button{min-height:44px;padding:10px 24px}
+.dw-kite .dw-end button.g{background:rgba(34,14,24,.82)}
 `;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
@@ -1484,5 +1499,104 @@ void main(){ vec4 c;
     },size);
     return S;
   }
-  return {globePhoto,lockPhoto,boxPhoto,starPhoto,cupPhoto,safePhoto,birdPhoto,candlePhoto,sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
+  /* ========== فجر 30: الطيارة الورقية: تلمسها وتسحبها فتطير ويا إصبعها، وذيلها يترك أثر ذهب يصير أساميهم بالسما ========== */
+  function kitePhoto(o={}){
+    const S=shell('الطيارة الورقية','<canvas class="dw-fx" aria-hidden="true"></canvas>'+HAND+'<p class="dw-word" aria-live="polite"></p><p class="dw-hint">لحظة، الطيارة جاية</p><div class="dw-top"><p class="dw-hi">صباح الخير يا حبيبتي</p><p class="dw-sr">طيارة ورقية على شكل قلب فوگ بغداد وقت الفجر. المسيها واسحبيها بإصبعج حتى تطير</p></div>'+END(''),o.onClose);
+    S.el.classList.add('dw-photo','dw-kite');
+    const cv=S.cv, x2=cv.getContext('2d'), fcv=S.el.querySelector('.dw-fx'), fx=fcv.getContext('2d'), word=S.el.querySelector('.dw-word'), hint=S.el.querySelector('.dw-hint'), hand=S.el.querySelector('.dw-hand'), fire=Fire();
+    // مقاسات الصورة: السما 960×1696، وقلب الطيارة 511×497 ومركزه (284,243) ورأسه السفلي (442,492)
+    const IW=960, IH=1696, KC=[284,243], KT=[442,492], A0=Math.atan2(KT[1]-KC[1],KT[0]-KC[0]), HOME=[423,515], END_AT=[590,520], NAME_AT=[480,1185];
+    const SAY=['هاي طيارتنا… طيريها بإيدج','وين ما تروحين، گلبي وياج','حتى السما كتبت اسمج ويا اسمي'];
+    const N=24, SEG=23, ROPE=[];
+    let W,H,K,k,ox,oy,L=0,wb=0,sky=null,kite=null,st=0,age=0,flown=0,idle=0,down=false,mid=false,nameT=-1,fin=false;
+    let P=[...HOME], V=[0,0], T=[...HOME], ang=A0, sc=1, D=[], names=null, parts=[];
+    const at=(x,y)=>[ox+x*k,oy+y*k];
+    const load=loader(S,()=>{ if(!sky) hint.textContent='النت ضعيف، الطيارة بالطريق'; });
+    const tipOf=()=>{ const r=Math.hypot(KT[0]-KC[0],KT[1]-KC[1])*sc*.985; return [P[0]+Math.cos(ang)*r,P[1]+Math.sin(ang)*r]; };
+    const rope=(t,dt,wind)=>{ const [hx,hy]=tipOf(); ROPE[0].x=hx; ROPE[0].y=hy;
+      for(let i=1;i<N;i++){ const p=ROPE[i], vx=(p.x-p.px)*.9, vy=(p.y-p.py)*.9; p.px=p.x; p.py=p.y; const u=i/N;
+        p.x+=vx+wind*(Math.sin(t*3.1-i*.42)*330*u+170)*dt*dt; p.y+=vy+(430+wind*Math.cos(t*2.3-i*.5)*260*u)*dt*dt; }
+      for(let n=0;n<14;n++){ ROPE[0].x=hx; ROPE[0].y=hy; for(let i=1;i<N;i++){ const a=ROPE[i-1], b=ROPE[i], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1, m=(d-SEG)/d; if(i===1){ b.x-=dx*m; b.y-=dy*m; } else { a.x+=dx*m*.35; a.y+=dy*m*.35; b.x-=dx*m*.65; b.y-=dy*m*.65; } } } };
+    const hang=()=>{ const [hx,hy]=tipOf(); ROPE.length=0; let x=hx, y=hy; for(let i=0;i<N;i++){ ROPE.push({x,y,px:x,py:y}); const a=.55+i*.075+Math.sin(i*.33)*.25; x+=Math.cos(a)*SEG; y+=Math.sin(a)*SEG; } };
+    hang();
+    const paint=()=>{ if(!sky) return; x2.setTransform(K,0,0,K,0,0); x2.drawImage(sky,ox,oy,IW*k,IH*k); };
+    const size=()=>{ K=Math.min(devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; L=cv.offsetLeft; k=Math.max(W/IW,H/IH); ox=(W-IW*k)/2; oy=H-IH*k; wb=word.offsetTop+parseFloat(getComputedStyle(word).fontSize)*1.5; for(const c of [cv,fcv]){ c.width=W*K; c.height=H*K; } paint(); };
+    size();
+    const GLOW=(()=>{ const c=document.createElement('canvas'); c.width=c.height=48; const q=c.getContext('2d'), g=q.createRadialGradient(24,24,0,24,24,24); g.addColorStop(0,'rgba(255,255,240,1)'); g.addColorStop(.22,'rgba(255,226,140,.95)'); g.addColorStop(1,'rgba(255,170,40,0)'); q.fillStyle=g; q.fillRect(0,0,48,48); return c; })();
+    const heartPath=(q,s)=>{ q.beginPath(); q.moveTo(0,s*.95); q.bezierCurveTo(-s*1.55,-s*.05,-s*.8,-s*1.2,0,-s*.38); q.bezierCurveTo(s*.8,-s*1.2,s*1.55,-s*.05,0,s*.95); q.closePath(); };
+    // الأسامي: ذهب على حافة غامگة حتى تنقرا فوگ السما، ونقطها هدف ذرات الأثر
+    const makeNames=()=>{ const w=760, h=230, c=document.createElement('canvas'); c.width=w*2; c.height=h*2; const q=c.getContext('2d'); q.scale(2,2); q.direction='rtl'; q.textAlign='center'; q.textBaseline='middle'; q.font='700 148px "Aref Ruqaa",Amiri,serif';
+      const a='أحمد', b='عذراء', wa=q.measureText(a).width, wb=q.measureText(b).width, hw=92, gap=22, tot=wa+wb+hw+gap*2, z=Math.min(1,(w-30)/tot);
+      const lay=draw=>{ q.save(); q.translate(w/2,h/2); q.scale(z,z); let x=tot/2; draw(a,x-wa/2,false); x-=wa+gap; draw(null,x-hw/2,true); x-=hw+gap; draw(b,x-wb/2,false); q.restore(); };
+      const gold=()=>{ const g=q.createLinearGradient(0,-70,0,80); g.addColorStop(0,'#fff6c8'); g.addColorStop(.45,'#ffd76a'); g.addColorStop(.75,'#d99a24'); g.addColorStop(1,'#ffe39a'); return g; };
+      lay((s,x,isH)=>{ q.lineJoin='round'; q.shadowColor='rgba(60,8,30,.65)'; q.shadowBlur=26; q.strokeStyle='rgba(78,14,30,.96)'; q.lineWidth=11; if(isH){ q.save(); q.translate(x,6); heartPath(q,44); q.stroke(); q.shadowBlur=0; q.fillStyle='#e0132f'; q.fill(); q.lineWidth=3.5; q.strokeStyle='#ffd76a'; q.stroke(); q.restore(); } else { q.strokeText(s,x,-6); q.shadowBlur=0; q.fillStyle=gold(); q.fillText(s,x,-6); } });
+      const m=document.createElement('canvas'); m.width=w; m.height=h; const mq=m.getContext('2d'); mq.drawImage(c,0,0,w,h); const d=mq.getImageData(0,0,w,h).data, pts=[];
+      for(let y=2;y<h;y+=5) for(let x=2;x<w;x+=5){ const i=(y*w+x)*4; if(d[i+3]>200&&d[i]>170&&d[i+1]>110) pts.push([x-w/2,y-h/2]); }
+      return {c,w,h,pts}; };
+    (document.fonts&&document.fonts.load?document.fonts.load('700 148px "Aref Ruqaa"','أحمد عذراء').catch(()=>{}):Promise.resolve()).then(()=>{ names=makeNames(); });
+    const say=s=>{ word.classList.remove('on'); void word.offsetWidth; word.textContent=s; word.classList.add('on'); };
+    const tell=()=>{ hand.classList.toggle('on',!!kite&&st===0); if(kite) hint.textContent=st===0?'المسي الطيارة':'اسحبيها ويا إصبعج'; hint.classList.toggle('off',st>1); };
+    (async()=>{ for(const [i,n] of ['d14-sky.jpg','d14-kite.png'].entries()){ const m=await load(n); if(!S.el.isConnected) return; if(i) kite=m; else { sky=m; paint(); } } S.el.classList.add('ok'); tell(); })();
+    const start=()=>{ if(st||!kite) return; st=1; age=0; try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){} o.onTouch&&o.onTouch(); S.el.classList.add('up'); say(SAY[0]); V=[-60,-170]; tell(); };
+    const local=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left-ox)/k,(e.clientY-r.top-oy)/k]; };
+    // هدف الطيارة: فوگ الإصبع حتى ما تغطيها
+    const aim=(x,y)=>{ const xa=(0-ox)/k+262*sc, xb=(W-ox)/k-262*sc, ya=(wb+24-oy)/k+250*sc, yb=(H-oy)/k-560; T=[clamp(x,Math.min(xa,480),Math.max(xb,480)),clamp(y-220,ya,Math.max(ya,yb))]; };
+    cv.onpointerdown=e=>{ const [x,y]=local(e); if(st===0){ if(!kite) return; if(Math.hypot(x-P[0],y-P[1])<330){ start(); down=true; aim(x,y+90); } else { hand.classList.remove('no'); void hand.offsetWidth; hand.classList.add('no'); } return; } o.onTouch&&o.onTouch(); down=true; idle=0; aim(x,y); try{ cv.setPointerCapture(e.pointerId); }catch(_){} if(fin) for(let i=0;i<14;i++) D.push({x:x+(Math.random()-.5)*60,y:y+(Math.random()-.5)*60,l:0,m:.7+Math.random()*.6,r:10+Math.random()*16,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90}); };
+    cv.onpointermove=e=>{ if(st&&down){ const [x,y]=local(e); idle=0; aim(x,y); } };
+    cv.onpointerup=cv.onpointercancel=cv.onpointerleave=()=>{ down=false; };
+    S.el.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===S.el){ e.preventDefault(); start(); } });
+    S.el.querySelector('.dw-close').onclick=S.close;
+    S.el.querySelector('.dw-again').onclick=()=>{ st=age=flown=idle=0; down=mid=fin=false; nameT=-1; P=[...HOME]; V=[0,0]; T=[...HOME]; ang=A0; sc=1; D=[]; parts=[]; hang(); word.classList.remove('on'); S.el.classList.remove('done','up'); tell(); };
+    const drawString=()=>{ const ax=IW*.66, ay=(H-oy)/k+40, cx=P[0]+Math.cos(ang)*40, cy=P[1]+Math.sin(ang)*40, [x0,y0]=at(cx,cy), [x1,y1]=at(ax,ay), [mx,my]=at((cx+ax)/2+90+(st?V[0]*.12:0),(cy+ay)/2+110);
+      fx.strokeStyle='rgba(255,250,240,.82)'; fx.lineWidth=Math.max(1,2.6*k); fx.beginPath(); fx.moveTo(x0,y0); fx.quadraticCurveTo(mx,my,x1,y1); fx.stroke(); };
+    const drawTail=t=>{ const q=ROPE.map(p=>at(p.x,p.y)); fx.lineCap=fx.lineJoin='round';
+      for(const [w,c] of [[9,'#a20c22'],[4.5,'#f0243f']]){ fx.strokeStyle=c; fx.lineWidth=w*k*sc; fx.beginPath(); fx.moveTo(q[0][0],q[0][1]); for(let i=1;i<N-1;i++) fx.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2); fx.lineTo(q[N-1][0],q[N-1][1]); fx.stroke(); }
+      const u=k*sc;
+      for(let i=4;i<N;i+=4){ const [x,y]=q[i], a=Math.atan2(y-q[i-1][1],x-q[i-1][0]), w=st?Math.sin(t*9+i)*.3:0;
+        fx.save(); fx.translate(x,y); fx.rotate(a-1.5708+w);
+        // فيونكة: طرفين متدلين ثم جناحين مليانين ثم قلب ذهب
+        fx.strokeStyle='#c90f28'; fx.lineWidth=6.5*u; for(const z of [-1,1]){ fx.beginPath(); fx.moveTo(0,4*u); fx.quadraticCurveTo(z*4*u,24*u,z*(17+w*18)*u,40*u); fx.stroke(); }
+        for(const z of [-1,1]){ fx.beginPath(); fx.moveTo(0,0); fx.bezierCurveTo(z*14*u,-7*u,z*28*u,-27*u,z*40*u,-18*u); fx.quadraticCurveTo(z*33*u,-1*u,z*42*u,16*u); fx.bezierCurveTo(z*28*u,24*u,z*14*u,8*u,0,0); fx.closePath(); fx.fillStyle=z<0?'#ee1a34':'#d5102b'; fx.fill(); fx.strokeStyle='rgba(120,6,20,.7)'; fx.lineWidth=1.4*u; fx.stroke(); }
+        const g=fx.createLinearGradient(-14*u,-14*u,14*u,14*u); g.addColorStop(0,'#fff1b8'); g.addColorStop(.5,'#e8ae34'); g.addColorStop(1,'#9c6a10'); fx.fillStyle=g; heartPath(fx,13*u); fx.fill(); fx.restore(); }
+      // شريطين طايرين بآخر الذيل
+      const [ex,ey]=q[N-1], a=Math.atan2(ey-q[N-4][1],ex-q[N-4][0]);
+      for(const z of [-1,1]){ const v=a+z*.42, r=84*u, w=(st?Math.sin(t*7+z*2)*15:z*9)*u, nx=-Math.sin(v), ny=Math.cos(v); fx.strokeStyle=z<0?'#ee1a34':'#c90f28'; fx.lineWidth=6.5*u; fx.beginPath(); fx.moveTo(ex,ey); fx.bezierCurveTo(ex+Math.cos(v)*r*.34+nx*w,ey+Math.sin(v)*r*.34+ny*w,ex+Math.cos(v)*r*.68-nx*w,ey+Math.sin(v)*r*.68-ny*w,ex+Math.cos(v)*r,ey+Math.sin(v)*r); fx.stroke(); } };
+    const drawKite=()=>{ const [x,y]=at(P[0],P[1]); fx.save(); fx.translate(x,y); fx.rotate(ang-A0); fx.scale(sc*k,sc*k); fx.drawImage(kite,-KC[0],-KC[1]); fx.restore(); };
+    const gather=()=>{ if(!names) return false; const src=D.filter(d=>d.trail), [nx,ny]=NAME_AT, pts=names.pts, step=Math.max(1,Math.ceil(pts.length/760));
+      parts=[]; for(let i=0;i<pts.length;i+=step){ const [px,py]=pts[i], s=src.length?src[(i*7)%src.length]:ROPE[i%N];
+        parts.push({x0:s.x+(Math.random()-.5)*90,y0:s.y+(Math.random()-.5)*90,tx:nx+px,ty:ny+py,d:(1-(px+names.w/2)/names.w)*1.3+Math.random()*.25,r:7+Math.random()*7,c:(Math.random()-.5)*260}); }
+      D=D.filter(d=>!d.trail); return true; };
+    S.run((t,dt)=>{ if(!kite) return; const fast=still?5:1;
+      if(st){ age+=dt*fast; if(down) idle=0; else idle+=dt;
+        // إذا تركتها، تحوم وحدها
+        const home=st>=2&&!down, sway=!down&&st===1;
+        const gx=home?END_AT[0]+Math.sin(t*.9)*40:T[0]+(sway?Math.sin(t*1.15)*55:0), gy=home?END_AT[1]+Math.sin(t*1.7)*26:T[1]+(sway?Math.sin(t*2.1)*36:0);
+        const G=home?7:26, C=home?4.6:7.2;
+        V[0]+=((gx-P[0])*G-V[0]*C)*dt; V[1]+=((gy-P[1])*G-V[1]*C)*dt; P[0]+=V[0]*dt; P[1]+=V[1]*dt;
+        sc+=((st>=2?.66:.78)-sc)*Math.min(1,dt*1.4);
+        const want=A0+clamp(-V[0]/1300,-.5,.5)+Math.sin(t*2.6)*.07; ang+=(want-ang)*Math.min(1,dt*5);
+        rope(t,dt,1);
+        const sp=Math.hypot(V[0],V[1]);
+        if(st===1){ flown+=Math.min(sp,900)*dt*(down?1:.45)*fast; if(idle>6) T=[480+Math.sin(t*1.3)*220,620+Math.cos(t*1.9)*150]; }
+        // أثر الذهب من آخر الذيل
+        if(!still&&st===1&&Math.random()<Math.min(1,dt*(14+sp*.08))){ const e=ROPE[N-1-(Math.random()*9|0)]; D.push({x:e.x+(Math.random()-.5)*36,y:e.y+(Math.random()-.5)*36,l:0,m:5.5,r:8+Math.random()*13,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,trail:true}); }
+        if(st===1&&!mid&&(flown>1100||age>8)){ mid=true; say(SAY[1]); hint.classList.add('off'); }
+        if(st===1&&((flown>2600&&age>9)||age>17)&&gather()){ st=2; nameT=0; word.classList.remove('on'); tell(); try{ S.ch.chord(); }catch(_){} }
+        if(st===2){ nameT+=dt*fast; if(nameT>3.3){ st=3; fin=true; say(SAY[2]); const [x,y]=at(NAME_AT[0],NAME_AT[1]-10); fire.burst(x,y,90,.85*Math.min(1,W/390),true); } }
+        else if(st===3){ nameT+=dt*fast; if(nameT>5.2&&!S.el.classList.contains('done')) S.el.classList.add('done'); if(!still&&Math.random()<dt*9) D.push({x:NAME_AT[0]+(Math.random()-.5)*720,y:NAME_AT[1]+(Math.random()-.5)*170,l:0,m:.9+Math.random()*.6,r:9+Math.random()*12,vx:0,vy:-18}); }
+      }
+      fx.setTransform(K,0,0,K,0,0); fx.clearRect(0,0,W,H);
+      // أثر الذهب
+      fx.save(); fx.globalCompositeOperation='lighter'; for(let i=D.length;i--;){ const d=D[i]; d.l+=dt; if(d.l>d.m){ D.splice(i,1); continue; } d.x+=d.vx*dt; d.y+=d.vy*dt; const a=clamp(d.l*5)*(1-d.l/d.m), [x,y]=at(d.x,d.y), r=d.r*k*(.75+.25*Math.sin(t*8+i)); fx.globalAlpha=a; fx.drawImage(GLOW,x-r,y-r,r*2,r*2); } fx.restore();
+      drawString(); drawTail(t); drawKite();
+      // الأسامي: الذرات تتجمع ثم تظهر الحروف ذهب
+      if(st>=2&&names){ const solid=clamp((nameT-2.3)/1);
+        if(solid>0){ const [x,y]=at(NAME_AT[0]-names.w/2,NAME_AT[1]-names.h/2); fx.globalAlpha=solid; fx.drawImage(names.c,x,y,names.w*k,names.h*k); fx.globalAlpha=1; }
+        if(solid<1){ fx.save(); fx.globalCompositeOperation='lighter'; fx.globalAlpha=1-solid; for(const p of parts){ const u=ease(clamp((nameT-p.d)/1.1)), x=p.x0+(p.tx-p.x0)*u+Math.sin(u*3.1416)*p.c, y=p.y0+(p.ty-p.y0)*u-Math.sin(u*3.1416)*120, [X,Y]=at(x,y), r=p.r*k*(1.5-.5*u); fx.drawImage(GLOW,X-r,Y-r,r*2,r*2); } fx.restore(); } }
+      if(st===0){ const [x,y]=at(P[0]+20,P[1]+40); hand.style.transform='translate('+(L+x).toFixed(1)+'px,'+y.toFixed(1)+'px)'; if(!still){ const u=(t%1.5)/1.5; for(const v of [u-.3,u-.48]) if(v>0&&v<.52){ const a=1-v/.52; fx.lineWidth=2.6; fx.strokeStyle='rgba(255,255,255,'+a+')'; fx.beginPath(); fx.arc(x,y-4,8+(1-a)*34,0,7); fx.stroke(); } } }
+      fire.draw(fx,dt);
+    },size);
+    return S;
+  }
+  return {kitePhoto,globePhoto,lockPhoto,boxPhoto,starPhoto,cupPhoto,safePhoto,birdPhoto,candlePhoto,sky,sunrise,rose,rosePhoto,sunPhoto,winPhoto,witherPhoto,bloomPhoto,lanternPhoto,pearlPhoto};
 })();

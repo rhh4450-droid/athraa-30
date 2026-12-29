@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=31"></script>
+<script src="dawn.js?v=32"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -673,7 +673,8 @@ const DAWNS = [
   {day:26, key:'dawn26', fn:'pearlPhoto', name:'الصدفة واللؤلؤة', img:['d08-pearl-1','d08-map','d08-pearl-2','d08-names'], music:'media/d08-pearl.mp3', loop:true},
   {day:27, key:'dawn27', fn:'birdPhoto', name:'البلبل', img:['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp','d09-leaf.webp'], music:'media/d09-bird.mp3', loop:true, touch:true},
   {day:28, key:'dawn28', fn:'cupPhoto', name:'فنجان القهوة', img:['d10-cup.jpg','d10-cup-map.png'], music:'media/d10-cup.mp3', loop:true, touch:true},
-  {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true}
+  {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true},
+  {day:30, key:'dawn30', fn:'kitePhoto', name:'الطيارة الورقية', img:['d14-sky.jpg','d14-kite.png'], music:'media/d14-kite.mp3', loop:true, touch:true}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
@@ -693,8 +694,9 @@ function openDawn(x, from){
   if(typeof DAWN === 'undefined' || !DAWN[x.fn]){ toast('النت ضعيف، حاولي بعد شوية'); return; }
   document.body.style.overflow='hidden';
   let mu = null; if(x.music){ mu = new Audio(x.music); mu.loop = !!x.loop; mu.preload = 'auto'; if(!x.touch) mu.play().catch(()=>{}); } // touch: الأغنية تبدي بأول لمسة
-  DAWN[x.fn]({onTouch(){ if(mu && x.touch && mu.paused) mu.play().catch(()=>{}); }, onClose(){ if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
-  const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; if(x.touch) mu.pause(); else mu.play().catch(()=>{}); } });
+  let on = false; const play = () => { if(mu && on && mu.paused && !document.hidden) mu.play().catch(()=>{}); }; document.addEventListener('pointerup', play); // الآيفون يشغّل الصوت من ينرفع الإصبع
+  DAWN[x.fn]({onTouch(){ if(x.touch){ on = true; play(); } }, onClose(){ document.removeEventListener('pointerup', play); if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
+  const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; if(x.touch){ on = false; mu.pause(); } else mu.play().catch(()=>{}); } });
   if(Date.now() >= x.at) markSeen(x.key);
   if(window.usOpen) usOpen(x.key);
 }
@@ -743,8 +745,8 @@ function openFull(d, i){
   if(document.querySelector('.dw')) return;
   const from = document.activeElement; document.body.style.overflow='hidden';
   const mu = new Audio(d.audio); mu.loop = true; mu.preload = 'auto'; let live = true, on = false; const play = () => { if(live && on && mu.paused && !document.hidden) mu.play().catch(()=>{}); };
-  document.addEventListener('visibilitychange', play);
-  const S = DAWN[d.full]({d, day:'يوم '+i+' · '+label(i), name:d.t, onTouch(){ on = true; play(); }, onClose(){ live = false; mu.pause(); document.removeEventListener('visibilitychange', play); document.body.style.overflow=''; draw(); if(from && from.isConnected) from.focus({preventScroll:true}); }});
+  document.addEventListener('visibilitychange', play); document.addEventListener('pointerup', play);
+  const S = DAWN[d.full]({d, day:'يوم '+i+' · '+label(i), name:d.t, onTouch(){ on = true; play(); }, onClose(){ live = false; mu.pause(); document.removeEventListener('visibilitychange', play); document.removeEventListener('pointerup', play); document.body.style.overflow=''; draw(); if(from && from.isConnected) from.focus({preventScroll:true}); }});
   S.el.querySelector('.dw-again').addEventListener('click', () => { mu.pause(); mu.currentTime = 0; on = false; });
   markSeen(i); if(window.usOpen) usOpen('b'+i);
 }
