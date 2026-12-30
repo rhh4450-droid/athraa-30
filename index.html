@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=32"></script>
+<script src="dawn.js?v=33"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -577,7 +577,7 @@ const DAYS = {
  10:{t:'سما النجوم', type:'stars10', full:'starPhoto', audio:'media/d10-stars.mp3', img:['d10-stars.jpg','d10-stars-glow.jpg','d10-stars-map.png']},
  11:{t:'قفل الحب', type:'lock12', full:'lockPhoto', audio:'media/d13-lock.mp3', img:['d13-lock.jpg','d13-key.png']},
  12:{t:'الكرة الزجاجية', type:'globe11', full:'globePhoto', audio:'media/d12-globe-2.mp3', img:['d12-globe.jpg']},
- 13:{t:'رسالة بزجاجة', type:'image', src:'media/d13-bottle.jpg', alt:'حوت ذهبي يطلع من البحر وبحلگه زجاجة بيها رسالة', line:'الحوت قطع البحر كله حتى يوصلج رسالة وحدة: أحبج'},
+ 13:{t:'آخر ورقة بالسنة', type:'cal', full:'calPhoto', audio:'media/d13-saa.mp3', img:['d13-night.jpg']},
  14:{t:'شكد تعرفيني؟', type:'quiz', qs:[
    {q:'أحمد مواليد يوم شكد؟', a:['5/5','19/3','1/1'], ok:1},
    {q:'شنو برج أحمد؟', a:['الحوت','الثور','الأسد'], ok:0},
@@ -616,9 +616,9 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 12; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
-const ASK_HOLD = 10; // آخر سؤال مفتوح. 0 = يمشي عادي
-const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
+const HOLD = 13; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const ASK_HOLD = 11; // آخر سؤال مفتوح. 0 = يمشي عادي
+const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00'), 11: Date.parse('2026-12-31T20:00:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
 function unlockNow(){ return new Date(Date.now() + (3-OPEN_HOUR)*3600e3); }
 function dayIndex(){ // 1 = أول يوم، 0 = قبل البداية
@@ -674,7 +674,8 @@ const DAWNS = [
   {day:27, key:'dawn27', fn:'birdPhoto', name:'البلبل', img:['d09-bird-0.jpg','d09-map.jpg','d09-bird.webp','d09-leaf.webp'], music:'media/d09-bird.mp3', loop:true, touch:true},
   {day:28, key:'dawn28', fn:'cupPhoto', name:'فنجان القهوة', img:['d10-cup.jpg','d10-cup-map.png'], music:'media/d10-cup.mp3', loop:true, touch:true},
   {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true},
-  {day:30, key:'dawn30', fn:'kitePhoto', name:'الطيارة الورقية', img:['d14-sky.jpg','d14-kite.png'], music:'media/d14-kite.mp3', loop:true, touch:true}
+  {day:30, key:'dawn30', fn:'kitePhoto', name:'الطيارة الورقية', img:['d14-sky.jpg','d14-kite.png'], music:'media/d14-kite.mp3', loop:true, touch:true},
+  {day:31, key:'dawn31', fn:'glassPhoto', name:'الساعة الرملية', img:['d16-hour.webp','d16-bg.jpg'], music:'media/d16-kadim.mp3', loop:true, touch:true}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
@@ -1245,7 +1246,7 @@ draw(); tick(); setInterval(tick,1000);
   setInterval(() => { if(want && !opening && !document.hidden && !busy()) go(want); }, 1500);
 })();
 </script>
-<script src="us-data.js?v=14"></script>
+<script src="us-data.js?v=15"></script>
 <script src="us.js?v=17"></script>
 </body>
 </html>
