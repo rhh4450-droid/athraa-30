@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=33"></script>
+<script src="dawn.js?v=34"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -675,7 +675,8 @@ const DAWNS = [
   {day:28, key:'dawn28', fn:'cupPhoto', name:'فنجان القهوة', img:['d10-cup.jpg','d10-cup-map.png'], music:'media/d10-cup.mp3', loop:true, touch:true},
   {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true},
   {day:30, key:'dawn30', fn:'kitePhoto', name:'الطيارة الورقية', img:['d14-sky.jpg','d14-kite.png'], music:'media/d14-kite.mp3', loop:true, touch:true},
-  {day:31, key:'dawn31', fn:'glassPhoto', name:'الساعة الرملية', img:['d16-hour.webp','d16-bg.jpg'], music:'media/d16-kadim.mp3', loop:true, touch:true}
+  {day:31, key:'dawn31', fn:'glassPhoto', name:'الساعة الرملية', img:['d16-hour.webp','d16-bg.jpg'], music:'media/d16-kadim.mp3', loop:true, touch:true},
+  {day:32, key:'dawn32', fn:'plantPhoto', name:'زرعة السنة الجديدة', img:['d17-bg.jpg','d17-leaf.webp','d17-pot.webp','d17-buds.webp','d17-can.webp'], music:'media/d17-fairuz.mp3', loop:true, touch:true}
 ].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
@@ -688,7 +689,7 @@ function drawDawn(){
   dawnBtn.classList.toggle('locked',!o.length); dawnBtn.classList.toggle('ready',!!o.length);
   document.getElementById('dawn-s').textContent = o.length ? 'افتحيها' : 'تنفتح الساعة 5 الفجر';
   dawnOld.innerHTML = ''; dawnOld.hidden = o.length < 2;
-  o.slice(0,-1).reverse().forEach(x => { const b=document.createElement('button'); b.type='button'; b.textContent='فجر '+x.day+': '+x.name; b.onclick=()=>openDawn(x,b); dawnOld.appendChild(b); });
+  o.slice(0,-1).reverse().forEach(x => { const b=document.createElement('button'); b.type='button'; b.textContent='فجر '+(x.day>31 ? (x.day-31)+'/1' : x.day)+': '+x.name; b.onclick=()=>openDawn(x,b); dawnOld.appendChild(b); });
 }
 function openDawn(x, from){
   if(!x){ dawnBtn.classList.remove('shake'); void dawnBtn.offsetWidth; dawnBtn.classList.add('shake'); toast('هاي تنفتح الساعة 5 الفجر'); return; }
