@@ -1880,7 +1880,7 @@ void main(){ vec4 c;
           else if(n===2) say('ثاني گطرة… وحبج يكبر گدام عيني');
           else { st=2; T=0; say('ثالث گطرة… وهسه يتفتّح'); }
           tell(); }
-      } else if(st===2){ g=1; if(T>=BLOOM){ st=3; T=0; say('أول شي يكبر بسنتي الجديدة… حبج<small>كل عام وإنتِ رازقيتي</small>'); try{ S.ch.chord(); }catch(_){} fire.burst(W/2,H*.4,90,.9*Math.min(1,W/390),true); } }
+      } else if(st===2){ g=1; if(T>=BLOOM){ st=3; T=0; say('أول شي يكبر بسنتي الجديدة… حبج<small>كل عام وإنتِ وردتي</small>'); try{ S.ch.chord(); }catch(_){} fire.burst(W/2,H*.4,90,.9*Math.min(1,W/390),true); } }
       else if(st===3){ if(T>2.2&&!S.el.classList.contains('done')) S.el.classList.add('done'); }
       fx.setTransform(K,0,0,K,0,0); fx.clearRect(0,0,W,H);
       fx.save(); fx.translate(sx0,sy0); fx.scale(s,s);
