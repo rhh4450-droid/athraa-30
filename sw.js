@@ -47,9 +47,15 @@ self.addEventListener('push', e => {
   const one = line = line.then(async () => {
     const n = await bump(), open = ['box', 'dawn', 'ask'].includes(d.open) ? d.open : 'rep';
     try { (await self.registration.getNotifications()).forEach(x => x.close()); } catch (x) { /* ماكو قديم */ }
+    let body = n > 1 ? n + ' جديد' : (typeof d.body === 'string' && d.body) || 'شي واحد جديد', to = n > 1 ? 'news' : open;
+    if (open === 'dawn' && typeof d.body === 'string' && d.body) { // محطات الطريق: النص يبقى مثل ما هو. وإذا فتحت المحطة گبل الإشعار ما نگلها جديدة
+      body = d.body; to = 'dawn';
+      const k = ['المحطة الثانية', 'المحطة الثالثة', 'المحطة الرابعة', 'آخر هدية'].findIndex(x => body.includes(x)) + 2;
+      try { const r = await (await caches.open(CACHE)).match('road-n'); if (k > 1 && r && +(await r.text()) >= k) body = 'أحمد وياج بالطريق ♥'; } catch (x) { /* ماكو محفوظ */ }
+    }
     await self.registration.showNotification(typeof d.title === 'string' && d.title ? d.title : 'عذراء', {
-      body: n > 1 ? n + ' جديد' : (typeof d.body === 'string' && d.body) || 'شي واحد جديد', icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
-      tag: 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: n > 1 ? 'news' : open}
+      body, icon: 'icon-192.png', badge: 'icon-192.png', lang: 'ar', dir: 'rtl',
+      tag: 'a30', renotify: true, vibrate: [120, 60, 120], data: {her: d.her === true, open: to}
     });
   }).catch(() => {});
   e.waitUntil(Promise.all([

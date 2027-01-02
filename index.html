@@ -551,7 +551,7 @@ body.inst-on .pv{bottom:100px}
   </div>
 </div>
 
-<script src="dawn.js?v=35"></script>
+<script src="dawn.js?v=36"></script>
 <script>
 /* ===== الإعدادات ===== */
 const START = '2026-12-19';           // أول يوم (بتوقيت بغداد)
@@ -676,8 +676,9 @@ const DAWNS = [
   {day:29, key:'dawn29', fn:'boxPhoto', name:'صندوق الموسيقى', img:['d11-box.jpg','d11-atlas.webp','d11-map.png'], music:'media/d11-box.mp3', loop:true, touch:true},
   {day:30, key:'dawn30', fn:'kitePhoto', name:'الطيارة الورقية', img:['d14-sky.jpg','d14-kite.png'], music:'media/d14-kite.mp3', loop:true, touch:true},
   {day:31, key:'dawn31', fn:'glassPhoto', name:'الساعة الرملية', img:['d16-hour.webp','d16-bg.jpg'], music:'media/d16-kadim.mp3', loop:true, touch:true},
-  {day:32, key:'dawn32', fn:'plantPhoto', name:'زرعة السنة الجديدة', img:['d17-bg.jpg','d17-leaf.webp','d17-pot.webp','d17-buds.webp','d17-can.webp'], music:'media/d17-fairuz.mp3', loop:true, touch:true}
-].map(x => ({...x, at:Date.UTC(2026,11,x.day,2,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
+  {day:32, key:'dawn32', fn:'plantPhoto', name:'زرعة السنة الجديدة', img:['d17-bg.jpg','d17-leaf.webp','d17-pot.webp','d17-buds.webp','d17-can.webp'], music:'media/d17-fairuz.mp3', loop:true, touch:true},
+  {hour:12, day:33, key:'dawn33', fn:'roadPhoto', name:'وياج بالطريق', img:['d18-road.jpg','d18-s1.jpg','d18-v1.jpg','d18-env.webp','d18-env-front.webp','d18-env-card.webp','d18-env-back.webp'], music:'media/d18-rouh.mp3', loop:true, touch:true}
+].map(x => ({...x, at:Date.UTC(2026,11,x.day,(x.hour||5)-3,0), end:Date.UTC(2026,11,x.day,18,0)})); // 5 الفجر و9 بالليل بتوقيت بغداد
 const dawnBtn = document.getElementById('dawn'), dawnOld = document.getElementById('dawn-old');
 const dawnOpened = () => DAWNS.filter(x => PREVIEW || Date.now() >= x.at);
 const dawnNow = () => dawnOpened().pop();
@@ -687,9 +688,9 @@ let dawnDrawn = -1;
 function drawDawn(){
   const o = dawnOpened(); if(o.length === dawnDrawn) return; dawnDrawn = o.length;
   dawnBtn.classList.toggle('locked',!o.length); dawnBtn.classList.toggle('ready',!!o.length);
-  document.getElementById('dawn-s').textContent = o.length ? 'افتحيها' : 'تنفتح الساعة 5 الفجر';
+  dawnBtn.querySelector('b').textContent = o.length && o[o.length-1].hour ? 'مفاجأة الطريق' : 'مفاجأة الفجر'; document.getElementById('dawn-s').textContent = o.length ? 'افتحيها' : 'تنفتح الساعة 5 الفجر';
   dawnOld.innerHTML = ''; dawnOld.hidden = o.length < 2;
-  o.slice(0,-1).reverse().forEach(x => { const b=document.createElement('button'); b.type='button'; b.textContent='فجر '+(x.day>31 ? (x.day-31)+'/1' : x.day)+': '+x.name; b.onclick=()=>openDawn(x,b); dawnOld.appendChild(b); });
+  o.slice(0,-1).reverse().forEach(x => { const b=document.createElement('button'); b.type='button'; b.textContent=(x.hour ? 'ظهر ' : 'فجر ')+(x.day>31 ? (x.day-31)+'/1' : x.day)+': '+x.name; b.onclick=()=>openDawn(x,b); dawnOld.appendChild(b); });
 }
 function openDawn(x, from){
   if(!x){ dawnBtn.classList.remove('shake'); void dawnBtn.offsetWidth; dawnBtn.classList.add('shake'); toast('هاي تنفتح الساعة 5 الفجر'); return; }
@@ -697,7 +698,7 @@ function openDawn(x, from){
   document.body.style.overflow='hidden';
   let mu = null; if(x.music){ mu = new Audio(x.music); mu.loop = !!x.loop; mu.preload = 'auto'; if(!x.touch) mu.play().catch(()=>{}); } // touch: الأغنية تبدي بأول لمسة
   let on = false; const play = () => { if(mu && on && mu.paused && !document.hidden) mu.play().catch(()=>{}); }; document.addEventListener('pointerup', play); // الآيفون يشغّل الصوت من ينرفع الإصبع
-  DAWN[x.fn]({onTouch(){ if(x.touch){ on = true; play(); } }, onClose(){ document.removeEventListener('pointerup', play); if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
+  DAWN[x.fn]({begin(){ if(window.usOpen) usOpen('dawn99'); }, onTouch(){ if(x.touch){ on = true; play(); } }, hold(h){ on = !h; if(mu){ if(h) mu.pause(); else mu.play().catch(()=>{}); } }, onClose(){ document.removeEventListener('pointerup', play); if(mu){ mu.pause(); mu = null; } document.body.style.overflow=''; tick(); from.focus({preventScroll:true}); }});
   const again = document.querySelector('.dw .dw-again'); if(again && mu) again.addEventListener('click', () => { if(mu){ mu.currentTime = 0; if(x.touch){ on = false; mu.pause(); } else mu.play().catch(()=>{}); } });
   if(Date.now() >= x.at) markSeen(x.key);
   if(window.usOpen) usOpen(x.key);
@@ -717,7 +718,7 @@ function tick(){
   const cta = document.getElementById('cta'); el.hidden = !!HOLD && !toDawn; // موقوف وماكو فجر جاي: بدون عداد
   if(today < 1){ el.innerHTML = 'أول مفاجأة تنفتح بعد <b>'+h+':'+m+':'+s+'</b>'; cta.textContent='شوفي المربعات'; }
   else if(today >= TOTAL){ el.innerHTML = 'خلصت الثلاثين يوم، وكلها تبقى إلج'; }
-  else { el.innerHTML = (toDawn?'مفاجأة الفجر بعد <b>':'المفاجأة الجاية بعد <b>')+h+':'+m+':'+s+'</b>'; cta.textContent = dawnNew() ? 'افتحي مفاجأة الفجر' : 'افتحي مفاجأة اليوم'; }
+  else { el.innerHTML = (toDawn?(dn.hour?'مفاجأة الطريق بعد <b>':'مفاجأة الفجر بعد <b>'):'المفاجأة الجاية بعد <b>')+h+':'+m+':'+s+'</b>'; cta.textContent = dawnNew() ? dawnNow().hour ? 'افتحي مفاجأة الطريق' : 'افتحي مفاجأة الفجر' : 'افتحي مفاجأة اليوم'; }
   if(!el.hidden && left < 1500 && !tick.redrawn){ tick.redrawn=true; setTimeout(()=>{tick.redrawn=false; draw();},1600); }
 }
 document.getElementById('cta').onclick = () => { // يودي للصناديق، وصندوق اليوم ينبض حتى تعرف وين تضغط
@@ -1247,7 +1248,7 @@ draw(); tick(); setInterval(tick,1000);
   setInterval(() => { if(want && !opening && !document.hidden && !busy()) go(want); }, 1500);
 })();
 </script>
-<script src="us-data.js?v=15"></script>
-<script src="us.js?v=17"></script>
+<script src="us-data.js?v=16"></script>
+<script src="us.js?v=18"></script>
 </body>
 </html>

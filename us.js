@@ -157,7 +157,7 @@
     acts.forEach(e => l.push({g:e.kind === 'miss' ? 'heart' : e.kind === 'answer' ? 'ask' : e.ref, id:'s'+e.id, t:ACT(e), s:e.kind === 'miss' ? 'أحمد شافها' : e.kind === 'answer' ? 'أحمد قرا جوابج' : 'أحمد قرا تعليقج', at:Date.parse(e.at), un:!nRead().includes('s'+e.id), act:true}));
     const q = askNow(); if(q){ const t = q < total ? 'سؤال الليلة انفتح' : 'سؤال من أحمد'; l.push({g:'ask', id:'q'+q, q, t, s:t, at:ASK_LATE[q] || day0 + (US.firstDay - 2 + q)*864e5 + (US.askHour-3)*36e5, un:!ans()[q] && !nRead().includes('q'+q)}); }
     const b = Math.min(TOTAL, dayIndex()); if(b >= 1) l.push({g:'box', id:'b'+b, b, t:'مربع يوم '+b+' انفتح', s:'مربع يوم '+b+' انفتح', at:day0 + (b-1)*864e5 + (OPEN_HOUR-3)*36e5, un:!window.usSeen(b)});
-    const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({g:'dawn', id:w.key, w, t:'مفاجأة الفجر انفتحت', s:'انفتحت', at:w.at, un:!window.usSeen(w.key)});
+    const w = DAWNS.filter(x => Date.now() >= x.at).pop(); if(w) l.push({g:'dawn', id:w.key, w, t:w.hour ? 'مفاجأة الطريق انفتحت' : 'مفاجأة الفجر انفتحت', s:'انفتحت', at:w.at, un:!window.usSeen(w.key)});
     return l.sort((a,b) => b.at - a.at);
   }
   /* خانات ثابتة بنفس ترتيب صفحة أحمد: ما تتكرر ولا يتغير مكانها، وكل شي يوصلها يجي على خانته */
