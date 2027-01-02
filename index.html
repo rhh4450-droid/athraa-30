@@ -584,7 +584,7 @@ const DAYS = {
    {q:'منو أكثر وحدة يحبها أحمد؟', a:['شغله','إنتِ','الأكل'], ok:1},
    {q:'شنو يصير بأحمد من تضحكين؟', a:['يذوب','ينسى كلشي','الاثنين سوا'], ok:2},
    {q:'شگد يريد أحمد يحضنج؟', a:['دقيقة','ساعة','كل العمر'], ok:2}]},
- 15:{t:'أسطوانتنا', type:'record', src:'media/d15-record.jpg', audio:'media/d15-song.mp3', disc:[45.7,38.5,34.8], lines:['هاي الأغنية إلج…','كل ما أسمعها، أشوفج گدامي','وكل كلمة بيها… أريد أگولها إلج أني','أحمد ♥ عذراء']},
+ 15:{t:'أسطوانتنا', type:'record', src:'media/d15-record.jpg', audio:'media/d15-full.m4a', disc:[45.7,38.5,34.8], lines:['هاي الأغنية إلج…','كل ما أسمعها، أشوفج گدامي','وكل كلمة بيها… أريد أگولها إلج أني','أحمد ♥ عذراء']},
  16:{t:'براءة ذمة', type:'legal', no:'شهادة براءة ذمة رقم 16', html:`
    <p>تشهد محكمة الخواطر بأن السيدة <b>عذراء</b>، المولودة <bdi>5/5</bdi>، بريئة الذمة من كل الديون والالتزامات.</p>
    <p><b>باستثناء دين واحد:</b> قلب أحمد، وبوسة يومية بذمتها من أول يوم.</p>
@@ -616,8 +616,8 @@ const DAYS = {
 
 /* ===== الوقت بتوقيت بغداد ===== */
 function baghdadNow(){ return new Date(Date.now() + 3*3600e3); } // UTC+3 بدون توقيت صيفي
-const HOLD = 14; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
-const ASK_HOLD = 12; // آخر سؤال مفتوح. 0 = يمشي عادي
+const HOLD = 15; // إيقاف مؤقت بأمر أحمد: آخر مربع مفتوح. 0 = يمشي عادي
+const ASK_HOLD = 13; // آخر سؤال مفتوح. 0 = يمشي عادي
 const ASK_LATE = {7: Date.parse('2026-12-26T21:30:00+03:00'), 11: Date.parse('2026-12-31T20:00:00+03:00'), 12: Date.parse('2027-01-01T20:00:00+03:00')}; // سؤال ينفتح بوقت غير الساعة 8
 const OPEN_HOUR = 21; // كل مربع ينفتح الساعة 9 بالليل بيومه
 function unlockNow(){ return new Date(Date.now() + (3-OPEN_HOUR)*3600e3); }
@@ -1100,11 +1100,13 @@ const R = {
    let rot = 0, total = 0, prev = null, playing = false, last = 0;
    const ang = e => { const r = D.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)); };
    const showLines = () => { let i = 0; const next = () => { if(!alive(el,g) || i >= d.lines.length) return; ln.classList.remove('on'); setTimeout(()=>{ if(!alive(el,g)) return; ln.textContent = d.lines[i]; ln.classList.toggle('nm', i === d.lines.length-1); ln.classList.add('on'); i++; if(i < d.lines.length) setTimeout(next, 3800); else sparkle(C); }, 500); }; next(); };
-   const spin = t => { if(!alive(el,g) || !sheet.classList.contains('on')) return; const dt = Math.min(.05, (t-(last||t))/1000); last = t; rot += dt*200; D.style.transform = 'rotate('+rot+'deg)'; requestAnimationFrame(spin); };
-   const start = () => { if(playing) return; playing = true; hint.textContent = '🎶'; au.play().catch(()=>{ hint.textContent = 'شغّلي الصوت حتى تسمعين 🎶'; }); requestAnimationFrame(spin); showLines(); };
+   const spin = t => { if(!alive(el,g) || !sheet.classList.contains('on')) return; const dt = Math.min(.05, (t-(last||t))/1000); last = t; rot += dt*200; D.style.transform = 'rotate('+rot+'deg)'; if(playing) requestAnimationFrame(spin); };
+   const start = () => { if(playing) return; playing = true; hint.textContent = '🎶'; au.play().catch(()=>{ hint.textContent = 'ارفعي إصبعج وتسمعين الأغنية 🎶'; }); requestAnimationFrame(spin); showLines(); };
    D.onpointerdown = e => { D.setPointerCapture(e.pointerId); prev = ang(e); if(!playing) au.load(); };
    D.onpointermove = e => { if(prev == null || playing) return; const a = ang(e); let da = a - prev; if(da > Math.PI) da -= 2*Math.PI; if(da < -Math.PI) da += 2*Math.PI; prev = a; rot += da*180/Math.PI; total += Math.abs(da); D.style.transform = 'rotate('+rot+'deg)'; if(total > Math.PI*2.2) start(); };
-   D.onpointerup = D.onpointercancel = () => { prev = null; };
+   const lift = () => { if(playing && au.paused && !au.ended) au.play().then(()=>{ hint.textContent = '🎶'; }).catch(()=>{}); }; // الآيفون يشغّل الصوت من ينرفع الإصبع
+   au.onended = () => { playing = false; total = 0; last = 0; if(alive(el,g)) hint.textContent = 'دوّري الأسطوانة مرة ثانية حتى ترجع الأغنية'; };
+   D.onpointerup = () => { prev = null; lift(); }; D.onclick = lift; D.onpointercancel = () => { prev = null; };
    D.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); start(); } }; D.tabIndex = 0;
  },
  flip(d, el){
@@ -1248,7 +1250,7 @@ draw(); tick(); setInterval(tick,1000);
   setInterval(() => { if(want && !opening && !document.hidden && !busy()) go(want); }, 1500);
 })();
 </script>
-<script src="us-data.js?v=16"></script>
+<script src="us-data.js?v=17"></script>
 <script src="us.js?v=18"></script>
 </body>
 </html>
